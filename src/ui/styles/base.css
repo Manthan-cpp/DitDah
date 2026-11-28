@@ -1,0 +1,107 @@
+/*
+ * Base layer: reset, document defaults, and the global focus indicator.
+ * Import order: tokens.css -> motion.css -> base.css -> components.
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--color-bg-base);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-display);
+}
+
+h1 {
+  font-size: var(--font-size-2xl);
+}
+
+h2 {
+  font-size: var(--font-size-xl);
+}
+
+h3 {
+  font-size: var(--font-size-lg);
+}
+
+h4 {
+  font-size: var(--font-size-md);
+}
+
+p {
+  margin: 0 0 var(--space-2);
+  max-width: var(--measure);
+}
+
+a {
+  color: var(--color-accent-primary);
+  text-underline-offset: 0.2em;
+  transition: var(--transition-interactive);
+}
+
+a:hover {
+  color: var(--color-accent-primary-hover);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/*
+ * Focus indicator: present on every focusable element but transparent until
+ * :focus-visible, so it fades in over --duration-fast instead of snapping. Never removed.
+ * In forced-colors mode the transparent outline becomes visible automatically.
+ */
+:where(a, button, input, select, textarea, summary, [tabindex]) {
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: var(--focus-ring-offset);
+  transition: var(--transition-interactive);
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline-color: var(--color-focus-ring);
+}
+
+::selection {
+  background-color: var(--color-accent-primary);
+  color: var(--color-on-accent);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

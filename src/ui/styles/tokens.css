@@ -1,0 +1,91 @@
+/*
+ * DitDah design tokens: the single source of truth for colour, type, spacing, radius,
+ * elevation, and target sizes (design.md §1). Motion tokens live in motion.css.
+ *
+ * Rules:
+ * - Components consume these custom properties only. No raw hex values, no ad hoc sizes.
+ * - Every hex value below is checked by tokens.test.ts for contrast (WCAG 2.x) and, for the
+ *   Dot/Dash pair, for distinguishability under protanopia/deuteranopia/tritanopia simulation.
+ * - Dark is the only theme for now (design.md §1).
+ */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces: warm charcoal-brown layers (telegraph-office wood), never pure black. */
+  --color-bg-base: #1a1512;
+  --color-bg-surface: #241d18;
+  --color-bg-elevated: #30271f;
+  --color-border-subtle: #43372d;
+
+  /* Accents. Dot = brass/amber, Dash = muted teal. Always paired with glyph + label. */
+  --color-accent-primary: #e3a64a;
+  --color-accent-primary-hover: #eeb965;
+  --color-accent-primary-press: #c98f37;
+  --color-accent-secondary: #4aa8a0;
+  --color-accent-secondary-hover: #62bab2;
+  --color-accent-secondary-press: #3b8f88;
+  --color-on-accent: #1a1512;
+
+  /* Text. */
+  --color-text-primary: #f3ebe0;
+  --color-text-muted: #b5a998;
+
+  /* Status. Never the only signal: always paired with an icon or shape. */
+  --color-success: #86b47c;
+  --color-warning: #e2834a;
+  --color-danger: #e0736a;
+
+  /* Focus indicator (keyboard / switch users). */
+  --color-focus-ring: #f6d79a;
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 3px;
+
+  /* Typography. System font stacks: zero download, zero FOUT, works offline (design.md §5). */
+  --font-display:
+    ui-monospace, "Cascadia Mono", "SF Mono", "JetBrains Mono", Menlo, Consolas, "Liberation Mono",
+    monospace;
+  --font-body:
+    "Segoe UI", system-ui, -apple-system, "Noto Sans", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Modular scale, ratio 1.25, floor 16px (never smaller: low-vision users). */
+  --font-size-sm: 1rem;
+  --font-size-md: 1.25rem;
+  --font-size-lg: 1.5625rem;
+  --font-size-xl: 1.953rem;
+  --font-size-2xl: 2.441rem;
+  --font-size-3xl: 3.052rem;
+
+  --line-height-body: 1.6;
+  --line-height-heading: 1.25;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+  --letter-spacing-display: 0.02em;
+
+  /* 8px spacing scale. */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-5: 2.5rem;
+  --space-6: 3rem;
+  --space-7: 4rem;
+  --space-8: 5rem;
+
+  /* Radius: soft, worn-brass edges. No pills. */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+
+  /* Elevation: layered tones first, soft shadow second. Shadows are never animated. */
+  --shadow-1: 0 1px 2px rgb(10 7 5 / 0.35), 0 4px 12px rgb(10 7 5 / 0.25);
+  --shadow-2: 0 2px 4px rgb(10 7 5 / 0.4), 0 12px 32px rgb(10 7 5 / 0.35);
+
+  /* Touch targets (accessibility-rules.md). */
+  --target-min: 48px;
+  --target-morse-min-height: 88px;
+  --target-morse-gap: 12px;
+
+  /* Readable measure for prose. */
+  --measure: 65ch;
+}

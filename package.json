@@ -10,10 +10,11 @@
   },
   "scripts": {
     "dev": "vite",
+    "preview:design": "vite --open /src/ui/preview/index.html",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
     "typecheck": "npm run typecheck:core && npm run typecheck:app",
-    "typecheck:core": "tsc -p tsconfig.core.json",
+    "typecheck:core": "node scripts/typecheck-core.mjs",
     "typecheck:app": "tsc -p tsconfig.json",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",

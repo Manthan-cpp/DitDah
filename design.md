@@ -138,4 +138,93 @@ Mobile-first, genuinely — not "desktop design with a squeeze." Given the reali
 
 ---
 
+## 5. Implemented values (source of truth: `src/ui/styles/`)
+
+This section records the concrete choices made when the tokens were built. If a value here and a
+stylesheet ever disagree, the stylesheet wins and this table is stale. Fix the table.
+
+### 5.1 Colour
+
+| Token | Value | Contrast on base / surface / elevated |
+|---|---|---|
+| `--color-bg-base` | `#1a1512` | — |
+| `--color-bg-surface` | `#241d18` | — |
+| `--color-bg-elevated` | `#30271f` | — |
+| `--color-text-primary` | `#f3ebe0` | 15.3 / 14.1 / 12.4 |
+| `--color-text-muted` | `#b5a998` | 7.8 / 7.2 / 6.3 |
+| `--color-accent-primary` (Dot) | `#e3a64a` | 8.5 / 7.8 / 6.8 |
+| `--color-accent-secondary` (Dash) | `#4aa8a0` | 6.4 / 5.9 / 5.2 |
+| `--color-success` | `#86b47c` | 7.6 / 7.0 / 6.2 |
+| `--color-warning` | `#e2834a` | 6.5 / 6.0 / 5.3 |
+| `--color-danger` | `#e0736a` | 5.9 / 5.4 / 4.8 |
+| `--color-focus-ring` | `#f6d79a` | 13.0 / 12.0 / 10.5 |
+
+- Every text and accent colour clears 4.5:1 on all three surfaces, so any of them can be used as
+  body text, not only as large text or icons.
+- Button labels use `--color-on-accent` (`#1a1512`): 8.5:1 on the Dot amber, 6.4:1 on the Dash
+  teal, and at least 4.7:1 on every hover and pressed variant.
+- **Dot vs. Dash distinguishability** (CIE76 ΔE after Machado et al. 2009 simulation at full
+  severity; above 20 reads as clearly different colours): typical vision 73.8, protanopia 55.1,
+  deuteranopia 63.8, tritanopia 77.9. The pair separates mainly on the yellow–blue axis, which
+  survives red–green deficiencies. Dot and Dash also always carry a glyph (`·` / `−`) and a word.
+- Warning orange vs. Dot amber: ΔE 22.0 with typical vision. They converge under red–green CVD, so
+  warning states always carry an icon (as §1.4 already requires).
+- These numbers are asserted by `src/ui/styles/tokens.test.ts`, so a token change that breaks them
+  fails `npm test`.
+
+### 5.2 Typography
+
+- **Deviation from §1.2: no web fonts.** Display uses a system monospace stack
+  (`ui-monospace, "Cascadia Mono", "SF Mono", …, monospace`) and body uses a system humanist stack
+  (`"Segoe UI", system-ui, -apple-system, "Noto Sans", Roboto, …, sans-serif`). Nothing is
+  downloaded, so there is no flash of unstyled or invisible text, nothing extra to cache for
+  offline use, and no third-party font request. If a web font is ever added, it must be
+  self-hosted with `font-display: swap` and a size-adjusted local fallback.
+- Scale (ratio 1.25, floor 16px): `--font-size-sm` 1rem, `md` 1.25rem, `lg` 1.5625rem,
+  `xl` 1.953rem, `2xl` 2.441rem, `3xl` 3.052rem. Body text uses `--font-size-sm` (16px).
+- Line height: body 1.6, headings 1.25.
+
+### 5.3 Spacing, radius, elevation, targets
+
+- Spacing `--space-1`…`--space-8`: 8, 16, 24, 32, 40, 48, 64, 80 px.
+- Radius: 8 / 10 / 12 px (`--radius-sm` / `md` / `lg`). No pills.
+- Shadows `--shadow-1`, `--shadow-2` are warm-tinted and are never animated, because box-shadow
+  transitions repaint and are not compositor-only.
+- Targets: `--target-min` 48px; Dot/Dash `--target-morse-min-height` 88px with a 12px gap.
+
+### 5.4 Motion
+
+- Durations: 80 / 150 / 250 / 400 ms.
+- `--ease-standard` `cubic-bezier(0.2, 0, 0, 1)`, `--ease-emphasized`
+  `cubic-bezier(0.05, 0.7, 0.1, 1)`, `--ease-exit` `cubic-bezier(0.3, 0, 1, 1)`. These follow the
+  Material 3 standard, emphasized-decelerate, and standard-accelerate curves.
+- Distances and scales are tokens too: `--motion-shift-sm` 8px, `--motion-shift-md` 16px,
+  `--motion-lift` −2px, hover scale 1.02, press scale 0.96, panel enter scale 0.96.
+- `--transition-interactive` is the one shared transition list for hover, focus, and press. It
+  covers background-color, border-color, color, outline-color, transform, and opacity only.
+- Primitives `.m-fade-rise`, `.m-panel`, and `.m-route` toggle on a `data-shown` attribute.
+  Entering uses `--ease-emphasized` (or `--ease-standard` for routes); leaving uses
+  `--ease-exit` at a shorter duration. `visibility` flips with step timing, so hidden content
+  leaves the accessibility tree only after it has faded out.
+- **Focus ring (refines §2.3):** the ring is a 3px outline that is always present but transparent,
+  and its `outline-color` fades in over `--duration-fast` on `:focus-visible`. It fades rather
+  than scales, because an outline cannot scale without a pseudo-element, and a pseudo-element ring
+  would not work on inputs. In forced-colours mode the outline becomes visible automatically.
+- **Reduced motion (refines §2.6):** one override in `motion.css` sets every shift to 0px and
+  every scale to 1, and maps `--duration-slow` to `--duration-base`. Opacity and colour
+  cross-fades stay, so nothing snaps. The same override applies when `<html data-motion="reduce">`
+  is set. That lets the preview test it now, and a user setting can force it later.
+
+### 5.5 Verification
+
+- `npm test` checks the token values, the contrast and CVD thresholds, and every stylesheet under
+  `src/ui/`. The stylesheet checks fail on: durations or easing curves outside `motion.css`,
+  `transition: all` or transitions on layout properties or box-shadow, raw hex outside
+  `tokens.css`, pill radii, and 0ms transitions.
+- The throwaway preview (`npm run preview:design`, which opens `/src/ui/preview/index.html`) has
+  buttons, Dot/Dash swatches, status cards, a message that fades in, and a panel. Its "Force
+  reduced motion" toggle flips `data-motion` so you can compare both modes without dev tools.
+
+---
+
 _End of design.md. Implemented starting in plan.md Phase 1, enforced throughout via Phase 17's accessibility audit._

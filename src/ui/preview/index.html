@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>DitDah design preview (throwaway)</title>
+    <script type="module" src="./preview.ts"></script>
+  </head>
+  <body>
+    <main class="pv">
+      <header class="pv-header">
+        <h1>DitDah design preview</h1>
+        <p class="pv-muted">
+          Throwaway page for checking tokens and motion. It is not part of the app and is removed
+          once real screens use these styles.
+        </p>
+        <button type="button" class="btn btn--ghost" id="toggle-motion" aria-pressed="false">
+          Force reduced motion: off
+        </button>
+      </header>
+
+      <section class="pv-section" aria-labelledby="buttons-h">
+        <h2 id="buttons-h">Buttons</h2>
+        <p class="pv-muted">Hover fades over 150 ms. Press compresses over 80 ms. Tab to see the focus ring fade in.</p>
+        <div class="pv-row">
+          <button type="button" class="btn btn--primary">Primary action</button>
+          <button type="button" class="btn btn--secondary">Secondary action</button>
+          <button type="button" class="btn btn--ghost">Ghost action</button>
+        </div>
+        <div class="pv-row pv-morse">
+          <button type="button" class="btn btn--morse btn--dot" aria-label="Dot">
+            <span class="btn__glyph" aria-hidden="true">·</span>
+            <span class="btn__label">DOT</span>
+          </button>
+          <button type="button" class="btn btn--morse btn--dash" aria-label="Dash">
+            <span class="btn__glyph" aria-hidden="true">−</span>
+            <span class="btn__label">DASH</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="pv-section" aria-labelledby="cards-h">
+        <h2 id="cards-h">Cards</h2>
+        <div class="pv-grid">
+          <a class="card" href="#cards-h">
+            <h3 class="card__title">Surface card</h3>
+            <p class="card__body">Hover lifts 2 px and shifts tone. No shadow animation.</p>
+          </a>
+          <article class="card card--status" data-status="success">
+            <span class="status-icon" aria-hidden="true">✓</span>
+            <div>
+              <h3 class="card__title">Calibrated</h3>
+              <p class="card__body">Status uses an icon and words, never colour alone.</p>
+            </div>
+          </article>
+          <article class="card card--status" data-status="warning">
+            <span class="status-icon" aria-hidden="true">!</span>
+            <div>
+              <h3 class="card__title">Low confidence</h3>
+              <p class="card__body">Warning orange is distinct from the Dot amber.</p>
+            </div>
+          </article>
+          <article class="card card--status" data-status="danger">
+            <span class="status-icon" aria-hidden="true">×</span>
+            <div>
+              <h3 class="card__title">Offline</h3>
+              <p class="card__body">Muted red, not alarming.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="pv-section" aria-labelledby="states-h">
+        <h2 id="states-h">Arrivals and panels</h2>
+        <div class="pv-row">
+          <button type="button" class="btn btn--secondary" id="add-message">Add decoded message</button>
+          <button type="button" class="btn btn--ghost" id="toggle-panel" aria-expanded="false" aria-controls="demo-panel">
+            Open panel
+          </button>
+        </div>
+        <ol class="pv-messages" id="messages" aria-live="polite"></ol>
+        <section class="card card--elevated m-panel" id="demo-panel" aria-label="Demo panel">
+          <h3 class="card__title">Panel</h3>
+          <p class="card__body">Scales from 96% while fading in; closes faster with the exit curve.</p>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>

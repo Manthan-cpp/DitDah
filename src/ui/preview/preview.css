@@ -1,0 +1,228 @@
+/* Throwaway component styles for the design preview. Tokens only: no raw values. */
+
+.pv {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-2) var(--space-8);
+}
+
+.pv-header {
+  margin-bottom: var(--space-6);
+}
+
+.pv-muted {
+  color: var(--color-text-muted);
+}
+
+.pv-section {
+  margin-bottom: var(--space-6);
+}
+
+.pv-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.pv-morse {
+  gap: var(--target-morse-gap);
+}
+
+.pv-grid {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 600px) {
+  .pv-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Button */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: var(--transition-interactive);
+}
+
+.btn:hover {
+  transform: scale(var(--motion-scale-hover));
+}
+
+.btn:active {
+  transform: scale(var(--motion-scale-press));
+  transition-duration: var(--duration-instant);
+}
+
+.btn--primary {
+  background-color: var(--color-accent-primary);
+  color: var(--color-on-accent);
+}
+
+.btn--primary:hover {
+  background-color: var(--color-accent-primary-hover);
+}
+
+.btn--primary:active {
+  background-color: var(--color-accent-primary-press);
+}
+
+.btn--secondary {
+  background-color: var(--color-accent-secondary);
+  color: var(--color-on-accent);
+}
+
+.btn--secondary:hover {
+  background-color: var(--color-accent-secondary-hover);
+}
+
+.btn--secondary:active {
+  background-color: var(--color-accent-secondary-press);
+}
+
+.btn--ghost {
+  background-color: var(--color-bg-surface);
+  border-color: var(--color-border-subtle);
+  color: var(--color-text-primary);
+}
+
+.btn--ghost:hover {
+  background-color: var(--color-bg-elevated);
+  border-color: var(--color-text-muted);
+}
+
+/* Dot/Dash swatches: colour plus glyph plus word. Real component arrives with the input work. */
+.btn--morse {
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: var(--target-morse-min-height);
+  font-family: var(--font-display);
+}
+
+.btn--dot {
+  background-color: var(--color-accent-primary);
+  color: var(--color-on-accent);
+}
+
+.btn--dot:hover {
+  background-color: var(--color-accent-primary-hover);
+}
+
+.btn--dot:active {
+  background-color: var(--color-accent-primary-press);
+}
+
+.btn--dash {
+  background-color: var(--color-accent-secondary);
+  color: var(--color-on-accent);
+}
+
+.btn--dash:hover {
+  background-color: var(--color-accent-secondary-hover);
+}
+
+.btn--dash:active {
+  background-color: var(--color-accent-secondary-press);
+}
+
+.btn__glyph {
+  font-size: var(--font-size-3xl);
+  line-height: 1;
+}
+
+.btn__label {
+  font-size: var(--font-size-md);
+  letter-spacing: var(--letter-spacing-display);
+}
+
+/* Card */
+.card {
+  display: block;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-surface);
+  box-shadow: var(--shadow-1);
+  color: inherit;
+  text-decoration: none;
+  transition: var(--transition-interactive);
+}
+
+a.card:hover {
+  background-color: var(--color-bg-elevated);
+  transform: translateY(var(--motion-lift));
+}
+
+.card--elevated {
+  background-color: var(--color-bg-elevated);
+  box-shadow: var(--shadow-2);
+}
+
+.card__title {
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-md);
+}
+
+.card__body {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.card--status {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+
+.status-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--space-4);
+  height: var(--space-4);
+  border: 2px solid currentcolor;
+  border-radius: var(--radius-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.card--status[data-status="success"] .status-icon {
+  color: var(--color-success);
+}
+
+.card--status[data-status="warning"] .status-icon {
+  color: var(--color-warning);
+}
+
+.card--status[data-status="danger"] .status-icon {
+  color: var(--color-danger);
+}
+
+/* Messages */
+.pv-messages {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.pv-message {
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-surface);
+  font-size: var(--font-size-md);
+}

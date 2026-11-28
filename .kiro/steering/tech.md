@@ -31,9 +31,10 @@ modules. Target production bundle < 150 KB gzipped excluding LM weights and icon
 - `npm run typecheck` — runs `tsconfig.core.json` (no DOM types) then `tsconfig.json` (app)
 - `npm test` — Vitest single run
 - `npm run dev` — dev server (run manually in a terminal; it does not exit)
+- `npm run preview:design` — dev server opened on the throwaway design-token preview page
 
-Until the first file lands in `src/`, `tsc` reports TS18003 ("No inputs were found"). That is
-expected and not a config error.
+`typecheck:core` runs `scripts/typecheck-core.mjs`, which skips with a message until `src/core/`
+contains a `.ts` file (plain `tsc` would fail with TS18003, "No inputs were found").
 
 ## The Laws (from `system-design.md` §1.2 — violating one is an architecture bug)
 

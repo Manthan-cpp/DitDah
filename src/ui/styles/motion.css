@@ -1,0 +1,137 @@
+/*
+ * DitDah motion language (design.md §2). The ONLY file allowed to contain millisecond values
+ * or cubic-bezier curves. Everything else references these tokens by name.
+ *
+ * Compositor-only rule: transitions animate transform, opacity, and non-layout colour
+ * properties (background-color, border-color, color, outline-color). Never width, height,
+ * top, left, margin, padding, or box-shadow.
+ */
+:root {
+  --duration-instant: 80ms;
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+
+  /* Motion distances and scales. Zeroed centrally under reduced motion (below). */
+  --motion-shift-sm: 8px;
+  --motion-shift-md: 16px;
+  --motion-lift: -2px;
+  --motion-scale-hover: 1.02;
+  --motion-scale-press: 0.96;
+  --motion-scale-enter: 0.96;
+
+  /* Standard interactive transition: hover, focus-visible, and press states. */
+  --transition-interactive:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    outline-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+
+/*
+ * Central reduced-motion override (design.md §2.6). Translation and scale collapse to
+ * nothing; opacity and colour cross-fades remain, and the slowest duration shortens.
+ * :root[data-motion="reduce"] applies the same override on demand (dev preview now, a user
+ * setting later) for people whose OS setting is not available or not set.
+ */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-shift-sm: 0px;
+    --motion-shift-md: 0px;
+    --motion-lift: 0px;
+    --motion-scale-hover: 1;
+    --motion-scale-press: 1;
+    --motion-scale-enter: 1;
+    --duration-slow: var(--duration-base);
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+:root[data-motion="reduce"] {
+  --motion-shift-sm: 0px;
+  --motion-shift-md: 0px;
+  --motion-lift: 0px;
+  --motion-scale-hover: 1;
+  --motion-scale-press: 1;
+  --motion-scale-enter: 1;
+  --duration-slow: var(--duration-base);
+}
+
+/*
+ * Motion primitives. Toggle with the data-shown attribute. The transition declared on the
+ * destination state wins, so entering uses --ease-emphasized and exiting uses the faster
+ * --ease-exit (design.md §2.2, §2.4). Visibility flips with step timing so hidden content
+ * leaves the accessibility tree only after it has faded out.
+ */
+
+/* New content arriving (decoded message, suggestion): fade and rise ~8px. */
+.m-fade-rise {
+  opacity: 0;
+  transform: translateY(var(--motion-shift-sm));
+  visibility: hidden;
+  transition:
+    opacity var(--duration-fast) var(--ease-exit),
+    transform var(--duration-fast) var(--ease-exit),
+    visibility var(--duration-fast) step-end;
+}
+
+.m-fade-rise[data-shown] {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition:
+    opacity var(--duration-base) var(--ease-emphasized),
+    transform var(--duration-base) var(--ease-emphasized),
+    visibility var(--duration-base) step-start;
+}
+
+/* Panels and modals: scale 96% -> 100% while fading in. */
+.m-panel {
+  opacity: 0;
+  transform: scale(var(--motion-scale-enter));
+  visibility: hidden;
+  transition:
+    opacity var(--duration-fast) var(--ease-exit),
+    transform var(--duration-fast) var(--ease-exit),
+    visibility var(--duration-fast) step-end;
+}
+
+.m-panel[data-shown] {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition:
+    opacity var(--duration-base) var(--ease-emphasized),
+    transform var(--duration-base) var(--ease-emphasized),
+    visibility var(--duration-base) step-start;
+}
+
+/* Route/view changes: cross-fade with a small translate over --duration-slow. */
+.m-route {
+  opacity: 0;
+  transform: translateY(var(--motion-shift-md));
+  visibility: hidden;
+  transition:
+    opacity var(--duration-base) var(--ease-exit),
+    transform var(--duration-base) var(--ease-exit),
+    visibility var(--duration-base) step-end;
+}
+
+.m-route[data-shown] {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition:
+    opacity var(--duration-slow) var(--ease-standard),
+    transform var(--duration-slow) var(--ease-standard),
+    visibility var(--duration-slow) step-start;
+}

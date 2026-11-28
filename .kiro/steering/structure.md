@@ -19,6 +19,7 @@ inclusion: always
 │   └── ui/          # Views, components, styles, design tokens
 ├── functions/       # Cloudflare Pages Functions — Phase 13 stateless Gemini relay only
 ├── docs/            # Generated artifacts (e.g. docs/accuracy-table.md from Phase 9)
+├── scripts/         # Small Node build/check scripts (e.g. typecheck-core.mjs)
 └── .kiro/           # steering/, specs/, hooks/ — tracked in git, graded by judges
 ```
 
@@ -40,6 +41,7 @@ ui  ─────────────────▶  core
 | Phase | Module | Location |
 |---|---|---|
 | 1 | Design tokens, motion primitives | `src/ui/styles/` |
+| 1 | Throwaway design preview (`npm run preview:design`; removed once real screens exist) | `src/ui/preview/` |
 | 2 | App shell, hash router, route announcer | `src/ui/` |
 | 3 | Input event type + pub/sub bus | `src/core/input/` |
 | 3 | Pointer adapter (`performance.now()`, pointer capture, stuck-press guard) | `src/adapters/input/` |
