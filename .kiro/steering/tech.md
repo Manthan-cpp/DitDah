@@ -1,0 +1,88 @@
+---
+inclusion: always
+---
+
+# Tech Stack & Non-Negotiable Laws
+
+## Locked stack (decided in Phase 0 — do not change without an explicit decision)
+
+| Concern | Choice | Notes |
+|---|---|---|
+| Language | TypeScript 7 (strict) | `noUncheckedIndexedAccess`, `verbatimModuleSyntax` on |
+| Build / dev server | Vite 8 | Vanilla SPA. **No UI framework** (no React/Vue/Svelte) |
+| Routing | Hash-based view switching (`#/`, `#/calibrate`, `#/talk`, `#/settings`, `#/about`) | Works on static hosting and under a service worker with no rewrites |
+| Tests | Vitest 5, always `vitest --run` (never watch mode) | `npm test` |
+| Property-based tests | fast-check 4 | Every generator seeded and the seed reported (Law 5) |
+| Lint + format | Biome 2 | `npm run lint` / `npm run lint:fix`. Markdown is excluded from Biome |
+| Package manager | npm | Commit `package-lock.json` |
+| Runtime | Node 24 LTS (`.nvmrc`) | Evaluation harness runs core code directly in Node |
+| Hosting | Cloudflare Pages (+ Pages Functions for the Phase 13 relay only) | See `structure.md` |
+| Speech | Web Speech API (`speechSynthesis`) | No paid cloud TTS |
+| Haptics | Web Vibration API | Progressive enhancement; unsupported on iOS Safari |
+| LLM | Google Gemini (free tier), Phase 13 only | Through relay or BYOK, never a bundled key |
+
+Add a runtime dependency only when a phase genuinely needs it; prefer small, dependency-free
+modules. Target production bundle < 150 KB gzipped excluding LM weights and icons.
+
+## Commands
+
+- `npm run lint` — Biome check (lint + format + import order)
+- `npm run lint:fix` — apply safe fixes and formatting
+- `npm run typecheck` — runs `tsconfig.core.json` (no DOM types) then `tsconfig.json` (app)
+- `npm test` — Vitest single run
+- `npm run dev` — dev server (run manually in a terminal; it does not exit)
+
+Until the first file lands in `src/`, `tsc` reports TS18003 ("No inputs were found"). That is
+expected and not a config error.
+
+## The Laws (from `system-design.md` §1.2 — violating one is an architecture bug)
+
+**Law 1 — Timing never reaches the LLM.** `timestamp`, `duration`, gaps, the EWMA unit û, and any
+other raw timing value MUST NEVER be serialized into an LLM prompt or request, in any phase, for
+any feature. The LLM receives decoded UTF-8 text and conversation turns only. Phase 13 enforces
+this with a runtime guard and a unit test. Reason: Morse timing → text is a statistical signal
+problem; LLMs reason over tokens, not millisecond time series.
+
+**Law 2 — `src/core/` is pure.** Codec, simulator, normalizer, decoder, and evaluation logic are
+deterministic and side-effect-free, with zero DOM, browser-global (`window`, `navigator`,
+`localStorage`, `performance`, timers), or network usage. Clocks, storage, audio, vibration,
+and network live in `src/adapters/`. Enforced by:
+- `tsconfig.core.json` (`"lib": ["ES2022"]`, `"types": []`) — browser globals don't type-check.
+- Biome override on `src/core/**` — `noRestrictedImports` blocks `adapters`/`ui` imports and
+  `noRestrictedGlobals` blocks browser globals, `Date`, and timers.
+
+**Law 3 — Monotonic clock.** Durations and gaps come from `performance.now()` (in adapters), never
+`Date.now()`.
+
+**Law 4 — `inputId` preserves channel identity.** Every event is
+`{ timestamp, duration, inputId }`.
+- 2-key mode (`key-dot`, `key-dash`): **`inputId` decides dot vs. dash** with probability 1.0.
+  The adaptive normalizer governs only inter-symbol, letter, and word **gaps**.
+- 1-key mode (`key-single`) and full-timing simulation (`sim-impairment`): the normalizer
+  classifies **both** press `duration` (dot vs. dash) and gaps.
+- Never add a `buttonType` field to the event; `inputId` carries channel identity.
+
+**Law 5 — Seeded randomness.** Every stochastic component takes an explicit PRNG seed. No
+unseeded `Math.random()` in core simulation or evaluation.
+
+**Law 6 — Local-first.** Encode, decode, calibration, TTS, vibration, and persistence run fully
+offline. Only Phase 13 phrase prediction may use the network.
+
+**Law 7 — Explicit confirmation.** No AI prediction is spoken or sent without user visibility and
+the confirmation appropriate to its layer. LLM suggestions require an explicit accept.
+
+## Secrets (system-design.md §2.2)
+
+- A Gemini API key MUST NEVER be committed or appear in client source or bundles.
+- Public demo: a stateless Cloudflare Pages Function relay holds the key in an environment
+  variable, persists nothing, and rate-limits per IP.
+- Local/judge use: optional bring-your-own-key field stored only on the device.
+- `.env*` and `.dev.vars` are gitignored; only `.env.example` (no real values) may be committed.
+
+## Working rules
+
+- One phase at a time, in order (`plan.md`). Re-read `system-design.md` §1–2 and the phase's
+  section before starting it. Stop after the phase and wait for an explicit "go".
+- If `plan.md` and `system-design.md` conflict, stop and surface it. `system-design.md` Law 4
+  overrides `plan.md` Phase 3 step 1's "duration alone" wording.
+- Problems found in an earlier phase's output are reported by phase, not silently patched.

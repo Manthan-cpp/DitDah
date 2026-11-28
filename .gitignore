@@ -1,0 +1,32 @@
+# ---------------------------------------------------------------------------
+# .kiro/ is intentionally tracked — required for Kiroween judging.
+# NEVER add .kiro/ (or any of its subfolders) to this file.
+# Judges inspect .kiro/specs, .kiro/steering and .kiro/hooks directly.
+# ---------------------------------------------------------------------------
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Test / coverage output
+coverage/
+
+# Secrets — the Gemini API key must never be committed (system-design.md §2.2)
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# Cloudflare local state (Pages Functions dev)
+.wrangler/
+
+# Logs
+npm-debug.log*
+*.log
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

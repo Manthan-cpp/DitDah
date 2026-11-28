@@ -1,0 +1,29 @@
+{
+  "name": "ditdah",
+  "version": "0.0.0",
+  "private": true,
+  "description": "DitDah — One Bit, Full Voice. Single-input Morse communication for deafblind and motor-impaired users, with adaptive timing, beam-search decoding, and opt-in LLM phrase prediction.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "typecheck": "npm run typecheck:core && npm run typecheck:app",
+    "typecheck:core": "tsc -p tsconfig.core.json",
+    "typecheck:app": "tsc -p tsconfig.json",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "test": "vitest --run --passWithNoTests"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "fast-check": "^4.11.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

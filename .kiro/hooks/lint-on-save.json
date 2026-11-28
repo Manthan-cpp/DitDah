@@ -1,0 +1,27 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Lint and format on file save",
+      "description": "Runs Biome (lint + format + import order) with safe fixes whenever a TS/JS/JSON/CSS/HTML file is saved. Non-zero exit sends remaining diagnostics back to the agent.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.(ts|tsx|js|mjs|json|css|html)$",
+      "action": {
+        "type": "command",
+        "command": "npx biome check --write --no-errors-on-unmatched ."
+      },
+      "timeout": 60
+    },
+    {
+      "name": "Lint and format after agent writes",
+      "description": "Same Biome pass after any built-in file-write tool call, so agent edits stay clean even when no save event fires.",
+      "trigger": "PostToolUse",
+      "matcher": "write",
+      "action": {
+        "type": "command",
+        "command": "npx biome check --write --no-errors-on-unmatched ."
+      },
+      "timeout": 60
+    }
+  ]
+}

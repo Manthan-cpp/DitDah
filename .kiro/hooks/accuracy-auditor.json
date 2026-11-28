@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "accuracy-auditor",
+      "description": "PLACEHOLDER (Phase 0). In Phase 9 this regenerates docs/accuracy-table.md by running the evaluation harness whenever core codec/simulator/normalizer/decoder code changes, so the accuracy table can never go stale. Kiro hooks fire on file save and tool use, not git commits; Phase 9 may add an optional git pre-commit script running the same command. Harness must finish in < 5 s.",
+      "trigger": "PostFileSave",
+      "matcher": "src[\\\\/]core[\\\\/].*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "node -e \"console.log('accuracy-auditor: placeholder. Harness not built yet; wired in Phase 9 to regenerate docs/accuracy-table.md.')\""
+      },
+      "timeout": 30
+    }
+  ]
+}

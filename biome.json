@@ -1,0 +1,85 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "ignoreUnknown": true,
+    "includes": ["**", "!**/*.md"]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100,
+    "lineEnding": "lf"
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "always"
+    }
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended"
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["src/core/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/adapters", "**/adapters/**"],
+                    "message": "Law 2: src/core must stay pure. It may not import from src/adapters."
+                  },
+                  {
+                    "group": ["**/ui", "**/ui/**"],
+                    "message": "Law 2: src/core must stay pure. It may not import from src/ui."
+                  }
+                ]
+              }
+            },
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "window": "Law 2: no browser globals in src/core. Pass values in from an adapter.",
+                  "document": "Law 2: no DOM access in src/core.",
+                  "navigator": "Law 2: no browser globals in src/core.",
+                  "localStorage": "Law 2: persistence belongs in src/adapters (SessionStore).",
+                  "sessionStorage": "Law 2: persistence belongs in src/adapters (SessionStore).",
+                  "indexedDB": "Law 2: persistence belongs in src/adapters (SessionStore).",
+                  "fetch": "Law 2/6: no network access in src/core.",
+                  "XMLHttpRequest": "Law 2/6: no network access in src/core.",
+                  "WebSocket": "Law 2/6: no network access in src/core.",
+                  "performance": "Law 2/3: core receives timestamps from adapters; it never reads a clock.",
+                  "Date": "Law 3: core never reads wall-clock time. Timestamps are passed in.",
+                  "setTimeout": "Law 2: core is synchronous and pure. Timers live in adapters.",
+                  "setInterval": "Law 2: core is synchronous and pure. Timers live in adapters.",
+                  "requestAnimationFrame": "Law 2: scheduling lives in adapters."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
