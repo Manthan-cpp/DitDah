@@ -1,0 +1,93 @@
+import { assertPredictionInput, Law1Violation } from '../../src/core/predict/contract';
+import { parseGeminiResponse } from '../../src/core/predict/parse';
+import { buildGeminiRequest, DEFAULT_GEMINI_MODEL } from '../../src/core/predict/prompt';
+import type { RateLimiter } from './rate-limit';
+
+/**
+ * Stateless relay to Gemini. The API key lives in the host's environment and is never sent to
+ * the browser. Nothing is stored, and request text is never logged.
+ *
+ * The body must be exactly decoded text and recent turns (Law 1); anything else is refused
+ * before any call to Google is made.
+ */
+
+export interface RelayEnv {
+  GEMINI_API_KEY?: string;
+  GEMINI_MODEL?: string;
+  RATE_LIMIT_PER_MINUTE?: string;
+}
+
+export interface RelayDeps {
+  fetchFn: (url: string, init: RequestInit) => Promise<Response>;
+  limiter: RateLimiter;
+  now: () => number;
+}
+
+const MAX_BODY_CHARS = 4000;
+const UPSTREAM_TIMEOUT_MS = 2300; // just under the browser's 2500 ms budget
+const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
+
+const json = (status: number, body: unknown, extra: Record<string, string> = {}): Response =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...extra },
+  });
+
+export async function handlePredict(
+  request: Request,
+  env: RelayEnv,
+  deps: RelayDeps,
+): Promise<Response> {
+  if (request.method !== 'POST') return json(405, { error: 'method' }, { allow: 'POST' });
+
+  const key = env.GEMINI_API_KEY;
+  if (!key) return json(503, { error: 'not-configured' });
+
+  const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
+  const gate = deps.limiter.check(ip, deps.now());
+  if (!gate.allowed)
+    return json(429, { error: 'rate-limited' }, { 'retry-after': String(gate.retryAfterSec) });
+
+  let text: string;
+  try {
+    text = await request.text();
+  } catch {
+    return json(400, { error: 'invalid' });
+  }
+  if (text.length > MAX_BODY_CHARS) return json(413, { error: 'too-large' });
+
+  let upstreamBody: string;
+  try {
+    const input = assertPredictionInput(JSON.parse(text));
+    upstreamBody = JSON.stringify(buildGeminiRequest(input));
+  } catch (e) {
+    return json(400, { error: e instanceof Law1Violation ? 'invalid' : 'invalid' });
+  }
+
+  const model = env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), UPSTREAM_TIMEOUT_MS);
+  try {
+    const res = await deps.fetchFn(
+      `${GEMINI_ENDPOINT}/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+        body: upstreamBody,
+        signal: ctl.signal,
+      },
+    );
+    if (res.status === 429) return json(429, { error: 'rate-limited' }, { 'retry-after': '30' });
+    if (!res.ok) return json(502, { error: 'upstream' });
+    return json(200, { suggestions: parseGeminiResponse(await res.json()) });
+  } catch {
+    return json(502, { error: 'upstream' });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export function limitFromEnv(env: RelayEnv): number {
+  const n = Number.parseInt(env.RATE_LIMIT_PER_MINUTE ?? '', 10);
+  return Number.isFinite(n) && n > 0 ? Math.min(n, 600) : 20;
+}

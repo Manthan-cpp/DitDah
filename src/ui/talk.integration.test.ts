@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
 import indexHtml from '../../index.html?raw';
-import { createProfileStore } from '../adapters/storage/profile-store';
+import { createSessionStore } from '../adapters/storage/session-store';
 import { createEventBus, type InputEvent } from '../core/input';
 import { mountShell } from './shell/shell';
 
@@ -27,7 +27,10 @@ async function openTalk(url: string) {
   const inputBus = createEventBus<InputEvent>();
   const recorded: InputEvent[] = [];
   inputBus.subscribe((e) => recorded.push(e));
-  const unmount = mountShell(document, { inputBus, profile: createProfileStore(null) });
+  const unmount = mountShell(document, {
+    inputBus,
+    session: createSessionStore({ storage: null }),
+  });
   await settle();
   const key = (id: string) =>
     document.querySelector(`.view--talk button[data-input-id="${id}"]`) as HTMLButtonElement;

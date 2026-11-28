@@ -1,4 +1,4 @@
-import { createProfileStore } from '../../adapters/storage/profile-store';
+import { createSessionStore } from '../../adapters/storage/session-store';
 import { createEventBus, type InputEvent } from '../../core/input';
 import { type RouteChange, startHashRouter } from '../router/hash-router';
 import { documentTitle, ROUTE_ORDER, ROUTES, type RouteId, routeHash } from '../router/routes';
@@ -20,7 +20,10 @@ import { type MountContext, VIEWS } from '../views';
  */
 export function mountShell(
   doc: Document,
-  ctx: MountContext = { inputBus: createEventBus<InputEvent>(), profile: createProfileStore(null) },
+  ctx: MountContext = {
+    inputBus: createEventBus<InputEvent>(),
+    session: createSessionStore({ storage: null }),
+  },
 ): () => void {
   const win = doc.defaultView;
   if (!win) throw new Error('mountShell needs a document attached to a window');

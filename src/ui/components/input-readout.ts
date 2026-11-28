@@ -17,6 +17,8 @@ export interface InputReadoutOptions {
   raf?: (cb: () => void) => number;
   cancelRaf?: (id: number) => void;
   unitMs?: number;
+  /** Called for every letter or word silence deadline, so the live decoder can flush on silence. */
+  onSilenceCommit?: (commit: SilenceCommit) => void;
 }
 
 export interface InputReadout {
@@ -94,6 +96,7 @@ export function mountInputReadout(
   const applyCommits = (commits: readonly SilenceCommit[]): void => {
     const said: string[] = [];
     for (const c of commits) {
+      options.onSilenceCommit?.(c);
       if (c.kind === 'letter') {
         const group = draft.commitLetter();
         if (group) said.push(`Letter ended: ${spoken(group)}.`);

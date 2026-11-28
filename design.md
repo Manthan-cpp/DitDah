@@ -225,6 +225,21 @@ stylesheet ever disagree, the stylesheet wins and this table is stale. Fix the t
   buttons, Dot/Dash swatches, status cards, a message that fades in, and a panel. Its "Force
   reduced motion" toggle flips `data-motion` so you can compare both modes without dev tools.
 
+### 5.6 Talk screen additions
+
+- **Uncertain word:** dashed underline + a boxed "?" + hidden text "(uncertain)". Never colour alone.
+- **Messages:** your side has a thick left bar in the Dot amber and the label "You"; the partner's
+  has a thin teal bar and the label "Partner replied". The bar weight and the label carry the
+  difference, not the colour. New messages and words use the fade-and-rise primitive.
+- **Vibration pulse (refines section 2.5):** the pulse has **no CSS transition**. A transition
+  would lag the vibration and break the exact match this preview exists to show. On = filled with
+  a symbol and word (· DOT / − DASH); off = outline only. It is hidden from screen readers; the
+  panel's text carries the status. This is the one deliberate exception to "nothing changes
+  instantly", and the stylesheet audit allows it because it declares no transition at all.
+- **Spoken Output Banner:** large, bordered in the primary text colour, always showing the latest
+  words whether or not the voice works.
+- **Length guidance:** the reply box says the count in words and adds a "!" for long replies.
+
 ---
 
 _End of design.md. Implemented starting in plan.md Phase 1, enforced throughout via Phase 17's accessibility audit._

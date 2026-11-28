@@ -1,0 +1,320 @@
+/*
+ * Talk screen components: transcript, decoded words, spoken banner, reply form, vibration pulse,
+ * suggestions, and the settings controls. Tokens only. Motion uses the shared primitives, except
+ * the vibration pulse, which deliberately has no transition (see .pulse).
+ */
+
+/* ---- Transcript ---- */
+.transcript {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.transcript:empty {
+  display: none;
+}
+
+.message {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-surface);
+}
+
+/* Who spoke: a text label and a left bar of different thickness, not colour alone. */
+.message--sender {
+  border-left: 6px solid var(--color-accent-primary);
+}
+
+.message--partner {
+  border-left: 2px solid var(--color-accent-secondary);
+  background-color: var(--color-bg-elevated);
+}
+
+.message__who {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.message__text {
+  margin: 0;
+  font-size: var(--font-size-md);
+  overflow-wrap: anywhere;
+}
+
+.message__meta {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* ---- Decoded words ---- */
+.draft {
+  margin-bottom: var(--space-2);
+}
+
+.draft__words {
+  min-height: var(--space-4);
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  overflow-wrap: anywhere;
+}
+
+.draft__empty,
+.draft__meta {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-muted);
+}
+
+.draft__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.word {
+  display: inline-block;
+}
+
+/* Uncertain word: dashed underline, a ? icon, and hidden text for screen readers. */
+.word--uncertain .word__text {
+  text-decoration: underline dashed;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+
+.word__flag {
+  display: inline-grid;
+  place-items: center;
+  width: 1.1em;
+  height: 1.1em;
+  margin-left: 0.2em;
+  border: 2px solid var(--color-warning);
+  border-radius: var(--radius-sm);
+  color: var(--color-warning);
+  font-family: var(--font-display);
+  font-size: 0.7em;
+  line-height: 1;
+  vertical-align: 0.15em;
+}
+
+/* ---- Spoken Output Banner ---- */
+.spoken {
+  margin-bottom: var(--space-2);
+  padding: var(--space-2);
+  border: 2px solid var(--color-text-primary);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-elevated);
+}
+
+.spoken__label {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.spoken__text {
+  margin: var(--space-1) 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-heading);
+  overflow-wrap: anywhere;
+}
+
+.spoken__status {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-muted);
+}
+
+/* ---- Reply form ---- */
+.reply {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.reply__label {
+  font-weight: var(--font-weight-medium);
+}
+
+.reply__count,
+.reply__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.reply__count[data-state="long"],
+.reply__count[data-state="chunked"] {
+  color: var(--color-warning);
+}
+
+/* ---- Form controls (reply, settings) ---- */
+.field,
+.reply__input {
+  width: 100%;
+  min-height: var(--target-min);
+  padding: var(--space-1) var(--space-2);
+  border: 2px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-base);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  transition: var(--transition-interactive);
+}
+
+.field:hover,
+.reply__input:hover {
+  border-color: var(--color-text-muted);
+}
+
+.check {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  min-height: var(--target-min);
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: var(--space-3);
+  height: var(--space-3);
+  accent-color: var(--color-accent-primary);
+}
+
+/* ---- Vibration pulse and panel ---- */
+.haptic {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin-bottom: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-surface);
+}
+
+.haptic__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.haptic__status,
+.haptic__mode {
+  margin: 0 0 var(--space-1);
+}
+
+.haptic__mode {
+  padding: var(--space-1);
+  border: 2px dashed var(--color-warning);
+  border-radius: var(--radius-sm);
+}
+
+.haptic__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+/*
+ * The pulse mirrors the vibration timeline exactly, so it has NO transition: smoothing would
+ * lag behind the vibration and defeat the preview. On = filled with a symbol and word; off =
+ * outline only. Shape and text, never colour alone.
+ */
+.pulse {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--space-8) + var(--space-3));
+  height: calc(var(--space-8) + var(--space-3));
+  border: 3px solid var(--color-text-muted);
+  border-radius: var(--radius-lg);
+  background-color: transparent;
+  color: var(--color-on-accent);
+  font-family: var(--font-display);
+}
+
+.pulse[data-on="true"] {
+  border-color: var(--color-accent-primary);
+  background-color: var(--color-accent-primary);
+}
+
+.pulse__glyph {
+  font-size: var(--font-size-3xl);
+  line-height: 1;
+}
+
+.pulse__label {
+  font-size: var(--font-size-sm);
+  letter-spacing: var(--letter-spacing-display);
+}
+
+/* ---- Suggestions ---- */
+.suggestions {
+  margin-bottom: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-surface);
+}
+
+.suggestions__title {
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-md);
+}
+
+.suggestions__status,
+.suggestions__saved {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-muted);
+}
+
+.suggestions[data-state="offline"],
+.suggestions[data-state="unavailable"] {
+  border-style: dashed;
+}
+
+.suggestions__list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-1);
+  padding: 0;
+  list-style: none;
+}
+
+.suggestion {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Settings: consent notice ---- */
+.notice {
+  margin-top: var(--space-1);
+  padding: var(--space-2);
+  border: 2px solid var(--color-warning);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-elevated);
+}
+
+.notice__title {
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-md);
+}
+
+.notice__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+/* Hidden panels stay out of layout and the accessibility tree until shown. */
+.notice:not([data-shown]) {
+  display: none;
+}

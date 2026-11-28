@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import indexHtml from '../../../index.html?raw';
-import { createProfileStore } from '../../adapters/storage/profile-store';
+import { createSessionStore } from '../../adapters/storage/session-store';
 import { createEventBus, type InputEvent } from '../../core/input';
 import { VIEWS } from '../views';
 import { mountShell } from './shell';
@@ -113,7 +113,10 @@ describe('app shell', () => {
     try {
       window.history.replaceState(null, '', '/');
       document.body.innerHTML = body;
-      const ctx = { inputBus: createEventBus<InputEvent>(), profile: createProfileStore(null) };
+      const ctx = {
+        inputBus: createEventBus<InputEvent>(),
+        session: createSessionStore({ storage: null }),
+      };
       unmount = mountShell(document, ctx);
       await go('#/settings');
       expect(mount).toHaveBeenCalledTimes(1);

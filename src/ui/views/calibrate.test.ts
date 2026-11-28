@@ -1,19 +1,19 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createProfileStore } from '../../adapters/storage/profile-store';
+import { createSessionStore } from '../../adapters/storage/session-store';
 import { createEventBus, type InputEvent } from '../../core/input';
 import { calibrateView, mountCalibrate } from './calibrate';
 
 function setup() {
   document.body.innerHTML = `<section id="v">${calibrateView()}</section>`;
   const root = document.getElementById('v') as HTMLElement;
-  const profile = createProfileStore(null);
+  const session = createSessionStore({ storage: null });
   let t = 0;
   let frames = new Map<number, () => void>();
   let id = 1;
   const cleanup = mountCalibrate(
     root,
-    { inputBus: createEventBus<InputEvent>(), profile },
+    { inputBus: createEventBus<InputEvent>(), session },
     {
       now: () => t,
       raf: (cb) => {
@@ -63,7 +63,7 @@ function setup() {
   const text = (sel: string) =>
     root.querySelector(sel)?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
   flush();
-  return { root, profile, letter, text, cleanup, flush };
+  return { root, session, letter, text, cleanup, flush };
 }
 
 describe('calibration flow', () => {
@@ -81,7 +81,7 @@ describe('calibration flow', () => {
 
   it('learns a slow rhythm (230 ms) from E I S T M O using the median', () => {
     for (const code of ['.', '..', '...', '-', '--', '---']) h.letter(code, 230);
-    const p = h.profile.load();
+    const p = h.session.getState().profile;
     expect(p.calibrated).toBe(true);
     expect(p.unitMs).toBeGreaterThanOrEqual(220);
     expect(p.unitMs).toBeLessThanOrEqual(240);
@@ -103,7 +103,7 @@ describe('calibration flow', () => {
 
   it('skip calibration saves the default and marks the profile uncalibrated', () => {
     (h.root.querySelector('[data-action="skip"]') as HTMLButtonElement).click();
-    expect(h.profile.load()).toEqual({ schemaVersion: 1, unitMs: 150, calibrated: false });
+    expect(h.session.getState().profile).toMatchObject({ unitMs: 150, calibrated: false });
     expect(h.text('[data-part="result-title"]')).toBe('Using the standard rhythm');
     expect(h.root.querySelector('a[href="#/talk"]')).not.toBeNull();
   });

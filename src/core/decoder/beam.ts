@@ -73,6 +73,11 @@ export interface BeamDecoder {
   pushBoundary(candidates: readonly BoundaryCandidate[]): DecodedWord[];
   /** End of input: commits the word in progress, if any. */
   flush(): DecodedWord[];
+  /**
+   * Best guess of the whole text so far, including the word in progress and ending the letter
+   * in progress. Does not change the decoder. Unknown letters are left out.
+   */
+  peek(): string;
   readonly words: readonly DecodedWord[];
 }
 
@@ -205,6 +210,12 @@ export function createBeamDecoder(options: BeamOptions): BeamDecoder {
     flush() {
       beam = beam.map((h) => (h.seq || h.word ? endWord(endLetter(h)) : { ...h, endedWord: true }));
       return commit();
+    },
+    peek() {
+      const best = beam
+        .map((h) => (h.seq ? endLetter(h) : h))
+        .sort((a, c) => score(c) - score(a))[0];
+      return best ? (best.committed + best.word).replaceAll(UNKNOWN_CHAR, '').trim() : '';
     },
     get words() {
       return words;

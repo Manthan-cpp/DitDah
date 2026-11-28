@@ -18,10 +18,10 @@ inclusion: always
 | Lint + format | Biome 2 | `npm run lint` / `npm run lint:fix`. Markdown is excluded from Biome |
 | Package manager | npm | Commit `package-lock.json` |
 | Runtime | Node 24 LTS (`.nvmrc`) | Evaluation harness runs core code directly in Node |
-| Hosting | Cloudflare Pages (+ Pages Functions for the Phase 13 relay only) | See `structure.md` |
+| Hosting | Cloudflare Pages (+ one Pages Function for the Gemini relay) | See `structure.md` and `functions/README.md` |
 | Speech | Web Speech API (`speechSynthesis`) | No paid cloud TTS |
-| Haptics | Web Vibration API | Progressive enhancement; unsupported on iOS Safari |
-| LLM | Google Gemini (free tier), Phase 13 only | Through relay or BYOK, never a bundled key |
+| Haptics | Web Vibration API, sent as patterns of at most 89 entries | Progressive enhancement; unsupported on iOS Safari; optional Web Audio tone as a preview |
+| LLM | Google Gemini (free tier), phrase suggestions only | Through the relay or the user's own key, never a bundled key |
 
 Add a runtime dependency only when a phase genuinely needs it; prefer small, dependency-free
 modules. Target production bundle < 150 KB gzipped excluding LM weights and icons.
@@ -30,7 +30,7 @@ modules. Target production bundle < 150 KB gzipped excluding LM weights and icon
 
 - `npm run lint` — Biome check (lint + format + import order)
 - `npm run lint:fix` — apply safe fixes and formatting
-- `npm run typecheck` — runs `tsconfig.core.json` (no DOM types) then `tsconfig.json` (app)
+- `npm run typecheck` — core (no DOM types), then `functions/tsconfig.json` (Workers types), then the app
 - `npm test` — Vitest single run
 - `npm run build` — typecheck, then Vite production build to `dist/`
 - `npm run eval:accuracy` — regenerate `docs/accuracy-table.md` (also run by the accuracy-auditor hook)

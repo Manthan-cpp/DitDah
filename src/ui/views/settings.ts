@@ -1,74 +1,221 @@
+import { createByokStore } from '../../adapters/llm/byok';
+import { deviceStorage } from '../../adapters/storage/session-store';
+import { DEFAULT_OUTPUT_UNIT_MS } from '../../core/haptics/schedule';
 import type { MountContext } from './types';
 
-const setting = (name: string, value: string, note = ''): string => `
+const OUTPUT_UNITS = [200, 250, DEFAULT_OUTPUT_UNIT_MS, 300, 350, 400, 500] as const;
+const RATES = [0.8, 0.9, 1, 1.1, 1.2] as const;
+
+const note = (text: string): string => `<span class="setting__note">${text}</span>`;
+const row = (name: string, value: string): string => `
   <div class="setting">
     <dt class="setting__name">${name}</dt>
-    <dd class="setting__value">${value}${note ? `<span class="setting__note">${note}</span>` : ''}</dd>
+    <dd class="setting__value">${value}</dd>
   </div>`;
+
+const unitLabel = (u: number): string =>
+  `${u} ms per dot${u === DEFAULT_OUTPUT_UNIT_MS ? ' (default)' : ''}, dash ${3 * u} ms`;
 
 export const settingsView = (): string => `
   <h1 id="settings-title" tabindex="-1">Settings</h1>
-  <p class="lede">These are the defaults. Controls for changing them are being added.</p>
+  <p class="lede">Changes save on this device as you make them.</p>
 
   <div class="settings-grid">
     <section class="card setting-group" aria-labelledby="set-input">
       <h2 class="card__title" id="set-input">Input mode</h2>
       <dl class="setting-list">
-        ${setting('Keys', 'Two keys: Dot and Dash', 'The most reliable mode, used by default.')}
-        ${setting('One-key timing mode', 'Off', 'Short press for dot, hold for dash. Planned for single-switch users.')}
+        ${row('Keys', `Two keys: Dot and Dash${note('The most reliable mode, used by default.')}`)}
+        ${row('One-key timing mode', `Off${note('Short press for dot, hold for dash. Planned for single-switch users.')}`)}
       </dl>
     </section>
 
     <section class="card setting-group" aria-labelledby="set-timing">
       <h2 class="card__title" id="set-timing">Timing and haptics</h2>
       <dl class="setting-list">
-        ${setting('Your tapping rhythm', '<span data-setting="rhythm">Not calibrated (default 150 ms per dot)</span>', 'Learned from calibration, then refined as you tap. <a href="#/calibrate">Calibrate now</a>.')}
-        ${setting('Reply vibration speed', '250 ms per dot', 'Slower than input on purpose, so dots and dashes are easy to tell apart by touch.')}
-        ${setting('Vibration support', 'Depends on your device', 'Not available in Safari on iPhone. A visual pulse is shown instead.')}
+        ${row(
+          'Your tapping rhythm',
+          `<span data-setting="rhythm">Not calibrated (default 150 ms per dot)</span>${note(
+            'Learned from calibration, then refined as you tap. <a href="#/calibrate">Calibrate now</a>.',
+          )}`,
+        )}
+        ${row(
+          '<label for="set-output-unit">Reply vibration speed</label>',
+          `<select class="field" id="set-output-unit" data-setting="output-unit">
+            ${OUTPUT_UNITS.map((u) => `<option value="${u}">${unitLabel(u)}</option>`).join('')}
+          </select>${note(
+            'Slower than your tapping on purpose, so dots and dashes are easy to tell apart by touch. Separate from your tapping rhythm.',
+          )}`,
+        )}
+        ${row(
+          'Vibration support',
+          `<span data-setting="vibration">Checking…</span>${note(
+            'Not available in Safari on iPhone. A visual pulse is shown instead.',
+          )}`,
+        )}
       </dl>
     </section>
 
     <section class="card setting-group" aria-labelledby="set-speech">
       <h2 class="card__title" id="set-speech">Speech</h2>
       <dl class="setting-list">
-        ${setting('Voice', 'System default', 'Uses the voices built into your browser. Nothing is sent online.')}
-        ${setting('Speaking rate', '1.0 (normal)')}
-        ${setting('Uncertain words', 'Marked with a dashed underline and an icon')}
+        ${row('Voice', `System default${note('Uses the voices built into your browser, preferring ones that work offline. Nothing is sent online.')}`)}
+        ${row(
+          '<label for="set-rate">Speaking rate</label>',
+          `<select class="field" id="set-rate" data-setting="rate">
+            ${RATES.map((r) => `<option value="${r}">${r === 1 ? '1.0 (normal)' : r.toFixed(1)}</option>`).join('')}
+          </select>`,
+        )}
+        ${row(
+          'Speak as words are decoded',
+          `<label class="check"><input type="checkbox" data-setting="incremental" />
+            <span>Speak each word as soon as it is decoded</span></label>${note(
+              'Turn this off if you use phrase suggestions, so single letters are not spoken before a phrase is chosen. The finished message is then spoken once.',
+            )}`,
+        )}
+        ${row('Uncertain words', `Marked with a dashed underline and a ? icon, and spoken a little lower and slower`)}
       </dl>
     </section>
 
     <section class="card setting-group" aria-labelledby="set-predict">
       <h2 class="card__title" id="set-predict">Phrase prediction</h2>
       <dl class="setting-list">
-        ${setting('Suggestions', 'Off', 'Suggests up to three full phrases from a few letters. Nothing is said or sent until you accept one.')}
-        ${setting('Your own Gemini API key', 'Not set', 'Optional. Stored only on this device.')}
+        ${row(
+          'Suggestions',
+          `<span data-setting="predict-state">Off</span>${note(
+            'Suggests up to three full phrases from a few letters. Nothing is said or sent until you tap one.',
+          )}
+          <button type="button" class="btn btn--ghost" data-action="predict-toggle">Turn on phrase suggestions</button>
+          <div class="notice m-panel" data-part="consent" role="group" aria-labelledby="consent-title">
+            <h3 class="notice__title" id="consent-title">Before you turn this on</h3>
+            <p>Suggestions send the letters decoded so far and your last few messages to Google's Gemini
+            service, through this app's relay or through your own key. Your tap timing, rhythm, and
+            settings never leave this device.</p>
+            <p>On Google's free tier, Google may use what you send to improve its products, and people may
+            read it. Do not use suggestions for private or sensitive information. In the EU,
+            Switzerland, and the UK, Google applies its paid-service terms to the free tier as well.</p>
+            <div class="notice__actions">
+              <button type="button" class="btn btn--primary" data-action="consent-yes">I understand. Turn on.</button>
+              <button type="button" class="btn btn--ghost" data-action="consent-no">Cancel</button>
+            </div>
+          </div>`,
+        )}
+        ${row(
+          '<label for="set-byok">Your own Gemini API key</label>',
+          `<input class="field" id="set-byok" type="password" autocomplete="off" spellcheck="false" data-part="byok" />
+          <div class="notice__actions">
+            <button type="button" class="btn btn--ghost" data-action="byok-save">Save key</button>
+            <button type="button" class="btn btn--ghost" data-action="byok-clear">Remove key</button>
+          </div>
+          <span class="setting__note" data-setting="byok-state" aria-live="polite"></span>${note(
+            "Optional. Saved only in this browser and sent only to Google. Without it, suggestions use this app's relay. A paid key may have different data terms.",
+          )}`,
+        )}
       </dl>
-      <p class="privacy-note">
-        <span class="privacy-note__icon" aria-hidden="true">!</span>
-        When suggestions are on, your decoded text and recent messages are sent to Google Gemini.
-        Your tap timing never leaves this device. Google's free-tier terms may allow it to use
-        requests to improve its products.
-      </p>
     </section>
 
     <section class="card setting-group" aria-labelledby="set-motion">
       <h2 class="card__title" id="set-motion">Motion</h2>
       <dl class="setting-list">
-        ${setting('Animations', "Follows your system's reduced-motion setting", 'With reduced motion, screens fade instead of sliding or scaling.')}
-        ${setting('Always reduce motion', 'Off')}
+        ${row('Animations', `Follows your system's reduced-motion setting${note('With reduced motion, screens fade instead of sliding or scaling.')}`)}
+        ${row('Always reduce motion', 'Off')}
       </dl>
     </section>
   </div>
 `;
 
-/** Show the stored rhythm. */
+/** Bind the controls to the session. */
 export function mountSettings(root: HTMLElement, ctx: MountContext): () => void {
-  const el = root.querySelector('[data-setting="rhythm"]');
-  const p = ctx.profile.load();
-  if (el) {
-    el.textContent = p.calibrated
-      ? `Calibrated: about ${Math.round(p.unitMs)} ms per dot`
-      : `Not calibrated (default ${Math.round(p.unitMs)} ms per dot)`;
-  }
-  return () => {};
+  const win = root.ownerDocument.defaultView as Window;
+  const { session } = ctx;
+  const byok = ctx.services?.byok ?? createByokStore(deviceStorage());
+  const q = <T extends HTMLElement>(sel: string): T => root.querySelector(sel) as T;
+
+  const rhythm = q('[data-setting="rhythm"]');
+  const unitSel = q<HTMLSelectElement>('[data-setting="output-unit"]');
+  const vibration = q('[data-setting="vibration"]');
+  const rateSel = q<HTMLSelectElement>('[data-setting="rate"]');
+  const incremental = q<HTMLInputElement>('[data-setting="incremental"]');
+  const predictState = q('[data-setting="predict-state"]');
+  const toggle = q<HTMLButtonElement>('[data-action="predict-toggle"]');
+  const consent = q('[data-part="consent"]');
+  const byokInput = q<HTMLInputElement>('[data-part="byok"]');
+  const byokState = q('[data-setting="byok-state"]');
+
+  const nearest = <T extends number>(list: readonly T[], v: number): T =>
+    list.reduce((best, x) => (Math.abs(x - v) < Math.abs(best - v) ? x : best));
+
+  const showByok = (): void => {
+    const hint = byok.hint();
+    byokState.textContent = hint
+      ? `A key is saved on this device (ends in ${hint}).`
+      : "No key saved. Suggestions use this app's relay.";
+  };
+
+  const render = (): void => {
+    const { profile, prefs } = session.getState();
+    rhythm.textContent = profile.calibrated
+      ? `Calibrated: about ${Math.round(profile.unitMs)} ms per dot`
+      : `Not calibrated (default ${Math.round(profile.unitMs)} ms per dot)`;
+    unitSel.value = String(nearest(OUTPUT_UNITS, profile.outputUnitMs));
+    rateSel.value = String(nearest(RATES, prefs.speechRate));
+    incremental.checked = prefs.speakIncrementally;
+    predictState.textContent = prefs.predictionEnabled ? 'On' : 'Off';
+    toggle.textContent = prefs.predictionEnabled
+      ? 'Turn off phrase suggestions'
+      : 'Turn on phrase suggestions';
+  };
+
+  const hasVibrate =
+    typeof (win.navigator as Navigator & { vibrate?: unknown }).vibrate === 'function';
+  vibration.textContent = hasVibrate
+    ? 'Available on this device'
+    : 'Not available on this device (a visual pulse is shown instead)';
+
+  const openConsent = (open: boolean): void => {
+    consent.toggleAttribute('data-shown', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open) q<HTMLButtonElement>('[data-action="consent-yes"]').focus();
+    else toggle.focus();
+  };
+
+  unitSel.addEventListener('change', () =>
+    session.dispatch({ type: 'profile/set', patch: { outputUnitMs: Number(unitSel.value) } }),
+  );
+  rateSel.addEventListener('change', () =>
+    session.dispatch({ type: 'prefs/set', patch: { speechRate: Number(rateSel.value) } }),
+  );
+  incremental.addEventListener('change', () =>
+    session.dispatch({ type: 'prefs/set', patch: { speakIncrementally: incremental.checked } }),
+  );
+  toggle.setAttribute('aria-controls', 'consent-title');
+  toggle.addEventListener('click', () => {
+    if (session.getState().prefs.predictionEnabled) {
+      session.dispatch({ type: 'prefs/set', patch: { predictionEnabled: false } });
+    } else {
+      openConsent(!consent.hasAttribute('data-shown'));
+    }
+  });
+  q('[data-action="consent-yes"]').addEventListener('click', () => {
+    session.dispatch({ type: 'prefs/set', patch: { predictionEnabled: true } });
+    openConsent(false);
+  });
+  q('[data-action="consent-no"]').addEventListener('click', () => openConsent(false));
+  q('[data-action="byok-save"]').addEventListener('click', () => {
+    if (byok.set(byokInput.value)) {
+      byokInput.value = '';
+      showByok();
+    } else {
+      byokState.textContent = 'That does not look like an API key. Nothing was saved.';
+    }
+  });
+  q('[data-action="byok-clear"]').addEventListener('click', () => {
+    byok.clear();
+    byokInput.value = '';
+    showByok();
+  });
+
+  render();
+  showByok();
+  const off = session.subscribe(render);
+  return off;
 }

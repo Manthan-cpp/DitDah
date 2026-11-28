@@ -1,12 +1,15 @@
-import type { ProfileStore } from '../../adapters/storage/profile-store';
+import type { SessionStore } from '../../adapters/storage/session-store';
 import type { EventBus, InputEvent } from '../../core/input';
+import type { AppServices } from '../services';
 
 /** Shared app services handed to views when they mount. */
 export interface MountContext {
   /** The one app-level input bus. Keys publish to it; decoding stages subscribe to it. */
   readonly inputBus: EventBus<InputEvent>;
-  /** The user's timing profile (calibrated unit), persisted on the device. */
-  readonly profile: ProfileStore;
+  /** Conversation, profile, and settings: persisted on the device and mirrored between tabs. */
+  readonly session: SessionStore;
+  /** Test seams. Anything omitted is built from the browser. */
+  readonly services?: Partial<AppServices>;
 }
 
 export interface ViewDefinition {

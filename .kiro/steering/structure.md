@@ -56,10 +56,20 @@ ui  ─────────────────▶  core
 | 7 | Soft confidence bands, EWMA normalizer, calibration median + steps | `src/core/normalizer/` |
 | 8 | Beam decoder; char trigram LM (`lm-corpus.txt` -> `lm-model.json`, built by `npm run build:lm`) | `src/core/decoder/` |
 | 9 | Eval harness, pipelines, metrics; `aac-corpus.json` (results) and `dev-corpus.json` (tuning only) | `src/core/eval/`; scripts in `scripts/`; output `docs/accuracy-table.md`, `docs/tuning.md` |
-| 10 | Calibration flow (`#/calibrate`), timing profile store | `src/ui/views/calibrate.ts`, `src/adapters/storage/profile-store.ts` |
-| 11–12 | TTS adapter, vibration adapter + preview scheduler | `src/adapters/` |
-| 13 | Gemini client + Law 1 guard | `src/adapters/llm/`; relay in `functions/` |
-| 14 | Session state machine (pure) / SessionStore (localStorage) | `src/core/session/`, `src/adapters/storage/` |
+| 10 | Calibration flow (`#/calibrate`); writes the timing profile through the session store | `src/ui/views/calibrate.ts` |
+| 11 | Streaming decoder: normalizer + beam search, one press at a time, `peek()` for suggestions | `src/core/decoder/stream.ts` |
+| 11 | Speech queue (ordered, merges backlog, cold-start voices, lock/unlock), voice choice | `src/adapters/tts/` |
+| 11 | Spoken Output Banner, decoded-word marks (dashed underline + ? icon), draft view | `src/ui/components/` |
+| 12 | Vibration schedule (compiled once from the codec's `textToMorse`), reply chunking | `src/core/haptics/schedule.ts` |
+| 12 | Vibration player (one timeline for vibration, pulse, tone), optional low tone, haptic tick | `src/adapters/haptics/` |
+| 12 | Reply form (length guidance), haptic panel (pulse preview, fallback notice) | `src/ui/components/` |
+| 13 | Prediction contract + Law 1 guard, prompt, response parser, taps saved | `src/core/predict/` |
+| 13 | Debounced predictor (abort, 2.5 s timeout), relay and own-key transports, own-key store | `src/adapters/llm/` |
+| 13 | Stateless Gemini relay (Pages Function), rate limiter, `.env.example`, `wrangler.toml` | `functions/` |
+| 13 | Suggestion strip (tap to accept; "Offline — Manual Morse Active") | `src/ui/components/suggestion-strip.ts` |
+| 14 | Session state: profile, prefs, draft, turns (ring buffer of 200), connectivity; pure reducer | `src/core/session/` |
+| 14 | Session store (validated localStorage, debounced), BroadcastChannel sync, `?role=` | `src/adapters/storage/`, `src/adapters/sync/` |
+| 14 | Browser services (speech, player, predictor, clock), Talk wiring and effects | `src/ui/services.ts`, `src/ui/views/talk*.ts` |
 
 ## Routing
 
@@ -68,8 +78,14 @@ ui  ─────────────────▶  core
   `#/…` paths show Home and announce "Page not found". Plain anchors like `#main` are not routes.
 - The skip link is handled in `shell.ts` (it focuses the current view's `<h1>`), because its
   `#main` href would otherwise look like a navigation.
-- The `md` (≥ 900px) Talk layout is a two-column grid: sender pane and partner pane. Below that,
-  only the sender pane shows. This is the slot for the two-device demo mode.
+- Talk has one page heading plus two panes: "Your messages" (history, decoded words, suggestions,
+  reply vibration, keys) and "Partner view" (spoken banner, history, reply box). From 900px both
+  show side by side (single-device split screen). Below that only your side shows.
+- **Two-device demo, no network:** open `/?role=sender#/talk` in one tab and `/?role=partner#/talk`
+  in another. Each tab builds and shows only its side, and the conversation is mirrored through
+  `BroadcastChannel` (same machine, works offline). Speech plays on the partner tab; the reply is
+  felt on the sender tab. Without `?role` a page builds both sides, so two such tabs would both
+  speak and vibrate. Settings and the timing profile are never mirrored.
 
 ## Tests
 
@@ -81,9 +97,13 @@ ui  ─────────────────▶  core
 ## Deployment
 
 - **Host: Cloudflare Pages.** Static Vite build output (`dist/`) served from Pages.
-- **Pages Functions** (`functions/`) are used only for the Phase 13 stateless Gemini relay:
-  API key in a Pages environment variable, no persistence, per-IP rate limiting.
-- Nothing deployment-related is built before the phase that needs it.
+- **Pages Functions** (`functions/`) are used only for the stateless Gemini relay (`/api/predict`):
+  API key in a Pages secret (`GEMINI_API_KEY`), no storage, no logging of text, best-effort
+  per-IP rate limit in memory (add a Cloudflare rate-limiting rule for a hard cap). See
+  `functions/README.md`. `wrangler.toml` holds only non-secret project settings.
+- Gemini model names change often. The relay reads `GEMINI_MODEL`; the default in
+  `src/core/predict/prompt.ts` must be re-checked against Google's current model list before deploy.
+- Nothing else deployment-related exists yet.
 
 ## Design notes recorded for later phases
 
@@ -98,12 +118,28 @@ ui  ─────────────────▶  core
   dash crosses the cutoff.
 - **accuracy-auditor (wired):** `PostFileSave` on `src/core/**/*.ts` runs `npm run eval:accuracy`
   (about 4 s). Kiro hooks fire on save and tool use, not git commits, so no pre-commit script.
-- **Timing profile:** `ctx.profile` (`ProfileStore`, localStorage key `ditdah.profile`,
-  `schemaVersion: 1`) holds `{ unitMs, calibrated }`. The session store should extend this, not
-  replace it. Talk reads `unitMs` for its silence deadlines.
-- **Live decoding not wired yet:** Talk still shows raw symbols. The streaming beam decoder
-  (`createBeamDecoder`) exists for the speech/session stages to subscribe to `ctx.inputBus`.
-- **Phase 13 — Gemini privacy notice:** Free-tier Gemini API terms may allow Google to use
-  prompts and responses to improve its products. Verify the current terms in Phase 13 and show a
-  clear notice before phrase prediction is first enabled (decoded text and recent turns leave
-  the device). BYOK paid keys may have different terms; say so accurately.
+- **Session store (replaces the profile-only store):** `ctx.session` (`SessionStore`, localStorage key
+  `ditdah.session`, `schemaVersion: 1`) holds profile `{ unitMs, outputUnitMs, calibrated, inputMode }`,
+  prefs, the draft (decoded words + tap count), turns, and connectivity (not saved). Stored data is
+  rebuilt through core validators on load; an older `ditdah.profile` record is migrated once. The
+  letter in progress is not saved: the decoder's timing state is not persisted, so it could not
+  resume. Every view reads and writes the session; effects (speech, vibration) react to its
+  actions, so they behave the same for changes from this page or the other tab.
+- **Output unit vs input unit:** `profile.outputUnitMs` (default 275 ms, settable 150–600) drives
+  vibration only. The input unit is never used for output (a test checks it).
+- **Own API key:** `ditdah.byok` in localStorage, separate from the session, never synced, never logged.
+- **Law 1 enforcement, three layers:** (1) `assertPredictionInput` accepts exactly
+  `{ utterance, turns: [{ role, text }] }` and runs in the predictor, both transports, the prompt
+  builder, and the relay; (2) a Biome rule forbids `src/core/predict`, `src/adapters/llm`, and
+  `functions` from importing input, normalizer, simulator, decoder, eval, session, or timing code,
+  and a test re-checks the imports; (3) tests capture real requests and assert no timing-like data.
+- **Vibration limits (verify on the demo phone):** Chrome on Android needs a prior tap on the page,
+  and reports vary on very short vibrations (a Chromium issue from 2025 says durations of 1000 ms
+  or less may be ignored on some Android versions). Dots here are 275 ms. If they do not buzz on
+  the target phone, the pulse and optional tone still show the rhythm and the panel says so.
+- **Gemini privacy notice (shown before suggestions can be turned on):** per Google's Gemini API
+  Additional Terms (checked Nov 2026), on the unpaid tier Google uses submitted content and
+  responses to improve its products, human reviewers may read it, and sensitive information should
+  not be submitted. In the EEA, Switzerland, and the UK the paid-service terms apply to unpaid use
+  too. Paid keys: Google does not use prompts to improve products. Re-check these terms before the
+  final submission; the notice text is in `src/ui/views/settings.ts`.

@@ -1,0 +1,5 @@
+# Cloudflare Pages project settings. Secrets (GEMINI_API_KEY) are set in the Pages dashboard or
+# with `wrangler pages secret put`, never in this file.
+name = "ditdah"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"

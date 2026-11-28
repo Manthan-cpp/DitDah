@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { hapticTick } from './haptics';
+import { hapticTick } from './tick';
 
 describe('hapticTick', () => {
   it('vibrates for 15 ms when supported', () => {

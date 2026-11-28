@@ -81,6 +81,75 @@
           }
         }
       }
+    },
+    {
+      "includes": ["src/core/predict/**", "src/adapters/llm/**", "functions/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/adapters", "**/adapters/**"],
+                    "message": "Law 2: src/core must stay pure. It may not import from src/adapters."
+                  },
+                  {
+                    "group": ["**/ui", "**/ui/**"],
+                    "message": "Law 2: src/core must stay pure. It may not import from src/ui."
+                  },
+                  {
+                    "group": ["**/input", "**/input/**"],
+                    "message": "Law 1: prediction code must not import input code. It may only see decoded text."
+                  },
+                  {
+                    "group": ["**/normalizer", "**/normalizer/**"],
+                    "message": "Law 1: prediction code must not import normalizer code. It may only see decoded text."
+                  },
+                  {
+                    "group": ["**/sim", "**/sim/**"],
+                    "message": "Law 1: prediction code must not import sim code. It may only see decoded text."
+                  },
+                  {
+                    "group": ["**/decoder", "**/decoder/**"],
+                    "message": "Law 1: prediction code must not import decoder code. It may only see decoded text."
+                  },
+                  {
+                    "group": ["**/eval", "**/eval/**"],
+                    "message": "Law 1: prediction code must not import eval code. It may only see decoded text."
+                  },
+                  {
+                    "group": ["**/session", "**/session/**"],
+                    "message": "Law 1: prediction code must not import session code. It may only see decoded text."
+                  },
+                  {
+                    "group": ["**/codec/timing"],
+                    "message": "Law 1: prediction code must not import timing code."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noCommaOperator": "off"
+          },
+          "style": {
+            "noNonNullAssertion": "off"
+          },
+          "suspicious": {
+            "noAssignInExpressions": "off",
+            "useIterableCallbackReturn": "off"
+          }
+        }
+      }
     }
   ]
 }

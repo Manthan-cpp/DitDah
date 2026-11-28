@@ -164,7 +164,7 @@ export function mountCalibrate(
     const est = skipped ? null : estimateUnit(samples);
     const calibrated = !!est?.calibrated;
     const unitMs = calibrated && est ? est.unitMs : 150;
-    ctx.profile.save({ schemaVersion: 1, unitMs, calibrated });
+    ctx.session.dispatch({ type: 'profile/set', patch: { unitMs, calibrated } });
     progress.forEach((li) => {
       li.removeAttribute('aria-current');
       li.toggleAttribute('data-done', true);

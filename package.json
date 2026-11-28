@@ -13,7 +13,7 @@
     "preview:design": "vite --open /src/ui/preview/index.html",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
-    "typecheck": "npm run typecheck:core && npm run typecheck:app",
+    "typecheck": "npm run typecheck:core && npm run typecheck:functions && npm run typecheck:app",
     "typecheck:core": "node scripts/typecheck-core.mjs",
     "typecheck:app": "tsc -p tsconfig.json",
     "lint": "biome check .",
@@ -21,7 +21,8 @@
     "test": "vitest --run --passWithNoTests",
     "build:lm": "tsx scripts/build-lm.ts",
     "eval:accuracy": "tsx scripts/eval-accuracy.ts",
-    "eval:tune": "tsx scripts/eval-tune.ts"
+    "eval:tune": "tsx scripts/eval-tune.ts",
+    "typecheck:functions": "tsc -p functions/tsconfig.json"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",
