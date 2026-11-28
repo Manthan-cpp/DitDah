@@ -5,6 +5,7 @@
 import '../styles/tokens.css';
 import '../styles/motion.css';
 import '../styles/base.css';
+import '../styles/components.css';
 import './preview.css';
 
 const root = document.documentElement;

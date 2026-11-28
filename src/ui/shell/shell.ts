@@ -1,0 +1,115 @@
+import { type RouteChange, startHashRouter } from '../router/hash-router';
+import { documentTitle, ROUTE_ORDER, ROUTES, type RouteId, routeHash } from '../router/routes';
+import { VIEWS } from '../views';
+
+/**
+ * App shell: builds the nav from the route table and swaps views on route changes.
+ *
+ * On every change after the first load (system-design.md Phase 2):
+ * - `document.title` updates,
+ * - keyboard focus moves to the incoming view's `<h1 tabindex="-1">`,
+ * - the polite live region announces the new page.
+ *
+ * Views cross-fade with the `.m-route` primitive. The outgoing view is made `inert` and
+ * `aria-hidden` at once, so it can be neither focused nor read while it fades, and it is
+ * removed after its exit transition.
+ */
+/** Mounts the shell and returns a function that stops routing (used by tests). */
+export function mountShell(doc: Document): () => void {
+  const win = doc.defaultView;
+  if (!win) throw new Error('mountShell needs a document attached to a window');
+
+  const main = required(doc, 'main');
+  const announcer = required(doc, 'route-announcer');
+  const navList = required(doc, 'site-nav-list');
+  const skipLink = required<HTMLAnchorElement>(doc, 'skip-link');
+
+  const navLinks = new Map<RouteId, HTMLAnchorElement>();
+  for (const id of ROUTE_ORDER) {
+    const li = doc.createElement('li');
+    const a = doc.createElement('a');
+    a.className = 'site-nav__link';
+    a.href = routeHash(id);
+    a.textContent = ROUTES[id].navLabel;
+    li.append(a);
+    navList.append(li);
+    navLinks.set(id, a);
+  }
+
+  let current: { id: RouteId; el: HTMLElement } | null = null;
+
+  // The skip link targets #main, which would otherwise be read as a hash route. Handle it here.
+  skipLink.addEventListener('click', (event) => {
+    event.preventDefault();
+    focusHeading(current?.el) || main.focus();
+  });
+
+  const show = ({ id, notFound, initial }: RouteChange): void => {
+    if (current?.id === id && !notFound) return;
+
+    const next = doc.createElement('section');
+    next.className = `view view--${id} m-route`;
+    next.setAttribute('aria-labelledby', `${id}-title`);
+    next.innerHTML = VIEWS[id]();
+
+    if (current) retire(current.el, win);
+    main.append(next);
+    current = { id, el: next };
+
+    doc.title = documentTitle(id);
+    for (const [routeId, link] of navLinks) {
+      if (routeId === id) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+
+    // Two frames: commit the hidden state first so the entrance actually transitions.
+    win.requestAnimationFrame(() =>
+      win.requestAnimationFrame(() => {
+        next.toggleAttribute('data-shown', true);
+        if (initial && !notFound) return;
+        win.scrollTo({ top: 0 });
+        focusHeading(next);
+        announcer.textContent = notFound
+          ? `Page not found. Showing ${ROUTES[id].title}.`
+          : `${ROUTES[id].title} page`;
+      }),
+    );
+  };
+
+  return startHashRouter(win, show);
+}
+
+function required<T extends HTMLElement = HTMLElement>(doc: Document, id: string): T {
+  const el = doc.getElementById(id);
+  if (!el) throw new Error(`Shell element #${id} is missing from index.html`);
+  return el as T;
+}
+
+function focusHeading(view: HTMLElement | undefined): boolean {
+  const h1 = view?.querySelector<HTMLElement>('h1[tabindex="-1"]');
+  if (!h1) return false;
+  h1.focus({ preventScroll: true });
+  return true;
+}
+
+/** Fade the outgoing view out, then remove it once its opacity transition ends. */
+function retire(el: HTMLElement, win: Window): void {
+  el.inert = true;
+  el.setAttribute('aria-hidden', 'true');
+  el.removeAttribute('data-shown');
+
+  const remove = (): void => el.remove();
+  el.addEventListener('transitionend', (e) => {
+    if (e.target === el && e.propertyName === 'opacity') remove();
+  });
+  // Fallback if no transition runs (e.g. the tab is hidden): twice the exit duration token.
+  win.setTimeout(remove, 2 * cssDurationMs(win, '--duration-base'));
+}
+
+/** Read a duration token such as `250ms` or `.25s` from :root, in milliseconds. */
+function cssDurationMs(win: Window, token: string): number {
+  const raw = win.getComputedStyle(win.document.documentElement).getPropertyValue(token).trim();
+  const n = Number.parseFloat(raw);
+  if (!Number.isFinite(n)) return 0;
+  return raw.endsWith('ms') ? n : n * 1000;
+}

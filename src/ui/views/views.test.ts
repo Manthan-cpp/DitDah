@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { ROUTE_ORDER } from '../router/routes';
+import { VIEWS } from '.';
+
+describe('view templates', () => {
+  it.each(ROUTE_ORDER)('%s has exactly one focusable h1 with the expected id', (id) => {
+    const html = VIEWS[id]();
+    const h1s = html.match(/<h1\b[^>]*>/g) ?? [];
+    expect(h1s).toHaveLength(1);
+    expect(h1s[0]).toContain(`id="${id}-title"`);
+    expect(h1s[0]).toContain('tabindex="-1"');
+  });
+
+  it.each(ROUTE_ORDER)('%s uses real placeholder copy, not lorem ipsum', (id) => {
+    expect(VIEWS[id]().toLowerCase()).not.toMatch(/lorem|ipsum|todo|tbd/);
+  });
+
+  it.each(ROUTE_ORDER)('%s never claims real-time speed', (id) => {
+    for (const m of VIEWS[id]().matchAll(/real-time/gi)) {
+      const before = VIEWS[id]().slice(Math.max(0, (m.index ?? 0) - 6), m.index);
+      expect(before).toMatch(/not\s*$/);
+    }
+  });
+
+  it('about names all prior art and the honest framing', () => {
+    const html = VIEWS.about();
+    for (const name of ['MIO', 'Samsung Good Vibes', 'Project-Morse', 'Arato', 'SpeakFaster']) {
+      expect(html).toContain(name);
+    }
+    expect(html).toContain('AI-assisted texting rate, not real-time');
+  });
+
+  it('calibration offers a skip action that names the default timing', () => {
+    expect(VIEWS.calibrate()).toMatch(/Skip calibration \(use default timing\)/);
+  });
+
+  it('settings covers every planned group', () => {
+    const html = VIEWS.settings();
+    for (const g of ['Input mode', 'Timing and haptics', 'Speech', 'Phrase prediction', 'Motion']) {
+      expect(html).toContain(g);
+    }
+  });
+});

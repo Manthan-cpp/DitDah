@@ -42,7 +42,11 @@ ui  ─────────────────▶  core
 |---|---|---|
 | 1 | Design tokens, motion primitives | `src/ui/styles/` |
 | 1 | Throwaway design preview (`npm run preview:design`; removed once real screens exist) | `src/ui/preview/` |
-| 2 | App shell, hash router, route announcer | `src/ui/` |
+| 2 | Route table + pure `resolveHash` | `src/ui/router/routes.ts` |
+| 2 | `hashchange` listener, canonical-hash rewriting | `src/ui/router/hash-router.ts` |
+| 2 | Shell: nav, view swap, title, focus, live announcer | `src/ui/shell/shell.ts` |
+| 2 | View templates (one `<h1 id="{route}-title" tabindex="-1">` each) | `src/ui/views/` |
+| 2 | Buttons/cards; shell and view layout | `src/ui/styles/components.css`, `src/ui/styles/shell.css` |
 | 3 | Input event type + pub/sub bus | `src/core/input/` |
 | 3 | Pointer adapter (`performance.now()`, pointer capture, stuck-press guard) | `src/adapters/input/` |
 | 4 | Dot/Dash buttons, symbol buffer, debug panel | `src/ui/components/` |
@@ -55,9 +59,20 @@ ui  ─────────────────▶  core
 | 13 | Gemini client + Law 1 guard | `src/adapters/llm/`; relay in `functions/` |
 | 14 | Session state machine (pure) / SessionStore (localStorage) | `src/core/session/`, `src/adapters/storage/` |
 
+## Routing
+
+- Hash-based: `#/`, `#/calibrate`, `#/talk`, `#/settings`, `#/about`. Non-canonical hashes
+  (case, trailing slashes, query strings) are rewritten with `history.replaceState`; unknown
+  `#/…` paths show Home and announce "Page not found". Plain anchors like `#main` are not routes.
+- The skip link is handled in `shell.ts` (it focuses the current view's `<h1>`), because its
+  `#main` href would otherwise look like a navigation.
+- The `md` (≥ 900px) Talk layout is a two-column grid: sender pane and partner pane. Below that,
+  only the sender pane shows. This is the slot for the two-device demo mode.
+
 ## Tests
 
-- Unit and property tests sit next to the code as `*.test.ts`.
+- Unit and property tests sit next to the code as `*.test.ts`. Node is the default test
+  environment; DOM tests opt in with `// @vitest-environment happy-dom` on their first line.
 - `tsconfig.core.json` excludes `src/core/**/*.test.ts` (tests import Vitest, which carries
   Node types). Tests are still type-checked by `tsconfig.json`.
 
