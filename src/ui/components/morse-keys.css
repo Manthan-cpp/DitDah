@@ -1,0 +1,67 @@
+/* Dot and Dash keys: the largest controls in the app. Colour plus glyph plus word. */
+
+.morse-key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: var(--target-min);
+  min-height: max(var(--target-morse-min-height), 18dvh);
+  padding: var(--space-2);
+  border: 2px solid transparent;
+  border-radius: var(--radius-lg);
+  color: var(--color-on-accent);
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: var(--transition-interactive);
+}
+
+.morse-key--dot {
+  background-color: var(--color-accent-primary);
+}
+
+.morse-key--dash {
+  background-color: var(--color-accent-secondary);
+}
+
+/* Hover only where a real hover exists, so touch screens never show a sticky hover. */
+@media (hover: hover) {
+  .morse-key--dot:hover {
+    background-color: var(--color-accent-primary-hover);
+  }
+
+  .morse-key--dash:hover {
+    background-color: var(--color-accent-secondary-hover);
+  }
+}
+
+/* Press: compress fast on the way in; the release returns over --duration-fast. */
+.morse-key[data-pressed] {
+  transform: scale(var(--motion-scale-press));
+  transition-duration: var(--duration-instant);
+}
+
+.morse-key--dot[data-pressed] {
+  background-color: var(--color-accent-primary-press);
+}
+
+.morse-key--dash[data-pressed] {
+  background-color: var(--color-accent-secondary-press);
+}
+
+.morse-key__glyph {
+  font-size: var(--font-size-3xl);
+  line-height: 1;
+}
+
+.morse-key__label {
+  font-size: var(--font-size-md);
+  letter-spacing: var(--letter-spacing-display);
+}

@@ -269,7 +269,7 @@
   color: var(--color-text-muted);
 }
 
-/* Morse keys dock: reserved bottom thumb zone. Real keys replace the placeholders later. */
+/* Morse keys dock: bottom thumb zone. Talk holds the real keys; Calibration still shows placeholders. */
 .keys-dock {
   position: sticky;
   bottom: 0;
@@ -341,16 +341,6 @@
 
 .talk__history {
   flex: 1;
-}
-
-.talk__draft {
-  margin: var(--space-2) 0 0;
-  color: var(--color-text-muted);
-}
-
-.talk__draft-value {
-  color: var(--color-text-primary);
-  font-family: var(--font-display);
 }
 
 .empty-state {

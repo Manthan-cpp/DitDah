@@ -3,16 +3,16 @@ import { aboutView } from './about';
 import { calibrateView } from './calibrate';
 import { landingView } from './landing';
 import { settingsView } from './settings';
-import { talkView } from './talk';
+import { mountTalk, talkView } from './talk';
+import type { ViewDefinition } from './types';
 
-/**
- * View templates. Each returns static, trusted markup (no user data is interpolated) whose
- * single `<h1 id="{route}-title" tabindex="-1">` receives focus on navigation.
- */
-export const VIEWS: Readonly<Record<RouteId, () => string>> = {
-  landing: landingView,
-  calibrate: calibrateView,
-  talk: talkView,
-  settings: settingsView,
-  about: aboutView,
+export type { MountContext, ViewDefinition } from './types';
+
+/** View table. Templates interpolate no user data; behaviour is attached in `mount`. */
+export const VIEWS: Readonly<Record<RouteId, ViewDefinition>> = {
+  landing: { render: landingView },
+  calibrate: { render: calibrateView },
+  talk: { render: talkView, mount: mountTalk },
+  settings: { render: settingsView },
+  about: { render: aboutView },
 };

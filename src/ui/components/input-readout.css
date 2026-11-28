@@ -1,0 +1,73 @@
+/* Raw input readout and gap-progress bar. The fill moves with transform only. */
+
+.input-readout {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.input-readout__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: baseline;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.input-readout__symbols,
+.input-readout__groups {
+  color: var(--color-text-primary);
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+}
+
+.input-readout__symbols {
+  font-size: var(--font-size-lg);
+}
+
+.input-readout__status {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+}
+
+.gap-bar {
+  position: relative;
+  height: var(--space-1);
+  margin-top: var(--space-2);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-border-subtle);
+}
+
+.gap-bar__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-accent-secondary);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--duration-instant) var(--ease-standard);
+}
+
+.gap-bar__marker {
+  position: absolute;
+  top: calc(-1 * var(--space-1) / 2);
+  bottom: calc(-1 * var(--space-1) / 2);
+  left: var(--at);
+  width: 2px;
+  background-color: var(--color-text-muted);
+}
+
+.gap-bar__label {
+  position: absolute;
+  top: calc(100% + var(--space-1) / 2);
+  left: var(--at);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1;
+  transform: translateX(-50%);
+}
+
+.gap-bar__label--word {
+  transform: translateX(-100%);
+}

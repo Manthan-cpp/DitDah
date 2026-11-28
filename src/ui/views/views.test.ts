@@ -4,7 +4,7 @@ import { VIEWS } from '.';
 
 describe('view templates', () => {
   it.each(ROUTE_ORDER)('%s has exactly one focusable h1 with the expected id', (id) => {
-    const html = VIEWS[id]();
+    const html = VIEWS[id].render();
     const h1s = html.match(/<h1\b[^>]*>/g) ?? [];
     expect(h1s).toHaveLength(1);
     expect(h1s[0]).toContain(`id="${id}-title"`);
@@ -12,18 +12,18 @@ describe('view templates', () => {
   });
 
   it.each(ROUTE_ORDER)('%s uses real placeholder copy, not lorem ipsum', (id) => {
-    expect(VIEWS[id]().toLowerCase()).not.toMatch(/lorem|ipsum|todo|tbd/);
+    expect(VIEWS[id].render().toLowerCase()).not.toMatch(/lorem|ipsum|todo|tbd/);
   });
 
   it.each(ROUTE_ORDER)('%s never claims real-time speed', (id) => {
-    for (const m of VIEWS[id]().matchAll(/real-time/gi)) {
-      const before = VIEWS[id]().slice(Math.max(0, (m.index ?? 0) - 6), m.index);
+    for (const m of VIEWS[id].render().matchAll(/real-time/gi)) {
+      const before = VIEWS[id].render().slice(Math.max(0, (m.index ?? 0) - 6), m.index);
       expect(before).toMatch(/not\s*$/);
     }
   });
 
   it('about names all prior art and the honest framing', () => {
-    const html = VIEWS.about();
+    const html = VIEWS.about.render();
     for (const name of ['MIO', 'Samsung Good Vibes', 'Project-Morse', 'Arato', 'SpeakFaster']) {
       expect(html).toContain(name);
     }
@@ -31,13 +31,25 @@ describe('view templates', () => {
   });
 
   it('calibration offers a skip action that names the default timing', () => {
-    expect(VIEWS.calibrate()).toMatch(/Skip calibration \(use default timing\)/);
+    expect(VIEWS.calibrate.render()).toMatch(/Skip calibration \(use default timing\)/);
   });
 
   it('settings covers every planned group', () => {
-    const html = VIEWS.settings();
+    const html = VIEWS.settings.render();
     for (const g of ['Input mode', 'Timing and haptics', 'Speech', 'Phrase prediction', 'Motion']) {
       expect(html).toContain(g);
     }
+  });
+
+  it('calibration keeps placeholder keys until calibration is built', () => {
+    const html = VIEWS.calibrate.render();
+    expect(html).toContain('key-placeholder--dot');
+    expect(html).not.toContain('<button type="button" class="morse-key');
+  });
+
+  it('talk provides slots for the readout, debug panel, and keys', () => {
+    const html = VIEWS.talk.render();
+    for (const s of ['readout', 'debug', 'keys']) expect(html).toContain(`data-slot="${s}"`);
+    expect(VIEWS.talk.mount).toBeTypeOf('function');
   });
 });

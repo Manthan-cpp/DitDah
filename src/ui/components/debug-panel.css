@@ -1,0 +1,44 @@
+/* Developer telemetry panel (only with ?debug). Dense on purpose: it is evidence, not product. */
+
+.debug-panel {
+  margin-top: var(--space-2);
+  padding: var(--space-2);
+}
+
+.debug-panel > summary {
+  min-height: var(--target-min);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-family: var(--font-display);
+}
+
+.debug-panel__scroll {
+  max-height: 16rem;
+  overflow: auto;
+}
+
+.debug-panel__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-display);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.debug-panel__table th,
+.debug-panel__table td {
+  padding: calc(var(--space-1) / 2) var(--space-1);
+  border-bottom: 1px solid var(--color-border-subtle);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.debug-panel__table th {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+}
+
+.debug-panel__table tr[data-discarded] td {
+  color: var(--color-warning);
+}

@@ -73,7 +73,8 @@
                   "Date": "Law 3: core never reads wall-clock time. Timestamps are passed in.",
                   "setTimeout": "Law 2: core is synchronous and pure. Timers live in adapters.",
                   "setInterval": "Law 2: core is synchronous and pure. Timers live in adapters.",
-                  "requestAnimationFrame": "Law 2: scheduling lives in adapters."
+                  "requestAnimationFrame": "Law 2: scheduling lives in adapters.",
+                  "console": "Law 2: no console in src/core. Report through a callback supplied by an adapter."
                 }
               }
             }

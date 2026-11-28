@@ -47,9 +47,10 @@ ui  ─────────────────▶  core
 | 2 | Shell: nav, view swap, title, focus, live announcer | `src/ui/shell/shell.ts` |
 | 2 | View templates (one `<h1 id="{route}-title" tabindex="-1">` each) | `src/ui/views/` |
 | 2 | Buttons/cards; shell and view layout | `src/ui/styles/components.css`, `src/ui/styles/shell.css` |
-| 3 | Input event type + pub/sub bus | `src/core/input/` |
-| 3 | Pointer adapter (`performance.now()`, pointer capture, stuck-press guard) | `src/adapters/input/` |
-| 4 | Dot/Dash buttons, symbol buffer, debug panel | `src/ui/components/` |
+| 3 | Input event type, pub/sub bus, gap tracker (silence flush), symbol draft | `src/core/input/` |
+| 3 | Press-key adapter (pointer + Space/Enter, capture, discard policy) | `src/adapters/input/pointer-key.ts` |
+| 3 | Monotonic clock, haptic tick | `src/adapters/clock.ts`, `src/adapters/haptics.ts` |
+| 4 | Dot/Dash keys, input readout + gap bar, debug panel (`?debug`) | `src/ui/components/` |
 | 5 | ITU table, trie, fixed-timing classifier, codec | `src/core/codec/` |
 | 6 | Seeded PRNG, impairment models, presets | `src/core/sim/` |
 | 7 | Adaptive normalizer | `src/core/normalizer/` |
@@ -85,11 +86,12 @@ ui  ─────────────────▶  core
 
 ## Design notes recorded for later phases
 
-- **Phase 3/4 — silence flush:** The event contract has no "silence" event, so without a next
-  press the final letter/word would never commit. Core must expose an explicit time-advance
-  input (e.g. `advance(now)`), driven by an adapter timer, that lets gap classification commit
-  letter (≈3u) and word (≈7u) boundaries. The same signal drives Phase 4's gap-progress
-  indicator. Design it into the Phase 3 contract.
+- **Silence flush (built):** `createGapTracker` in `src/core/input/gap-tracker.ts` turns silence
+  into letter (3u) and word (7u) commits via `advance(now)`; the Talk readout drives it per frame.
+  The normalizer will call `setUnitMs`. Contract: `.kiro/specs/input-abstraction-layer/`.
+- **App input bus:** `src/main.ts` creates one bus, passed to views as `ctx.inputBus`. Decoding
+  stages subscribe to it; they must not create their own.
+- **Debug mode:** add `?debug` before the hash (`/?debug#/talk`) to show the raw event panel.
 - **Phase 7 — spasm cutoff vs. severe drift:** A genuine dash under `severe` settings
   (+25% fatigue, σ = 0.4) can reach ≈ 3 × 1.25 × 1.4 ≈ 5.25û, above the 4.5û spasm-outlier
   cutoff. Tune the cutoff (or make it relative to the dash estimate) and verify against the

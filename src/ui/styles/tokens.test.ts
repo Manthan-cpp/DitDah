@@ -167,7 +167,10 @@ describe('stylesheet audit (anti-teleportation and compositor-only rules)', () =
   it.each(files)('%s: no hardcoded durations or easing curves outside motion.css', (path, css) => {
     if (path.endsWith('/motion.css')) return;
     for (const d of declarations(css, /transition[\w-]*|animation[\w-]*/)) {
-      expect(d).not.toMatch(/\d+m?s\b|cubic-bezier|\b(ease|linear|ease-in|ease-out)\b/);
+      // Token references such as var(--ease-standard) are allowed; check only what remains.
+      expect(d.replace(/var\([^)]*\)/g, ''), path).not.toMatch(
+        /\d+m?s\b|cubic-bezier|\b(ease|linear|ease-in|ease-out)\b/,
+      );
     }
   });
 

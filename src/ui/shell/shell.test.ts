@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import indexHtml from '../../../index.html?raw';
+import { createEventBus, type InputEvent } from '../../core/input';
+import { VIEWS } from '../views';
 import { mountShell } from './shell';
 
 const settle = (): Promise<void> => new Promise((r) => setTimeout(r, 60));
@@ -99,5 +101,30 @@ describe('app shell', () => {
     (document.getElementById('skip-link') as HTMLAnchorElement).click();
     expect(document.activeElement?.id).toBe('settings-title');
     expect(window.location.hash).toBe('#/settings');
+  });
+
+  it('mounts views with the shared context and cleans up once on retire and on unmount', async () => {
+    unmount();
+    const cleanup = vi.fn();
+    const mount = vi.fn(() => cleanup);
+    const original = VIEWS.settings;
+    (VIEWS as Record<string, unknown>).settings = { render: original.render, mount };
+    try {
+      window.history.replaceState(null, '', '/');
+      document.body.innerHTML = body;
+      const ctx = { inputBus: createEventBus<InputEvent>() };
+      unmount = mountShell(document, ctx);
+      await go('#/settings');
+      expect(mount).toHaveBeenCalledTimes(1);
+      expect(mount.mock.calls[0]).toEqual([expect.any(HTMLElement), ctx]);
+      await go('#/about');
+      expect(cleanup).toHaveBeenCalledTimes(1);
+      await go('#/settings');
+      unmount();
+      unmount = () => {};
+      expect(cleanup).toHaveBeenCalledTimes(2);
+    } finally {
+      (VIEWS as Record<string, unknown>).settings = original;
+    }
   });
 });
