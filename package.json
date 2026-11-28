@@ -18,12 +18,16 @@
     "typecheck:app": "tsc -p tsconfig.json",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
-    "test": "vitest --run --passWithNoTests"
+    "test": "vitest --run --passWithNoTests",
+    "build:lm": "tsx scripts/build-lm.ts",
+    "eval:accuracy": "tsx scripts/eval-accuracy.ts",
+    "eval:tune": "tsx scripts/eval-tune.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",
     "fast-check": "^4.11.0",
     "happy-dom": "^21.0.4",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"

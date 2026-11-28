@@ -252,8 +252,44 @@
   background-color: var(--color-accent-primary);
 }
 
-.calibrate__step {
+/* One card per step; cards cross-fade in a single grid cell (no layout jump). */
+.calibrate__stage {
+  display: grid;
+}
+
+.calibrate__card {
+  grid-area: 1 / 1;
   text-align: center;
+}
+
+.calibrate__entered,
+.calibrate__feedback {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.calibrate__entered-value {
+  color: var(--color-text-primary);
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+}
+
+.calibrate__feedback:empty {
+  display: none;
+}
+
+.calibrate__skip-step {
+  margin-top: var(--space-1);
+}
+
+.calibrate__glyph--done {
+  color: var(--color-success);
+}
+
+/* Completed steps: filled, not colour alone (height differs from pending). */
+.progress__step[data-done] {
+  height: var(--space-2);
+  background-color: var(--color-text-muted);
 }
 
 .calibrate__glyph {

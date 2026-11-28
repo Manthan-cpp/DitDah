@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "purpose": "Held-out tuning set: used to choose decoder and normalizer weights. Not used for reported results and not in the LM training text.",
+  "phrases": [
+    "CAN YOU GET ME A TISSUE",
+    "I NEED MY CUSHION",
+    "WHAT DID THE DOCTOR SAY",
+    "PLEASE TURN THE FAN ON",
+    "I WANT TO SEE THE GARDEN",
+    "MY ARM IS NUMB",
+    "IS SOMEONE COMING TODAY",
+    "THE TEA IS COLD",
+    "CAN WE WATCH A FILM",
+    "I FEEL DIZZY",
+    "PUT MY SOCKS ON",
+    "WHERE DID YOU PUT IT",
+    "TELL ME A STORY",
+    "I WANT MY BLANKET",
+    "OPEN THE CURTAINS",
+    "HOW IS GRANDMA",
+    "I AM GETTING TIRED",
+    "PLEASE WIPE MY MOUTH",
+    "CALL ME A TAXI",
+    "I LIKE YOUR SHIRT"
+  ]
+}

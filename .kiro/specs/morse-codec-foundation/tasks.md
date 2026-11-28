@@ -19,8 +19,8 @@ tasks 6 onward) of plan.md.
 
 ### Phase 5 — Baseline codec
 
-- [ ] 1. Codec types and immutable ITU mapping table
-  - [ ] 1.1 Create codec types and the character table
+- [x] 1. Codec types and immutable ITU mapping table
+  - [x] 1.1 Create codec types and the character table
     - Create `src/core/codec/types.ts` with `Symbol`, `Boundary`, `DecodeResult`, `Classification`,
       `TimingElement`, `EncodeReport`.
     - Create `src/core/codec/charTable.ts` as a single frozen table: `A`–`Z`, `0`–`9`, the 14 ITU
@@ -28,25 +28,25 @@ tasks 6 onward) of plan.md.
       all prosigns.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6_
 
-  - [ ] 1.2 Write unit test for the character table
+  - [x] 1.2 Write unit test for the character table
     - Assert the table contains exactly the required characters and omits the multiplication sign
       and prosigns.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5_
 
-- [ ] 2. Decoding trie
-  - [ ] 2.1 Build the decoding trie from the table
+- [x] 2. Decoding trie
+  - [x] 2.1 Build the decoding trie from the table
     - Create `src/core/codec/trie.ts` building a binary trie from `charTable` (dot = left, dash =
       right) at module load as a pure derivation; expose `decodeLetter(sequence)` returning a
       `DecodeResult`, with the sentinel `{ char: null, valid: false, rawSequence }` for unknown
       sequences and no throwing.
     - _Requirements: 1.7, 3.1, 3.2, 3.3, 3.4_
 
-  - [ ] 2.2 Write property test for unknown-sequence sentinel
+  - [x] 2.2 Write property test for unknown-sequence sentinel
     - **Property 3: Unknown sequences yield the sentinel**
     - **Validates: Requirements 3.3, 3.4**
 
-- [ ] 3. Text normalization and text↔Morse conversion
-  - [ ] 3.1 Implement normalize, textToMorse, and morseToText
+- [x] 3. Text normalization and text↔Morse conversion
+  - [x] 3.1 Implement normalize, textToMorse, and morseToText
     - Create `src/core/codec/textCodec.ts` with `normalize` (uppercase, collapse whitespace runs to
       one space, trim), `textToMorse` returning an `EncodeReport` (`.`/`-`, one space between
       letters, ` / ` between words; unsupported chars collected into `skipped`), and
@@ -54,17 +54,17 @@ tasks 6 onward) of plan.md.
       `text` and listed in `invalid`), built from `decodeLetter` (single space = letter boundary, ` / ` = word boundary).
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 3.4, 3.5_
 
-  - [ ] 3.2 Write property test for encode/decode round-trip
+  - [x] 3.2 Write property test for encode/decode round-trip
     - **Property 1: Encode/decode round-trip**
     - **Validates: Requirements 4.1, 4.2, 4.3, 4.4**
 
-  - [ ] 3.3 Write unit tests for encoding examples and edge cases
+  - [x] 3.3 Write unit tests for encoding examples and edge cases
     - `HI MOM` → `.... .. / -- --- --`; consecutive identical letters; single character; every
       punctuation mark at least once; unsupported character recorded in `skipped`.
     - _Requirements: 2.4, 2.5, 4.2, 4.3, 4.4_
 
-- [ ] 4. Timing encoder and fixed-timing classifier
-  - [ ] 4.1 Implement encodeTiming and classifyTiming
+- [x] 4. Timing encoder and fixed-timing classifier
+  - [x] 4.1 Implement encodeTiming and classifyTiming
     - Create `src/core/codec/timing.ts` exporting `BASELINE_UNIT_MS = 150` and threshold constants;
       `encodeTiming` producing ideal ITU timing (dot 1u, dash 3u, intra 1u, letter 3u, word 7u);
       and `classifyTiming` applying the fixed thresholds (press <2.0u dot else dash; gap <2.0u
@@ -72,41 +72,41 @@ tasks 6 onward) of plan.md.
       classifier separate from trie traversal.
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 6.1, 6.2, 6.3_
 
-  - [ ] 4.2 Write property test for timing encode-then-classify
+  - [x] 4.2 Write property test for timing encode-then-classify
     - **Property 2: Timing encode then classify recovers intent**
     - **Validates: Requirements 5.1, 5.7, 6.1, 6.2, 6.3**
 
-  - [ ] 4.3 Write unit tests for classifier thresholds
+  - [x] 4.3 Write unit tests for classifier thresholds
     - Boundary cases at exactly 2.0u and 5.0u; assert `BASELINE_UNIT_MS` is referenced rather than
       a literal 150.
     - _Requirements: 5.2, 5.3, 5.4, 5.5, 5.6_
 
-- [ ] 5. Codec purity and determinism
-  - [ ] 5.1 Write property test for codec determinism
+- [x] 5. Codec purity and determinism
+  - [x] 5.1 Write property test for codec determinism
     - **Property 4: Codec determinism**
     - **Validates: Requirements 7.1, 7.2**
 
-  - [ ] 5.2 Verify codec purity and run the suite
+  - [x] 5.2 Verify codec purity and run the suite
     - Confirm no module-level mutable state and no DOM/browser/`Date`/`performance`/timer/network
       usage in `src/core/codec/`. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 7.1, 7.2, 7.3_
 
 ### Phase 6 — Synthetic impairment simulator
 
-- [ ] 6. Seeded PRNG and simulator types
-  - [ ] 6.1 Implement PRNG and simulator types
+- [x] 6. Seeded PRNG and simulator types
+  - [x] 6.1 Implement PRNG and simulator types
     - Create `src/core/sim/types.ts` (`EmissionMode`, `InputId`, `Event`, `GroundTruthEntry`,
       `SimResult`, model param interfaces, `Preset`, `SimOptions`).
     - Create `src/core/sim/prng.ts` with `mulberry32(seed)` and `gaussian(rng)` (Box-Muller); all
       randomness flows through an explicitly passed PRNG.
     - _Requirements: 8.1, 8.2, 12.1_
 
-  - [ ] 6.2 Write unit test for PRNG determinism
+  - [x] 6.2 Write unit test for PRNG determinism
     - Same seed yields the same sequence; `gaussian` is reproducible.
     - _Requirements: 8.1, 8.2_
 
-- [ ] 7. Impairment models
-  - [ ] 7.1 Implement the five impairment models
+- [x] 7. Impairment models
+  - [x] 7.1 Implement the five impairment models
     - Create `src/core/sim/models.ts` with independently toggleable pure functions: Gaussian jitter
       (Box-Muller, σ fraction of u in [0.10, 0.40], on durations and gaps); fatigue drift
       `f(i)=1+deltaMax*(i/N)`, `deltaMax ≤ 0.25`; tremor `A*sin(2π f t + φ)`, `f` in [4,8] Hz on
@@ -114,22 +114,22 @@ tasks 6 onward) of plan.md.
       (Bernoulli delete or duplicate with micro-gap).
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6_
 
-  - [ ] 7.2 Write unit tests for each impairment model
+  - [x] 7.2 Write unit tests for each impairment model
     - Each model enabled changes output in the expected direction; each model disabled is a no-op.
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6_
 
-- [ ] 8. Versioned presets
-  - [ ] 8.1 Define the preset parameter vectors
+- [x] 8. Versioned presets
+  - [x] 8.1 Define the preset parameter vectors
     - Create `src/core/sim/presets.ts` with `healthy`, `mild`, `moderate`, `severe` parameter
       vectors from the design table and `PRESET_VERSION = 1`; `healthy` produces zero perturbation.
     - _Requirements: 11.1, 11.2, 11.3_
 
-  - [ ] 8.2 Write unit test for presets
+  - [x] 8.2 Write unit test for presets
     - Assert all four presets exist with in-range values and carry `PRESET_VERSION`.
     - _Requirements: 11.1, 11.3_
 
-- [ ] 9. Simulator composition and event emission
-  - [ ] 9.1 Implement simulate(phrase, options)
+- [x] 9. Simulator composition and event emission
+  - [x] 9.1 Implement simulate(phrase, options)
     - Create `src/core/sim/simulator.ts`: encode clean timing via the codec's `encodeTiming`, apply
       enabled models through the seeded PRNG, clamp all durations and gaps to ≥ 20 ms at the
       composition stage, accumulate timestamps sequentially
@@ -138,42 +138,42 @@ tasks 6 onward) of plan.md.
       slip), and emit aligned ground truth.
     - _Requirements: 8.3, 10.1, 10.2, 10.3, 12.1, 12.2, 12.3, 13.1, 13.2, 13.3, 13.4, 14.1, 14.2_
 
-  - [ ] 9.2 Write property test for simulator determinism
+  - [x] 9.2 Write property test for simulator determinism
     - **Property 5: Simulator determinism given a seed**
     - **Validates: Requirements 8.1, 8.3**
 
-  - [ ] 9.3 Write property test for clamping bounds
+  - [x] 9.3 Write property test for clamping bounds
     - **Property 6: Clamping bounds always hold**
     - **Validates: Requirements 10.1, 10.2, 10.3**
 
-  - [ ] 9.4 Write property test for event schema and timestamp accumulation
+  - [x] 9.4 Write property test for event schema and timestamp accumulation
     - **Property 7: Emitted events satisfy the schema and timestamp accumulation**
     - **Validates: Requirements 12.1, 12.2, 12.3**
 
-  - [ ] 9.5 Write property test for the healthy preset
+  - [x] 9.5 Write property test for the healthy preset
     - **Property 8: Healthy preset equals clean timing exactly**
     - **Validates: Requirements 11.2**
 
-  - [ ] 9.6 Write property test for two-key slip=0 identity
+  - [x] 9.6 Write property test for two-key slip=0 identity
     - **Property 9: Two-key slip=0 preserves symbol identity**
     - **Validates: Requirements 13.2, 13.4, 14.1, 14.2**
 
-  - [ ] 9.7 Write unit tests for emission-mode details
+  - [x] 9.7 Write unit tests for emission-mode details
     - Single-channel emits `sim-impairment`; two-key slip>0 can emit the opposite key.
     - _Requirements: 13.1, 13.3_
 
-- [ ] 10. Overlay-ready debug data function
-  - [ ] 10.1 Implement overlaySeries(phrase, options)
+- [x] 10. Overlay-ready debug data function
+  - [x] 10.1 Implement overlaySeries(phrase, options)
     - Create `src/core/sim/overlay.ts` with a pure `overlaySeries` returning aligned clean and
       perturbed series on a shared timeline, with no rendering or DOM logic (rendering is a
       documented dependency on the Phase 4 debug panel).
     - _Requirements: 15.1, 15.2_
 
-  - [ ] 10.2 Write unit test for overlay data
+  - [x] 10.2 Write unit test for overlay data
     - Assert both series are returned and aligned and that the function contains no DOM usage.
     - _Requirements: 15.1, 15.2_
 
-- [ ] 11. Final checkpoint — simulator purity and full suite
+- [x] 11. Final checkpoint — simulator purity and full suite
   - Confirm `src/core/sim/` is pure and seeded (no unseeded randomness, no browser globals).
     Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 7.3, 8.2_

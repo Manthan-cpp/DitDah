@@ -51,11 +51,12 @@ ui  ─────────────────▶  core
 | 3 | Press-key adapter (pointer + Space/Enter, capture, discard policy) | `src/adapters/input/pointer-key.ts` |
 | 3 | Monotonic clock, haptic tick | `src/adapters/clock.ts`, `src/adapters/haptics.ts` |
 | 4 | Dot/Dash keys, input readout + gap bar, debug panel (`?debug`) | `src/ui/components/` |
-| 5 | ITU table, trie, fixed-timing classifier, codec | `src/core/codec/` |
-| 6 | Seeded PRNG, impairment models, presets | `src/core/sim/` |
-| 7 | Adaptive normalizer | `src/core/normalizer/` |
-| 8 | Beam decoder + char n-gram LM asset | `src/core/decoder/` |
-| 9 | Eval harness, AAC corpus fixture | `src/core/eval/`, output `docs/accuracy-table.md` |
+| 5 | ITU table (`char-table.ts`), trie, text codec, fixed-timing classifier (`timing.ts`) | `src/core/codec/` |
+| 6 | Mulberry32 + Box-Muller PRNG, five impairment models, versioned presets, `simulate`, overlay data | `src/core/sim/` |
+| 7 | Soft confidence bands, EWMA normalizer, calibration median + steps | `src/core/normalizer/` |
+| 8 | Beam decoder; char trigram LM (`lm-corpus.txt` -> `lm-model.json`, built by `npm run build:lm`) | `src/core/decoder/` |
+| 9 | Eval harness, pipelines, metrics; `aac-corpus.json` (results) and `dev-corpus.json` (tuning only) | `src/core/eval/`; scripts in `scripts/`; output `docs/accuracy-table.md`, `docs/tuning.md` |
+| 10 | Calibration flow (`#/calibrate`), timing profile store | `src/ui/views/calibrate.ts`, `src/adapters/storage/profile-store.ts` |
 | 11–12 | TTS adapter, vibration adapter + preview scheduler | `src/adapters/` |
 | 13 | Gemini client + Law 1 guard | `src/adapters/llm/`; relay in `functions/` |
 | 14 | Session state machine (pure) / SessionStore (localStorage) | `src/core/session/`, `src/adapters/storage/` |
@@ -92,13 +93,16 @@ ui  ─────────────────▶  core
 - **App input bus:** `src/main.ts` creates one bus, passed to views as `ctx.inputBus`. Decoding
   stages subscribe to it; they must not create their own.
 - **Debug mode:** add `?debug` before the hash (`/?debug#/talk`) to show the raw event panel.
-- **Phase 7 — spasm cutoff vs. severe drift:** A genuine dash under `severe` settings
-  (+25% fatigue, σ = 0.4) can reach ≈ 3 × 1.25 × 1.4 ≈ 5.25û, above the 4.5û spasm-outlier
-  cutoff. Tune the cutoff (or make it relative to the dash estimate) and verify against the
-  Phase 6 presets so real dashes are not discarded as spasms.
-- **Phase 9 — accuracy-auditor trigger:** Kiro hooks fire on file save / tool use, not on git
-  commits. The hook runs on `PostFileSave` for `src/core/**`. Optionally add a git pre-commit
-  script that runs the same harness command; document whichever is used.
+- **Spasm cutoff (resolved):** `SPASM_OUTLIER_UNITS = 6` (not 4.5). A spasm-length press is
+  still decoded as a dash but never trains the EWMA. A test checks that no genuine severe-preset
+  dash crosses the cutoff.
+- **accuracy-auditor (wired):** `PostFileSave` on `src/core/**/*.ts` runs `npm run eval:accuracy`
+  (about 4 s). Kiro hooks fire on save and tool use, not git commits, so no pre-commit script.
+- **Timing profile:** `ctx.profile` (`ProfileStore`, localStorage key `ditdah.profile`,
+  `schemaVersion: 1`) holds `{ unitMs, calibrated }`. The session store should extend this, not
+  replace it. Talk reads `unitMs` for its silence deadlines.
+- **Live decoding not wired yet:** Talk still shows raw symbols. The streaming beam decoder
+  (`createBeamDecoder`) exists for the speech/session stages to subscribe to `ctx.inputBus`.
 - **Phase 13 — Gemini privacy notice:** Free-tier Gemini API terms may allow Google to use
   prompts and responses to improve its products. Verify the current terms in Phase 13 and show a
   clear notice before phrase prediction is first enabled (decoded text and recent turns leave

@@ -13,6 +13,7 @@ inclusion: always
 | Routing | Hash-based view switching (`#/`, `#/calibrate`, `#/talk`, `#/settings`, `#/about`) | Works on static hosting and under a service worker with no rewrites |
 | Tests | Vitest 5, always `vitest --run` (never watch mode) | `npm test` |
 | DOM tests | happy-dom (dev only), opted into per file | Shell focus/title/announcement tests |
+| Node scripts | tsx (dev only) | Runs `scripts/*.ts` against the TypeScript core (eval, tuning, LM build) |
 | Property-based tests | fast-check 4 | Every generator seeded and the seed reported (Law 5) |
 | Lint + format | Biome 2 | `npm run lint` / `npm run lint:fix`. Markdown is excluded from Biome |
 | Package manager | npm | Commit `package-lock.json` |
@@ -32,6 +33,9 @@ modules. Target production bundle < 150 KB gzipped excluding LM weights and icon
 - `npm run typecheck` — runs `tsconfig.core.json` (no DOM types) then `tsconfig.json` (app)
 - `npm test` — Vitest single run
 - `npm run build` — typecheck, then Vite production build to `dist/`
+- `npm run eval:accuracy` — regenerate `docs/accuracy-table.md` (also run by the accuracy-auditor hook)
+- `npm run eval:tune` — sweep decoder/normalizer settings on the dev corpus, writes `docs/tuning.md` (~30 s)
+- `npm run build:lm` — retrain `src/core/decoder/lm-model.json` from `lm-corpus.txt`
 - `npm run dev` — dev server (run manually in a terminal; it does not exit)
 - `npm run preview:design` — dev server opened on the throwaway design-token preview page
 

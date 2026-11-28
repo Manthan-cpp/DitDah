@@ -45,7 +45,11 @@ export function mountTalk(root: HTMLElement, ctx: MountContext): () => void {
     return el;
   };
   const win = root.ownerDocument.defaultView;
-  const readout = mountInputReadout(slot('readout'), { bus: ctx.inputBus });
+  // The silence deadlines use the user's calibrated unit.
+  const readout = mountInputReadout(slot('readout'), {
+    bus: ctx.inputBus,
+    unitMs: ctx.profile.load().unitMs,
+  });
   const debug =
     win && isDebugMode(win.location.search)
       ? mountDebugPanel(slot('debug'), { bus: ctx.inputBus })

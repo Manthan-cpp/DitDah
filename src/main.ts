@@ -6,6 +6,7 @@ import './ui/styles/shell.css';
 import './ui/components/morse-keys.css';
 import './ui/components/input-readout.css';
 import './ui/components/debug-panel.css';
+import { createProfileStore } from './adapters/storage/profile-store';
 import { createEventBus, type InputEvent } from './core/input';
 import { mountShell } from './ui/shell/shell';
 
@@ -14,4 +15,5 @@ const inputBus = createEventBus<InputEvent>({
   onListenerError: (error, event) => console.error('Input listener failed', error, event),
 });
 
-mountShell(document, { inputBus });
+// The timing profile (calibrated unit) persists on this device only.
+mountShell(document, { inputBus, profile: createProfileStore() });

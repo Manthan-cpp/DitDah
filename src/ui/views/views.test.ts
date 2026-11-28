@@ -41,10 +41,12 @@ describe('view templates', () => {
     }
   });
 
-  it('calibration keeps placeholder keys until calibration is built', () => {
+  it('calibration has a skip button, a card stage, and a keys slot', () => {
     const html = VIEWS.calibrate.render();
-    expect(html).toContain('key-placeholder--dot');
-    expect(html).not.toContain('<button type="button" class="morse-key');
+    expect(html).toContain('data-action="skip"');
+    expect(html).toContain('data-part="stage"');
+    expect(html).toContain('data-slot="keys"');
+    expect(VIEWS.calibrate.mount).toBeTypeOf('function');
   });
 
   it('talk provides slots for the readout, debug panel, and keys', () => {

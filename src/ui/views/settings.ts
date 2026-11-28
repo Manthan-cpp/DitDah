@@ -1,3 +1,5 @@
+import type { MountContext } from './types';
+
 const setting = (name: string, value: string, note = ''): string => `
   <div class="setting">
     <dt class="setting__name">${name}</dt>
@@ -20,7 +22,7 @@ export const settingsView = (): string => `
     <section class="card setting-group" aria-labelledby="set-timing">
       <h2 class="card__title" id="set-timing">Timing and haptics</h2>
       <dl class="setting-list">
-        ${setting('Your tapping rhythm', 'Not calibrated (default 150 ms per dot)', 'Learned from calibration, then refined as you tap.')}
+        ${setting('Your tapping rhythm', '<span data-setting="rhythm">Not calibrated (default 150 ms per dot)</span>', 'Learned from calibration, then refined as you tap. <a href="#/calibrate">Calibrate now</a>.')}
         ${setting('Reply vibration speed', '250 ms per dot', 'Slower than input on purpose, so dots and dashes are easy to tell apart by touch.')}
         ${setting('Vibration support', 'Depends on your device', 'Not available in Safari on iPhone. A visual pulse is shown instead.')}
       </dl>
@@ -58,3 +60,15 @@ export const settingsView = (): string => `
     </section>
   </div>
 `;
+
+/** Show the stored rhythm. */
+export function mountSettings(root: HTMLElement, ctx: MountContext): () => void {
+  const el = root.querySelector('[data-setting="rhythm"]');
+  const p = ctx.profile.load();
+  if (el) {
+    el.textContent = p.calibrated
+      ? `Calibrated: about ${Math.round(p.unitMs)} ms per dot`
+      : `Not calibrated (default ${Math.round(p.unitMs)} ms per dot)`;
+  }
+  return () => {};
+}

@@ -357,6 +357,28 @@ durations and gaps equal to the ideal timing sequence scaled by the unit.
 - **Accuracy figures.** No accuracy percentage (e.g. a "~98%" claim) is asserted anywhere; two-key
   accuracy and mode comparisons are measured in Phase 9.
 
+## Implementation notes (as built)
+
+Differences from the interfaces above, decided while implementing. The code is authoritative.
+
+- **Symbol type:** the code uses `MorseSymbol` (shared with `src/core/input`). A type named
+  `Symbol` would shadow the global and is rejected by the linter.
+- **One event type:** the simulator emits the input layer's `InputEvent` and `InputId` rather than
+  its own copies, so simulated and physical events are the same type, not just the same shape.
+- **`SimResult` additions:** `sources` (ground-truth index for each event, repeated for doubled
+  taps, absent for missed ones) and `unitMs` (the simulated user's true unit).
+- **File names** are kebab-case (`char-table.ts`, `text-codec.ts`), matching the rest of the
+  repo. Tests are grouped as `codec.test.ts` and `sim.test.ts`.
+- **Extra codec helpers** for later stages: `intendedClassifications` (ground truth),
+  `elementsFromEvents`, `classificationsToMorse`, `decodeTiming`, and the trie's `walk` and
+  `childOf` (used by the beam decoder for valid-prefix pruning).
+- **`BASELINE_UNIT_MS`** is the input layer's `POPULATION_DEFAULT_UNIT_MS` (150 ms), so there is one
+  source of truth.
+- **Missed taps** still let their time pass, so the gap before the next press grows by the missed
+  press and its gap.
+- **Draw order** per symbol is fixed (fatigue, jitter on duration then gap, tremor, spasm, clamp,
+  missed/double, slip), so a seed always reproduces the same stream.
+
 ## Testing Strategy
 
 Property-based testing applies here: the codec and simulator are pure functions over a large input

@@ -1,9 +1,12 @@
+import type { ProfileStore } from '../../adapters/storage/profile-store';
 import type { EventBus, InputEvent } from '../../core/input';
 
 /** Shared app services handed to views when they mount. */
 export interface MountContext {
   /** The one app-level input bus. Keys publish to it; decoding stages subscribe to it. */
   readonly inputBus: EventBus<InputEvent>;
+  /** The user's timing profile (calibrated unit), persisted on the device. */
+  readonly profile: ProfileStore;
 }
 
 export interface ViewDefinition {

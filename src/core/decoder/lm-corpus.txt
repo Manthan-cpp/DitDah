@@ -1,0 +1,298 @@
+# Character language-model training text for DitDah.
+# Short, casual, conversational English in the style of AAC and text messages.
+# Written for this project (no third-party text). One utterance per line; lines starting with #
+# are comments. The evaluation corpus (src/core/eval/aac-corpus.json) is kept separate, and a test
+# checks that no evaluation phrase appears here verbatim.
+i want some water
+can i have a drink please
+i am thirsty
+i would like a cup of tea
+can you bring me some juice
+what is for dinner
+i would like something to eat
+can i have a snack
+i do not want any more
+that was really good
+i am full thank you
+can you help me sit up
+i need to move
+please move my legs
+my back hurts
+my neck is sore
+i have a headache
+it hurts here
+the pain is getting worse
+the pain is better now
+can you give me my medicine
+is it time for my pills
+i feel sick
+i feel tired
+i want to rest for a while
+please wake me up later
+i could not sleep last night
+i am too hot
+can you open the door
+please close the door
+can you shut the window
+please turn on the light
+turn off the light please
+can you turn the tv on
+turn the volume down please
+turn it up a little
+i want to watch the news
+can you change the channel
+put some music on please
+i like this song
+i do not like this
+yes please
+no thank you
+maybe later
+i do not know
+i am not sure
+that is right
+that is wrong
+you are right
+i agree
+i disagree
+okay
+sounds good
+good afternoon
+good evening
+good night
+hello how are you
+hi there
+how are you doing today
+i am fine thanks
+i am okay
+i am good
+not so good today
+how was your day
+how was work
+what did you do today
+tell me about your day
+i missed you
+love you too
+i miss my family
+where is my wife
+where is my husband
+where is my daughter
+when is my sister coming
+is my brother here
+please call my mom
+call my dad please
+can you phone my friend
+send a message to my son
+tell them i said hi
+tell her i love her
+tell him thank you
+can you read me the message
+who is at the door
+who was that
+what day is it today
+when is the doctor coming
+i want to see the doctor
+please get the nurse
+call the nurse please
+i need the bathroom
+i need to go to the toilet
+i need a clean shirt
+can you change my clothes
+i want to get dressed
+i want a shower
+can you wash my hair
+please brush my teeth
+can you scratch my nose
+my eyes are dry
+can you wipe my face
+please fix my pillow
+raise the bed a little
+lower the bed please
+i want to sit in my chair
+can we go for a walk
+let us go out for lunch
+i want to go home
+when can i go home
+what is happening
+what is going on
+why are we waiting
+how long will it take
+are we there yet
+can you repeat that
+please say that again
+i did not hear you
+speak slower please
+please be patient with me
+give me a minute
+wait a moment please
+i am not finished
+let me finish
+i have something to say
+i want to tell you something
+that is funny
+that made me laugh
+i am happy
+i am sad today
+i feel lonely
+i am worried
+do not worry
+it is okay
+everything is fine
+thank you for your help
+thanks a lot
+thank you very much
+you are very kind
+sorry about that
+i am sorry
+excuse me
+no problem
+see you later
+come back soon
+have a nice day
+take care
+bye for now
+what are you doing
+where are you going
+can you stay with me
+please do not go yet
+come here please
+sit with me
+hold my hand
+give me a hug
+i want to talk
+let us talk later
+can we talk now
+what do you think
+what should we do
+let me think about it
+i have an idea
+that is a good idea
+i changed my mind
+it is too loud
+it is too bright in here
+it is too dark
+the room is too cold
+i need a blanket
+take the blanket off please
+my feet are cold
+my hands are cold
+i need my glasses
+where is my phone
+can you charge my phone
+please plug in my laptop
+i want to read a book
+turn the page please
+can you read to me
+i want to play a game
+let us play cards
+who is winning
+i won
+you won
+good job
+well done
+i am proud of you
+happy birthday
+merry christmas
+happy new year
+congratulations
+how is the weather
+is it raining outside
+it is a nice day
+it looks cold outside
+what is the date today
+remind me later
+do not forget
+i forgot
+i remember
+did you eat yet
+have you had lunch
+are you tired
+are you busy
+are you coming
+when will you be back
+i will be right back
+i am ready
+i am not ready
+let us go
+stop please
+please stop that
+keep going
+that is enough
+a little more
+a little less
+not now
+right now
+later please
+one more time
+the same as yesterday
+just a little bit
+how much is it
+i need help with this
+can you fix it
+it is broken
+it does not work
+it works now
+what is wrong
+nothing is wrong
+something is wrong
+i need to lie down
+please roll me over
+i want to sit up straight
+i am uncomfortable
+i am comfortable now
+that feels better
+that feels good
+thank you that helps
+can you scratch my back
+can i have a straw
+the water is too cold
+can you warm it up
+it is too hot to drink
+i want coffee with milk
+no sugar please
+one sugar please
+i would like some soup
+i want toast with butter
+can i have an apple
+please cut it up for me
+i want ice cream
+that smells good
+i want to call someone
+can you dial the number
+put it on speaker
+i cannot hear them
+tell them to call back
+leave a message
+i will call later
+are the kids coming today
+bring the dog in please
+i want to see my cat
+water the plants please
+have you fed the dog
+is dinner ready
+when do we eat
+let us eat now
+can you get my bag
+where are my keys
+it is on the table
+look in the drawer
+it is over there
+not that one
+the other one
+the blue one
+the big one
+yes that one
+i need my wheelchair
+please charge my chair
+my chair is stuck
+help me get in the car
+put on my seat belt
+i want the window down
+are we late
+we are early
+i want to go to bed
+i want to stay up
+good night sleep well
+see you in the morning
+i had a bad dream
+i feel much better today
+i love you all
