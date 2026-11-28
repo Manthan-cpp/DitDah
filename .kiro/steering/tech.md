@@ -86,3 +86,5 @@ the confirmation appropriate to its layer. LLM suggestions require an explicit a
 - If `plan.md` and `system-design.md` conflict, stop and surface it. `system-design.md` Law 4
   overrides `plan.md` Phase 3 step 1's "duration alone" wording.
 - Problems found in an earlier phase's output are reported by phase, not silently patched.
+- Commit messages, tags, and branches MUST NEVER mention phase numbers. Describe the change
+  itself (e.g. "Design tokens and motion primitives"), not where it sits in the plan.
