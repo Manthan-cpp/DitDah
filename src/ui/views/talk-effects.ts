@@ -9,10 +9,20 @@ import { chunkReply } from '../../core/haptics/schedule';
  */
 
 /** Speech: decoded words as they arrive, or a whole message the sender confirmed. */
-export function bindSpeechEffects(session: SessionStore, speech: SpeechQueue): () => void {
+export function bindSpeechEffects(
+  session: SessionStore,
+  speech: SpeechQueue,
+  /** True while audio must stay silent (the blindfold test on the tapping device). */
+  muted: () => boolean = () => false,
+): () => void {
   speech.setRate(session.getState().prefs.speechRate);
   return session.subscribe((state, action) => {
     speech.setRate(state.prefs.speechRate);
+    if (action.type === 'session/reset' || (action.type === 'demo/set' && muted())) {
+      speech.cancel();
+      return;
+    }
+    if (muted()) return;
     if (action.type === 'draft/words' && state.prefs.speakIncrementally) {
       for (const w of action.words) speech.speakWord(w.text, { lowConfidence: w.lowConfidence });
     } else if (action.type === 'turn/commit' && action.turn.role === 'sender' && action.speak) {

@@ -156,7 +156,7 @@
   width: 100%;
   min-height: var(--target-min);
   padding: var(--space-1) var(--space-2);
-  border: 2px solid var(--color-border-subtle);
+  border: 2px solid var(--color-border-control);
   border-radius: var(--radius-md);
   background-color: var(--color-bg-base);
   color: var(--color-text-primary);
@@ -166,7 +166,7 @@
 
 .field:hover,
 .reply__input:hover {
-  border-color: var(--color-text-muted);
+  border-color: var(--color-text-primary);
 }
 
 .check {
@@ -317,4 +317,65 @@
 /* Hidden panels stay out of layout and the accessibility tree until shown. */
 .notice:not([data-shown]) {
   display: none;
+}
+
+/* ---- Demo tools (only with ?demo) ---- */
+.talk__demo {
+  grid-column: 1 / -1;
+}
+
+.talk__demo:empty {
+  display: none;
+}
+
+.demo {
+  padding: var(--space-2);
+  border: 2px dashed var(--color-accent-secondary);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-surface);
+}
+
+.demo__title {
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-md);
+}
+
+.demo__hint {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-muted);
+}
+
+.telemetry {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-display);
+}
+
+.telemetry[hidden] {
+  display: none;
+}
+
+.telemetry__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  justify-content: space-between;
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.telemetry dt {
+  color: var(--color-text-muted);
+}
+
+.telemetry dd {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.haptic__note {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
 }

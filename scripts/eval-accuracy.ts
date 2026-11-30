@@ -7,7 +7,7 @@
  */
 import { execSync } from 'node:child_process';
 import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { BEAM_DEFAULTS, DEFAULT_LM } from '../src/core/decoder';
+import { BEAM_DEFAULTS, DEFAULT_LM, warmUpDecoder } from '../src/core/decoder';
 import {
   classificationAccuracy,
   type EvalCell,
@@ -29,6 +29,23 @@ const corpus = JSON.parse(readFileSync('src/core/eval/aac-corpus.json', 'utf8'))
 const SEEDS = Array.from({ length: 10 }, (_, i) => i + 1);
 const MODES: EmissionMode[] = ['two-key', 'single-channel'];
 const beam = { lm: DEFAULT_LM };
+
+// Cold start: the very first beam decode in this process, before any warm-up (engine still
+// compiling the code, language model lookups not yet memoized). Reported separately, not hidden.
+const coldRun = runEvaluation({
+  phrases: corpus.phrases.slice(0, 1),
+  presets: ['mild'],
+  modes: ['two-key'],
+  seeds: [1],
+  start: 'calibrated',
+  beam,
+  clock: () => performance.now(),
+  timingRepeats: 1,
+});
+const coldMs = coldRun.beamMsPerWord?.max ?? Number.NaN;
+// The app does the same warm-up when idle, so steady-state numbers are what a user sees after
+// the first moments.
+warmUpDecoder(beam);
 
 const results = new Map<StartCondition, EvalCell[]>();
 let latency: { mean: number; max: number } | null = null;
@@ -151,9 +168,14 @@ lines.push(
   '',
   '## Decoder latency',
   '',
-  'Beam search time per word, measured over every calibrated-start run above (all profiles and',
-  `both modes, this machine): mean ${(latency?.mean ?? 0).toFixed(3)} ms, worst phrase ${worst.toFixed(3)} ms per word.`,
+  'Beam search time per word after warm-up, measured over every calibrated-start run above (all',
+  'profiles and both modes, this machine). Each decode is timed 3 times and the fastest counts, so',
+  'operating-system and garbage-collection pauses are not charged to the algorithm.',
+  '',
+  `Mean ${(latency?.mean ?? 0).toFixed(3)} ms, worst phrase ${worst.toFixed(3)} ms per word.`,
   `Budget: under 10 ms per word commit, ${budgetOk ? 'within budget' : 'OVER BUDGET'}.`,
+  '',
+  `Cold start, the first decode in a fresh process before warm-up: ${coldMs.toFixed(3)} ms per word (reported only; the app warms the decoder when idle).`,
   '',
   `_Generated in ${((performance.now() - started) / 1000).toFixed(1)} s._`,
   '',

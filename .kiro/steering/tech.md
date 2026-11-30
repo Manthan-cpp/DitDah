@@ -30,11 +30,14 @@ modules. Target production bundle < 150 KB gzipped excluding LM weights and icon
 
 - `npm run lint` — Biome check (lint + format + import order)
 - `npm run lint:fix` — apply safe fixes and formatting
-- `npm run typecheck` — core (no DOM types), then `functions/tsconfig.json` (Workers types), then the app
+- `npm run typecheck` — core (no DOM types), then `functions/tsconfig.json` (Workers types), then `tsconfig.tools.json` (build scripts and service worker code), then the app
 - `npm test` — Vitest single run
 - `npm run build` — typecheck, then Vite production build to `dist/`
 - `npm run eval:accuracy` — regenerate `docs/accuracy-table.md` (also run by the accuracy-auditor hook)
 - `npm run eval:tune` — sweep decoder/normalizer settings on the dev corpus, writes `docs/tuning.md` (~30 s)
+- `npm run build:icons` — regenerate `public/icons/*` (PNG encoder in `scripts/make-icons.ts`)
+- `npm run verify:pwa` — after `npm run build`, check `dist/` has the manifest, icons, a stamped `sw.js`, and the language model; `/api/` must not be precached
+- `npm run perf:report` — regenerate `docs/performance.md` (decoder latency cold/warm, per-press time, gzipped bundle; run `npm run build` first)
 - `npm run build:lm` — retrain `src/core/decoder/lm-model.json` from `lm-corpus.txt`
 - `npm run dev` — dev server (run manually in a terminal; it does not exit)
 - `npm run preview:design` — dev server opened on the throwaway design-token preview page

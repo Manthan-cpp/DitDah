@@ -2,6 +2,7 @@ import { talkRoleFromSearch } from '../../adapters/sync/broadcast-sync';
 import { createStreamingDecoder, DEFAULT_LM, type DecodedWord } from '../../core/decoder';
 import { buildPredictionInput, tapsSaved } from '../../core/predict';
 import { isDebugMode, mountDebugPanel } from '../components/debug-panel';
+import { isDemoMode, mountDemoPanel } from '../components/demo-panel';
 import { mountDraftView } from '../components/draft-view';
 import { mountHapticPanel } from '../components/haptic-panel';
 import { mountInputReadout } from '../components/input-readout';
@@ -11,12 +12,14 @@ import { mountSpokenBanner } from '../components/spoken-banner';
 import { mountSuggestionStrip } from '../components/suggestion-strip';
 import { mountTranscript } from '../components/transcript';
 import { createBrowserServices } from '../services';
+import { createTelemetry } from '../telemetry';
 import { bindSpeechEffects, bindVibrationEffects, createReplyPlayback } from './talk-effects';
 import type { MountContext } from './types';
 
 export const talkView = (): string => `
   <div class="talk">
     <h1 class="talk__title" id="talk-title" tabindex="-1">Conversation</h1>
+    <div class="talk__demo" data-slot="demo"></div>
 
     <section class="talk__pane talk__pane--sender" aria-labelledby="sender-title">
       <h2 class="talk__subtitle" id="sender-title">Your messages</h2>
@@ -59,6 +62,9 @@ export function mountTalk(root: HTMLElement, ctx: MountContext): () => void {
   const talk = root.querySelector<HTMLElement>('.talk');
   if (role && talk) talk.dataset.role = role;
 
+  const telemetry = createTelemetry();
+  /** Blindfold test: the tapping device keeps only vibration and the pulse. */
+  const audioMuted = (): boolean => session.getState().demo.blindfold && role !== 'partner';
   const cleanups: Array<() => void> = [];
   const own = (fn: () => void): void => void cleanups.push(fn);
 
@@ -66,8 +72,8 @@ export function mountTalk(root: HTMLElement, ctx: MountContext): () => void {
   if (role !== 'sender') {
     const speech = services.createSpeech();
     own(() => speech.dispose());
-    own(bindSpeechEffects(session, speech));
-    own(mountSpokenBanner(slot('p-banner'), { session, speech }));
+    own(bindSpeechEffects(session, speech, audioMuted));
+    own(mountSpokenBanner(slot('p-banner'), { session, speech, muted: audioMuted }));
     own(
       mountTranscript(slot('p-transcript'), {
         session,
@@ -85,10 +91,19 @@ export function mountTalk(root: HTMLElement, ctx: MountContext): () => void {
 
   // ----- Sender side: tapping, decoding, vibration, suggestions.
   if (role !== 'partner') {
-    const stream = createStreamingDecoder({
-      beam: { lm: DEFAULT_LM },
-      normalizer: { unitMs: session.getState().profile.unitMs },
-    });
+    const makeStream = () =>
+      createStreamingDecoder({
+        beam: { lm: DEFAULT_LM },
+        normalizer: { unitMs: session.getState().profile.unitMs },
+      });
+    let stream = makeStream();
+    /** Time one decode step on the injected monotonic clock, for the demo telemetry. */
+    const timed = <T>(step: () => T): T => {
+      const t0 = services.now();
+      const out = step();
+      telemetry.recordDecode(services.now() - t0);
+      return out;
+    };
     const { player, tone } = services.createPlayer();
     const predictor = services.createPredictor();
     const playback = createReplyPlayback(session, player);
@@ -99,6 +114,18 @@ export function mountTalk(root: HTMLElement, ctx: MountContext): () => void {
       tone.dispose();
     });
     own(bindVibrationEffects(session, playback));
+    // A reset starts a clean take: forget the message in progress, stop anything playing, and
+    // rebuild the decoder from the (possibly reset) profile.
+    own(
+      session.subscribe((_state, action) => {
+        if (action.type !== 'session/reset') return;
+        playback.stop();
+        predictor.request(null);
+        stream = makeStream();
+        telemetry.reset();
+        telemetry.update({ unitMs: stream.unitMs });
+      }),
+    );
 
     const saveUnit = (): void => {
       const u = Math.round(stream.unitMs);
@@ -109,6 +136,8 @@ export function mountTalk(root: HTMLElement, ctx: MountContext): () => void {
     const addWords = (words: DecodedWord[]): void => {
       if (!words.length) return;
       session.dispatch({ type: 'draft/words', words });
+      const last = words[words.length - 1];
+      if (last) telemetry.update({ lastWord: last.text, lastConfidence: last.confidence });
       saveUnit();
     };
     const suggest = (): void => {
@@ -118,7 +147,7 @@ export function mountTalk(root: HTMLElement, ctx: MountContext): () => void {
     };
 
     const finishMessage = (): void => {
-      addWords(stream.finish());
+      addWords(timed(() => stream.finish()));
       const { draft, prefs } = session.getState();
       if (draft.words.length) {
         const text = draft.words.map((w) => w.text).join(' ');
@@ -183,6 +212,7 @@ export function mountTalk(root: HTMLElement, ctx: MountContext): () => void {
     );
     own(
       mountHapticPanel(slot('haptics'), {
+        session,
         player,
         tone,
         onReplay: () => playback.replayLast(),
@@ -205,7 +235,7 @@ export function mountTalk(root: HTMLElement, ctx: MountContext): () => void {
       bus: ctx.inputBus,
       unitMs: session.getState().profile.unitMs,
       onSilenceCommit: (c) => {
-        addWords(stream.silence(c.kind));
+        addWords(timed(() => stream.silence(c.kind)));
         suggest();
       },
     });
@@ -214,7 +244,8 @@ export function mountTalk(root: HTMLElement, ctx: MountContext): () => void {
     own(
       ctx.inputBus.subscribe((event) => {
         session.dispatch({ type: 'draft/tap' });
-        addWords(stream.push(event));
+        addWords(timed(() => stream.push(event)));
+        telemetry.update({ unitMs: stream.unitMs });
       }),
     );
 
@@ -233,6 +264,18 @@ export function mountTalk(root: HTMLElement, ctx: MountContext): () => void {
           debug?.discarded(id, outcome.reason, now);
         },
       }),
+    );
+  }
+
+  // ----- Demo tools: extra visibility and control around the same pipeline (never a second one).
+  const syncBlindfold = (): void => {
+    if (talk) talk.dataset.blindfold = audioMuted() ? 'on' : 'off';
+  };
+  syncBlindfold();
+  own(session.subscribe(syncBlindfold));
+  if (isDemoMode(win.location.search)) {
+    own(
+      mountDemoPanel(slot('demo'), { session, telemetry: role === 'partner' ? null : telemetry }),
     );
   }
 

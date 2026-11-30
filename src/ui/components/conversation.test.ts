@@ -67,7 +67,8 @@ describe('transcript', () => {
       emptyTitle: '',
       emptyBody: '',
     });
-    expect(live.querySelector('ol')?.getAttribute('aria-live')).toBe('polite');
+    expect(live.querySelector('[data-part="announce"]')?.getAttribute('aria-live')).toBe('polite');
+    expect(live.querySelector('ol')?.hasAttribute('aria-live')).toBe(false);
     expect(live.querySelector('.message')?.hasAttribute('data-shown')).toBe(true);
     const quiet = host();
     mountTranscript(quiet, {
@@ -78,7 +79,7 @@ describe('transcript', () => {
       emptyTitle: '',
       emptyBody: '',
     });
-    expect(quiet.querySelector('ol')?.hasAttribute('aria-live')).toBe(false);
+    expect(quiet.querySelector('[data-part="announce"]')?.hasAttribute('aria-live')).toBe(false);
   });
 
   it('draws only the newest 50 turns', () => {

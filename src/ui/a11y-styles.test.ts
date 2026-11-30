@@ -1,0 +1,155 @@
+import { describe, expect, it } from 'vitest';
+
+/**
+ * The stylesheet half of the accessibility audit (.kiro/steering/accessibility-rules.md):
+ * touch targets, focus indicators, reduced motion, and text size. Contrast is audited on the
+ * tokens in tokens.test.ts.
+ */
+const sheets = import.meta.glob<string>('./**/*.css', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const css = (name: string): string => {
+  const hit = Object.entries(sheets).find(([p]) => p.endsWith(name));
+  if (!hit) throw new Error(`stylesheet ${name} not found`);
+  return hit[1].replace(/\/\*[\s\S]*?\*\//g, '');
+};
+const all = Object.entries(sheets).map(([path, text]) => ({
+  path,
+  text: text.replace(/\/\*[\s\S]*?\*\//g, ''),
+}));
+
+/** The declarations of the first rule whose selector list contains `selector` exactly. */
+function ruleBody(source: string, selector: string): string | null {
+  const re = /([^{}]+)\{([^{}]*)\}/g;
+  for (const m of source.matchAll(re)) {
+    const selectors = (m[1] ?? '').split(',').map((s) => s.trim());
+    if (selectors.includes(selector)) return m[2] ?? '';
+  }
+  return null;
+}
+
+describe('touch targets are at least 48 px', () => {
+  const MIN =
+    /min-height:\s*(var\(--target-min\)|calc\(var\(--target-min\)[^;]*\)|max\(var\(--target-morse-min-height\)[^;]*\))/;
+  it.each([
+    ['components.css', '.btn'],
+    ['talk.css', '.field'],
+    ['talk.css', '.check'],
+    ['shell.css', '.site-nav__link'],
+    ['shell.css', '.brand'],
+    ['shell.css', '.skip-link'],
+    ['morse-keys.css', '.morse-key'],
+    ['debug-panel.css', '.debug-panel > summary'],
+  ])('%s %s', (file, selector) => {
+    const body = ruleBody(css(file), selector);
+    expect(body, `${selector} not found in ${file}`).not.toBeNull();
+    expect(body).toMatch(MIN);
+  });
+
+  it('the Dot and Dash keys are much larger, with a dead-zone gap of at least 12 px', () => {
+    expect(ruleBody(css('morse-keys.css'), '.morse-key')).toMatch(/--target-morse-min-height/);
+    expect(css('tokens.css')).toMatch(/--target-morse-min-height:\s*88px/);
+    expect(css('tokens.css')).toMatch(/--target-morse-gap:\s*12px/);
+  });
+
+  it('the checkbox box itself is 24 px inside a 48 px row', () => {
+    expect(ruleBody(css('talk.css'), '.check input')).toMatch(/width:\s*var\(--space-3\)/);
+  });
+});
+
+describe('focus indicators are never removed', () => {
+  it('base styles give every interactive element a ring that fades in on keyboard focus', () => {
+    const base = css('base.css');
+    expect(base).toMatch(
+      /:where\(a, button, input, select, textarea, summary, \[tabindex\]\)\s*\{[^}]*outline:\s*var\(--focus-ring-width\) solid transparent/,
+    );
+    expect(base).toMatch(/:focus-visible\s*\{\s*outline-color:\s*var\(--color-focus-ring\)/);
+    expect(base).toMatch(/transition:\s*var\(--transition-interactive\)/);
+  });
+
+  it.each(all)('$path never sets outline to none or 0', ({ text }) => {
+    for (const m of text.matchAll(/outline(?:-style)?:\s*([^;}]+)/g)) {
+      const v = (m[1] ?? '').trim();
+      expect(v, `outline: ${v}`).not.toMatch(/^(none|0)(\s|$)/);
+    }
+  });
+
+  it('a heading or main area that takes programmatic focus only hides its ring when not keyboard-focused', () => {
+    expect(css('shell.css')).toMatch(
+      /\.view h1:focus-visible\s*\{\s*outline-color:\s*var\(--color-focus-ring\)/,
+    );
+  });
+});
+
+describe('reduced motion covers every component', () => {
+  const MOTION = /(translate|scale|rotate)[XYZ3d]*\(/;
+  // Position-only offsets and a data-driven progress fill: not decorative motion.
+  const ALLOWED = new Set(['scaleX(0)', 'translateX(-50%)', 'translateX(-100%)']);
+
+  it('central override zeroes every shift and scale token, both for the system setting and the app setting', () => {
+    const motion = css('motion.css');
+    for (const t of ['motion-shift-sm', 'motion-shift-md', 'motion-lift']) {
+      expect([...motion.matchAll(new RegExp(`--${t}:\\s*0px;`, 'g'))]).toHaveLength(2);
+    }
+    for (const t of ['motion-scale-hover', 'motion-scale-press', 'motion-scale-enter']) {
+      expect([...motion.matchAll(new RegExp(`--${t}:\\s*1;`, 'g'))]).toHaveLength(2);
+    }
+    expect(motion).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
+    expect(motion).toMatch(/:root\[data-motion="reduce"\]/);
+  });
+
+  it.each(all.filter((s) => !s.path.endsWith('motion.css') && !s.path.includes('/preview/')))(
+    '$path: every translate, scale, or rotate comes from a motion token',
+    ({ text }) => {
+      for (const m of text.matchAll(/transform:\s*([^;]+);/g)) {
+        const v = (m[1] ?? '').trim();
+        if (!MOTION.test(v) || /var\(--motion-/.test(v)) continue;
+        expect(ALLOWED.has(v), `transform: ${v}`).toBe(true);
+      }
+    },
+  );
+
+  it.each(all)('$path: no keyframe animations outside the central layer', ({ path, text }) => {
+    if (path.endsWith('motion.css')) return;
+    expect(text).not.toMatch(/@keyframes|animation(?:-name)?\s*:/);
+  });
+
+  it('the vibration pulse follows the vibration exactly, so it has no transition', () => {
+    for (const sel of ['.pulse', '.pulse[data-on="true"]', '.pulse__glyph', '.pulse__label']) {
+      expect(ruleBody(css('talk.css'), sel) ?? '', sel).not.toMatch(/transition|animation/);
+    }
+  });
+
+  it('the new components use only the shared interactive transition or duration tokens', () => {
+    const talk = css('talk.css');
+    for (const m of talk.matchAll(/transition:\s*([^;]+);/g)) {
+      expect((m[1] ?? '').trim()).toBe('var(--transition-interactive)');
+    }
+  });
+});
+
+describe('text stays at least 16 px', () => {
+  it.each(all)('$path sets no font size below the floor', ({ text }) => {
+    for (const m of text.matchAll(/font-size:\s*([^;]+);/g)) {
+      const v = (m[1] ?? '').trim();
+      if (v.startsWith('var(--font-size-')) continue;
+      const rem = /^([\d.]+)rem$/.exec(v);
+      const px = /^([\d.]+)px$/.exec(v);
+      const em = /^([\d.]+)em$/.exec(v);
+      if (rem) expect(Number(rem[1])).toBeGreaterThanOrEqual(1);
+      else if (px) expect(Number(px[1])).toBeGreaterThanOrEqual(16);
+      else if (em)
+        expect(
+          Number(em[1]),
+          `${v}: icon glyphs only, sized from a 25 px+ parent`,
+        ).toBeGreaterThanOrEqual(0.7);
+      else expect(v, 'unrecognised font-size').toMatch(/^inherit$/);
+    }
+  });
+
+  it('the type scale starts at 16 px', () => {
+    expect(css('tokens.css')).toMatch(/--font-size-sm:\s*1rem;/);
+  });
+});

@@ -243,7 +243,7 @@
   width: var(--space-4);
   height: var(--space-1);
   border-radius: var(--radius-sm);
-  background-color: var(--color-border-subtle);
+  background-color: var(--color-border-control);
 }
 
 /* Current step: filled and taller, not colour alone. */

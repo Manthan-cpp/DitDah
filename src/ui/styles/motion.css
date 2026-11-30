@@ -41,6 +41,10 @@
  * setting later) for people whose OS setting is not available or not set.
  */
 @media (prefers-reduced-motion: reduce) {
+  .gap-bar__fill {
+    transition: none;
+  }
+
   :root {
     --motion-shift-sm: 0px;
     --motion-shift-md: 0px;
@@ -54,6 +58,10 @@
   html {
     scroll-behavior: auto;
   }
+}
+
+:root[data-motion="reduce"] .gap-bar__fill {
+  transition: none;
 }
 
 :root[data-motion="reduce"] {

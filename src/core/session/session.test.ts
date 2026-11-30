@@ -198,3 +198,62 @@ describe('actions from another tab', () => {
     );
   });
 });
+
+describe('demo switches and reset', () => {
+  it('blindfold is a separate switch that is never saved', () => {
+    let s = initialSession();
+    expect(s.demo.blindfold).toBe(false);
+    s = reduce(s, { type: 'demo/set', patch: { blindfold: true } });
+    expect(s.demo.blindfold).toBe(true);
+    expect(reduce(s, { type: 'demo/set', patch: { blindfold: true } })).toBe(s);
+    expect(serializeSession(s)).not.toContain('blindfold');
+    expect(parseSession(JSON.parse(serializeSession(s)))?.demo.blindfold).toBe(false);
+  });
+
+  it('a hydrated state keeps this device demo switch and connectivity', () => {
+    let s = reduce(initialSession(), { type: 'demo/set', patch: { blindfold: true } });
+    s = reduce(s, { type: 'connectivity/set', patch: { online: false } });
+    const replaced = reduce(s, { type: 'session/replace', state: initialSession() });
+    expect(replaced.demo.blindfold).toBe(true);
+    expect(replaced.connectivity.online).toBe(false);
+  });
+
+  it('reset clears messages and draft; calibration is kept or forgotten as asked; settings stay', () => {
+    let s = initialSession();
+    s = reduce(s, {
+      type: 'profile/set',
+      patch: { unitMs: 230, calibrated: true, outputUnitMs: 400 },
+    });
+    s = reduce(s, { type: 'prefs/set', patch: { speechRate: 0.9 } });
+    s = reduce(s, { type: 'turn/commit', turn: turn('a') });
+    s = reduce(s, { type: 'draft/words', words: [word('HI')] });
+    s = reduce(s, { type: 'draft/tap', count: 3 });
+
+    const kept = reduce(s, { type: 'session/reset', keepCalibration: true });
+    expect(kept.turns).toEqual([]);
+    expect(kept.draft).toEqual({ words: [], taps: 0 });
+    expect(kept.profile).toEqual(s.profile);
+    expect(kept.prefs).toEqual(s.prefs);
+
+    const forgot = reduce(s, { type: 'session/reset', keepCalibration: false });
+    expect(forgot.profile).toEqual({ ...s.profile, unitMs: 150, calibrated: false });
+    expect(forgot.profile.outputUnitMs).toBe(400);
+  });
+
+  it('both are mirrored to the other tab, validated', () => {
+    expect(isSharedAction({ type: 'session/reset', keepCalibration: true })).toBe(true);
+    expect(isSharedAction({ type: 'demo/set', patch: {} })).toBe(true);
+    expect(sanitizeRemoteAction({ type: 'demo/set', patch: { blindfold: 'yes' } })).toEqual({
+      type: 'demo/set',
+      patch: { blindfold: false },
+    });
+    expect(sanitizeRemoteAction({ type: 'session/reset' })).toEqual({
+      type: 'session/reset',
+      keepCalibration: true,
+    });
+    expect(sanitizeRemoteAction({ type: 'session/reset', keepCalibration: false })).toEqual({
+      type: 'session/reset',
+      keepCalibration: false,
+    });
+  });
+});

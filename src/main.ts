@@ -8,9 +8,12 @@ import './ui/components/input-readout.css';
 import './ui/components/debug-panel.css';
 import './ui/styles/talk.css';
 import { isOnline, watchConnectivity } from './adapters/connectivity';
+import { registerServiceWorker } from './adapters/pwa/register';
 import { createSessionStore } from './adapters/storage/session-store';
 import { createBroadcastSync } from './adapters/sync/broadcast-sync';
+import { DEFAULT_LM, warmUpDecoder } from './core/decoder';
 import { createEventBus, type InputEvent } from './core/input';
+import { bindMotionPreference } from './ui/motion-pref';
 import { mountShell } from './ui/shell/shell';
 
 // One app-level input stream. A failing subscriber is logged and never blocks the others.
@@ -31,4 +34,18 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') session.flush();
 });
 
+bindMotionPreference(document, session);
 mountShell(document, { inputBus, session });
+
+// Offline support and installability. Only in a production build, so development is never cached.
+if (import.meta.env.PROD) void registerServiceWorker(window);
+
+// Compile the decoder while the browser is idle, so the first word of a message is not the
+// slowest. Output is discarded; nothing is stored.
+const whenIdle: (run: () => void) => void =
+  'requestIdleCallback' in window
+    ? (run) => window.requestIdleCallback(run, { timeout: 2000 })
+    : (run) => window.setTimeout(run, 300);
+whenIdle(() => {
+  warmUpDecoder({ lm: DEFAULT_LM });
+});

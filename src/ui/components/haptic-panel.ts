@@ -1,7 +1,10 @@
 import type { VibrationPlayer } from '../../adapters/haptics/player';
 import type { ToneOut } from '../../adapters/haptics/tone';
+import type { SessionStore } from '../../adapters/storage/session-store';
 
 export interface HapticPanelOptions {
+  /** When given, the blindfold test locks the tone off. */
+  session?: SessionStore;
   player: VibrationPlayer;
   tone: ToneOut;
   onReplay(): boolean;
@@ -23,7 +26,7 @@ const MODE_TEXT = {
  * off, so it never relies on colour alone.
  */
 export function mountHapticPanel(container: HTMLElement, options: HapticPanelOptions): () => void {
-  const { player, tone, onReplay } = options;
+  const { player, tone, onReplay, session } = options;
   container.innerHTML = `
     <section class="haptic" aria-label="Reply vibration">
       <div class="pulse" data-part="pulse" data-on="false" aria-hidden="true">
@@ -41,6 +44,7 @@ export function mountHapticPanel(container: HTMLElement, options: HapticPanelOpt
           <input type="checkbox" data-part="tone" />
           <span>Also play a low tone with the pulse</span>
         </label>
+        <p class="haptic__note" data-part="tone-note" hidden>Sound is off during the blindfold test. Vibration and the pulse still play.</p>
       </div>
     </section>`;
   const part = (n: string): HTMLElement =>
@@ -103,8 +107,24 @@ export function mountHapticPanel(container: HTMLElement, options: HapticPanelOpt
   stop.addEventListener('click', () => player.stop());
   toneBox.addEventListener('change', () => tone.setEnabled(toneBox.checked));
 
+  // Blindfold test: audio is locked off so only vibration and the pulse remain.
+  const toneNote = part('tone-note');
+  const applyBlindfold = (): void => {
+    const locked = session?.getState().demo.blindfold === true;
+    toneBox.disabled = locked;
+    toneNote.hidden = !locked;
+    container.dataset.blindfold = locked ? 'on' : 'off';
+    if (locked) {
+      toneBox.checked = false;
+      tone.setEnabled(false);
+    }
+  };
+  applyBlindfold();
+  const offSession = session?.subscribe(applyBlindfold);
+
   return () => {
     off();
+    offSession?.();
     container.innerHTML = '';
   };
 }

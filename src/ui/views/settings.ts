@@ -35,8 +35,9 @@ export const settingsView = (): string => `
         ${row(
           'Your tapping rhythm',
           `<span data-setting="rhythm">Not calibrated (default 150 ms per dot)</span>${note(
-            'Learned from calibration, then refined as you tap. <a href="#/calibrate">Calibrate now</a>.',
-          )}`,
+            'Learned from calibration, then refined as you tap.',
+          )}
+          <a class="btn btn--ghost" href="#/calibrate">Calibrate now</a>`,
         )}
         ${row(
           '<label for="set-output-unit">Reply vibration speed</label>',
@@ -84,8 +85,8 @@ export const settingsView = (): string => `
           `<span data-setting="predict-state">Off</span>${note(
             'Suggests up to three full phrases from a few letters. Nothing is said or sent until you tap one.',
           )}
-          <button type="button" class="btn btn--ghost" data-action="predict-toggle">Turn on phrase suggestions</button>
-          <div class="notice m-panel" data-part="consent" role="group" aria-labelledby="consent-title">
+          <button type="button" class="btn btn--ghost" data-action="predict-toggle" aria-expanded="false" aria-controls="consent-panel">Turn on phrase suggestions</button>
+          <div class="notice m-panel" id="consent-panel" data-part="consent" role="group" aria-labelledby="consent-title">
             <h3 class="notice__title" id="consent-title">Before you turn this on</h3>
             <p>Suggestions send the letters decoded so far and your last few messages to Google's Gemini
             service, through this app's relay or through your own key. Your tap timing, rhythm, and
@@ -117,7 +118,11 @@ export const settingsView = (): string => `
       <h2 class="card__title" id="set-motion">Motion</h2>
       <dl class="setting-list">
         ${row('Animations', `Follows your system's reduced-motion setting${note('With reduced motion, screens fade instead of sliding or scaling.')}`)}
-        ${row('Always reduce motion', 'Off')}
+        ${row(
+          'Always reduce motion',
+          `<label class="check"><input type="checkbox" data-setting="reduce-motion" />
+            <span>Reduce motion on every screen</span></label>${note('Applies even if your device setting is off.')}`,
+        )}
       </dl>
     </section>
   </div>
@@ -135,6 +140,7 @@ export function mountSettings(root: HTMLElement, ctx: MountContext): () => void 
   const vibration = q('[data-setting="vibration"]');
   const rateSel = q<HTMLSelectElement>('[data-setting="rate"]');
   const incremental = q<HTMLInputElement>('[data-setting="incremental"]');
+  const reduceMotion = q<HTMLInputElement>('[data-setting="reduce-motion"]');
   const predictState = q('[data-setting="predict-state"]');
   const toggle = q<HTMLButtonElement>('[data-action="predict-toggle"]');
   const consent = q('[data-part="consent"]');
@@ -159,10 +165,14 @@ export function mountSettings(root: HTMLElement, ctx: MountContext): () => void 
     unitSel.value = String(nearest(OUTPUT_UNITS, profile.outputUnitMs));
     rateSel.value = String(nearest(RATES, prefs.speechRate));
     incremental.checked = prefs.speakIncrementally;
+    reduceMotion.checked = prefs.reduceMotion;
     predictState.textContent = prefs.predictionEnabled ? 'On' : 'Off';
     toggle.textContent = prefs.predictionEnabled
       ? 'Turn off phrase suggestions'
       : 'Turn on phrase suggestions';
+    // The toggle only expands the notice while suggestions are off.
+    if (prefs.predictionEnabled) toggle.removeAttribute('aria-expanded');
+    else toggle.setAttribute('aria-expanded', String(consent.hasAttribute('data-shown')));
   };
 
   const hasVibrate =
@@ -184,10 +194,12 @@ export function mountSettings(root: HTMLElement, ctx: MountContext): () => void 
   rateSel.addEventListener('change', () =>
     session.dispatch({ type: 'prefs/set', patch: { speechRate: Number(rateSel.value) } }),
   );
+  reduceMotion.addEventListener('change', () =>
+    session.dispatch({ type: 'prefs/set', patch: { reduceMotion: reduceMotion.checked } }),
+  );
   incremental.addEventListener('change', () =>
     session.dispatch({ type: 'prefs/set', patch: { speakIncrementally: incremental.checked } }),
   );
-  toggle.setAttribute('aria-controls', 'consent-title');
   toggle.addEventListener('click', () => {
     if (session.getState().prefs.predictionEnabled) {
       session.dispatch({ type: 'prefs/set', patch: { predictionEnabled: false } });
@@ -200,6 +212,9 @@ export function mountSettings(root: HTMLElement, ctx: MountContext): () => void 
     openConsent(false);
   });
   q('[data-action="consent-no"]').addEventListener('click', () => openConsent(false));
+  consent.addEventListener('keydown', (e) => {
+    if ((e as KeyboardEvent).key === 'Escape') openConsent(false);
+  });
   q('[data-action="byok-save"]').addEventListener('click', () => {
     if (byok.set(byokInput.value)) {
       byokInput.value = '';

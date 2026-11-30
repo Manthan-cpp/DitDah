@@ -1,0 +1,39 @@
+/**
+ * Build-time helpers for the service worker. Pure, so they can be tested without a build.
+ * The Vite plugin (scripts/vite-pwa-plugin.ts) does the file reading and hashing.
+ */
+
+const SKIP = /(^|\/)(sw\.js|_headers|_redirects)$|\.map$/;
+
+/** The URL a built file is served at. The page itself is served at "/". */
+export function swUrlFor(relativePath: string): string {
+  const p = relativePath.replace(/\\/g, '/').replace(/^\.?\//, '');
+  return p === 'index.html' ? '/' : `/${p}`;
+}
+
+/** Files worth keeping offline: everything built, except the worker itself and host config. */
+export function precacheUrls(relativePaths: readonly string[]): string[] {
+  const urls = relativePaths.filter((p) => !SKIP.test(p)).map(swUrlFor);
+  // Never keep API paths, and keep the page first so it is stored before anything else.
+  return [...new Set(urls)]
+    .filter((u) => !u.startsWith('/api/'))
+    .sort((a, b) => (a === '/' ? -1 : b === '/' ? 1 : a.localeCompare(b)));
+}
+
+const VERSION_TOKEN = '__CACHE_VERSION__';
+const PRECACHE_TOKEN = '__PRECACHE__';
+
+/** Fill the worker template. Fails loudly if a token is missing rather than shipping a broken worker. */
+export function renderServiceWorker(
+  template: string,
+  version: string,
+  urls: readonly string[],
+): string {
+  if (!/^[a-f0-9]{8,64}$/.test(version)) throw new Error(`bad cache version: ${version}`);
+  if (!template.includes(`'${VERSION_TOKEN}'`) || !template.includes(PRECACHE_TOKEN)) {
+    throw new Error('service worker template is missing its tokens');
+  }
+  return template
+    .replace(`'${VERSION_TOKEN}'`, JSON.stringify(version))
+    .replace(PRECACHE_TOKEN, JSON.stringify(urls, null, 2));
+}

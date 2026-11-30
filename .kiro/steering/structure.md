@@ -70,6 +70,13 @@ ui  ─────────────────▶  core
 | 14 | Session state: profile, prefs, draft, turns (ring buffer of 200), connectivity; pure reducer | `src/core/session/` |
 | 14 | Session store (validated localStorage, debounced), BroadcastChannel sync, `?role=` | `src/adapters/storage/`, `src/adapters/sync/` |
 | 14 | Browser services (speech, player, predictor, clock), Talk wiring and effects | `src/ui/services.ts`, `src/ui/views/talk*.ts` |
+| 15 | Demo tools (`?demo`): live telemetry overlay, blindfold toggle, reset confirm; ephemeral `session.demo` slice | `src/ui/telemetry.ts`, `src/ui/components/demo-panel.ts`, `src/core/session/` |
+| 17 | Accessibility audits (DOM and stylesheet), "Always reduce motion" setting | `src/ui/a11y.test.ts`, `src/ui/a11y-styles.test.ts`, `src/ui/motion-pref.ts` |
+| 18 | Web manifest, icons, `_headers` | `public/manifest.webmanifest`, `public/icons/`, `public/_headers` |
+| 18 | Service worker template (stamped at build with a content-hash cache version and the precache list), registration (production only) | `src/sw/`, `scripts/vite-pwa-plugin.ts`, `src/adapters/pwa/register.ts` |
+| 18 | Build helpers: icon generator, PWA verifier, `tsconfig.tools.json`, `vite.config.ts` | `scripts/make-icons.ts`, `scripts/verify-pwa.ts` |
+| 19 | Decoder warm-up (pure; app runs it when idle), LM lookup memo, performance report | `src/core/decoder/warmup.ts`, `src/core/decoder/char-lm.ts`, `scripts/perf-report.ts`, `docs/performance.md` |
+| — | Deferred one-key mode and unbuilt items | `docs/roadmap.md` |
 
 ## Routing
 
@@ -143,3 +150,6 @@ ui  ─────────────────▶  core
   not be submitted. In the EEA, Switzerland, and the UK the paid-service terms apply to unpaid use
   too. Paid keys: Google does not use prompts to improve products. Re-check these terms before the
   final submission; the notice text is in `src/ui/views/settings.ts`.
+- **Demo flag:** add `?demo` before the hash (`/?demo#/talk`) for the telemetry overlay, Blindfold Isolation (mutes sender-side speech and tone only, not persisted), and Quick Demo Reset.
+- **PWA:** the service worker is stamped at build time (`vite-pwa-plugin`), registered only in production, caches the shell and the language model, and never touches `/api/`. Offline install on a real phone has not been verified yet.
+- **Decoder warm-up:** `main.ts` runs `warmUpDecoder` when the browser is idle. Latency budget and measurements are in `docs/performance.md`.

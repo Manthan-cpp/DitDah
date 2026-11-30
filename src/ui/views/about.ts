@@ -52,7 +52,7 @@ export const aboutView = (): string => `
       <li>Animations respect your reduced-motion setting.</li>
       <li>Vibration is optional; every haptic signal also has a visual one.</li>
     </ul>
-    <p>Found a barrier? Please open an issue on the
-      <a href="https://github.com/Manthan-cpp/DitDah/issues">project's GitHub page</a>.</p>
+    <p>Found a barrier? Please tell us.</p>
+    <a class="btn btn--ghost" href="https://github.com/Manthan-cpp/DitDah/issues">Report an accessibility problem on GitHub</a>
   </section>
 `;

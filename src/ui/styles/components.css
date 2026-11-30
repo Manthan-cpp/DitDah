@@ -69,13 +69,13 @@
 
 .btn--ghost {
   background-color: var(--color-bg-surface);
-  border-color: var(--color-border-subtle);
+  border-color: var(--color-border-control);
   color: var(--color-text-primary);
 }
 
 .btn--ghost:hover {
   background-color: var(--color-bg-elevated);
-  border-color: var(--color-text-muted);
+  border-color: var(--color-text-primary);
   color: var(--color-text-primary);
 }
 

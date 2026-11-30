@@ -29,11 +29,13 @@ export function mountTranscript(container: HTMLElement, options: TranscriptOptio
   const list = doc.createElement('ol');
   list.className = 'transcript';
   list.setAttribute('aria-label', 'Message history');
-  if (live) {
-    list.setAttribute('aria-live', 'polite');
-    list.setAttribute('aria-relevant', 'additions');
-  }
-  container.append(empty, list);
+  // Announce only what is new, as one short sentence, instead of making a screen reader
+  // re-read the list. The list itself is not a live region.
+  const announce = doc.createElement('p');
+  announce.className = 'visually-hidden';
+  announce.dataset.part = 'announce';
+  if (live) announce.setAttribute('aria-live', 'polite');
+  container.append(empty, list, announce);
 
   const rendered = new Map<string, HTMLElement>();
 
@@ -81,8 +83,15 @@ export function mountTranscript(container: HTMLElement, options: TranscriptOptio
       const li = build(turn);
       list.append(li);
       rendered.set(turn.id, li);
-      if (animate) reveal(li);
-      else li.toggleAttribute('data-shown', true);
+      if (animate) {
+        reveal(li);
+        if (live) {
+          announce.textContent =
+            turn.role === 'partner'
+              ? `${options.partnerLabel}: ${turn.text}`
+              : `Message sent: ${turn.text}`;
+        }
+      } else li.toggleAttribute('data-shown', true);
     }
     empty.hidden = turns.length > 0;
     (list.lastElementChild as HTMLElement | null)?.scrollIntoView?.({ block: 'nearest' });

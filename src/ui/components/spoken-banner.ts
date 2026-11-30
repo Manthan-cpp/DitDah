@@ -16,9 +16,14 @@ const STATUS_TEXT: Readonly<Record<VoiceStatus, string>> = {
  */
 export function mountSpokenBanner(
   container: HTMLElement,
-  options: { session: SessionStore; speech: SpeechQueue },
+  options: {
+    session: SessionStore;
+    speech: SpeechQueue;
+    /** True while audio is switched off for the blindfold test. */
+    muted?: () => boolean;
+  },
 ): () => void {
-  const { session, speech } = options;
+  const { session, speech, muted = () => false } = options;
   container.innerHTML = `
     <section class="spoken" aria-label="Spoken output">
       <p class="spoken__label">Spoken output</p>
@@ -40,8 +45,11 @@ export function mountSpokenBanner(
   };
   const renderStatus = (): void => {
     const s = speech.status;
-    statusEl.textContent = STATUS_TEXT[s];
-    unlock.hidden = s !== 'locked';
+    const silent = muted();
+    statusEl.textContent = silent
+      ? 'Sound is off for the blindfold test. The words are shown here instead.'
+      : STATUS_TEXT[s];
+    unlock.hidden = silent || s !== 'locked';
   };
   renderText();
   renderStatus();

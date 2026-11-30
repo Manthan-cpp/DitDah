@@ -2,6 +2,8 @@ import {
   applyPrefsPatch,
   applyProfilePatch,
   type Connectivity,
+  DEFAULT_PROFILE,
+  type Demo,
   type DraftWord,
   EMPTY_DRAFT,
   isRecord,
@@ -32,6 +34,9 @@ export type SessionAction =
       speak?: boolean;
     }
   | { type: 'connectivity/set'; patch: Partial<Connectivity> }
+  | { type: 'demo/set'; patch: Partial<Demo> }
+  /** Start a clean take: no messages, no draft. Optionally also forget the calibrated rhythm. */
+  | { type: 'session/reset'; keepCalibration: boolean }
   | { type: 'session/replace'; state: SessionState };
 
 /** Actions that describe the conversation and are mirrored to the other device or tab. */
@@ -41,6 +46,8 @@ export const SHARED_ACTION_TYPES: ReadonlySet<SessionAction['type']> = new Set([
   'draft/set',
   'draft/clear',
   'turn/commit',
+  'demo/set',
+  'session/reset',
 ]);
 
 export const isSharedAction = (a: SessionAction): boolean => SHARED_ACTION_TYPES.has(a.type);
@@ -57,6 +64,13 @@ export function sanitizeRemoteAction(u: unknown): SessionAction | null {
       return { type: 'draft/set', words: sanitizeWords(u.words) };
     case 'draft/clear':
       return { type: 'draft/clear' };
+    case 'demo/set':
+      return {
+        type: 'demo/set',
+        patch: { blindfold: isRecord(u.patch) && u.patch.blindfold === true },
+      };
+    case 'session/reset':
+      return { type: 'session/reset', keepCalibration: u.keepCalibration !== false };
     case 'turn/commit': {
       const turn = sanitizeTurn(u.turn);
       return turn
@@ -119,9 +133,20 @@ export function reduce(state: SessionState, action: SessionAction): SessionState
         next.llmAvailable = action.patch.llmAvailable;
       return shallowEqual(next, state.connectivity) ? state : { ...state, connectivity: next };
     }
+    case 'demo/set': {
+      const blindfold =
+        typeof action.patch.blindfold === 'boolean' ? action.patch.blindfold : state.demo.blindfold;
+      return blindfold === state.demo.blindfold ? state : { ...state, demo: { blindfold } };
+    }
+    case 'session/reset': {
+      const profile = action.keepCalibration
+        ? state.profile
+        : { ...state.profile, unitMs: DEFAULT_PROFILE.unitMs, calibrated: false };
+      return { ...state, turns: [], draft: EMPTY_DRAFT, profile };
+    }
     case 'session/replace':
-      // Hydration keeps this device's live connectivity.
-      return { ...action.state, connectivity: state.connectivity };
+      // Hydration keeps this device's live connectivity and demo switches.
+      return { ...action.state, connectivity: state.connectivity, demo: state.demo };
     default:
       return state;
   }

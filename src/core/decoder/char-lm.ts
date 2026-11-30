@@ -56,6 +56,19 @@ export function createCharLm(model: LmModel): CharLm {
   const logTables = new Map([...tables].map(([k, p]) => [k, Float64Array.from(p, Math.log)]));
 
   const order = model.order;
+  // Longest known context for each (padded) history tail, found once and reused. The result only
+  // depends on the immutable tables above, so memoizing it cannot change any score.
+  const resolved = new Map<string, Float64Array | null>();
+  const resolve = (padded: string): Float64Array | null => {
+    const hit = resolved.get(padded);
+    if (hit !== undefined) return hit;
+    let found: Float64Array | null = null;
+    for (let k = order - 1; k >= 0 && !found; k--) {
+      found = logTables.get(padded.slice(padded.length - k)) ?? null;
+    }
+    resolved.set(padded, found);
+    return found;
+  };
   return {
     order,
     logProb(history, char) {
@@ -63,12 +76,10 @@ export function createCharLm(model: LmModel): CharLm {
       if (i === undefined) return uniformLog;
       // Only the last order-1 characters matter; pad short histories with the start symbol.
       const tail = history.slice(-(order - 1));
-      const padded = LM_PAD.repeat(order - 1 - tail.length) + tail;
-      for (let k = order - 1; k >= 0; k--) {
-        const t = logTables.get(padded.slice(padded.length - k));
-        if (t) return t[i] as number;
-      }
-      return uniformLog;
+      const padded =
+        tail.length === order - 1 ? tail : LM_PAD.repeat(order - 1 - tail.length) + tail;
+      const t = resolve(padded);
+      return t ? (t[i] as number) : uniformLog;
     },
   };
 }

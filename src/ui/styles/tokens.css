@@ -16,6 +16,8 @@
   --color-bg-surface: #241d18;
   --color-bg-elevated: #30271f;
   --color-border-subtle: #43372d;
+  /* Boundary of a control (field, select, ghost button): at least 3:1 on every surface (WCAG 1.4.11). */
+  --color-border-control: #857868;
 
   /* Accents. Dot = brass/amber, Dash = muted teal. Always paired with glyph + label. */
   --color-accent-primary: #e3a64a;

@@ -62,6 +62,12 @@ describe('colour tokens: contrast', () => {
     expect(contrastRatio(color('color-on-accent'), color(bg))).toBeGreaterThanOrEqual(BODY_TEXT);
   });
 
+  it.each(surfaces)('control borders on %s meet 3:1 (WCAG 1.4.11)', (bg) => {
+    expect(contrastRatio(color('color-border-control'), color(bg))).toBeGreaterThanOrEqual(
+      LARGE_OR_UI,
+    );
+  });
+
   it('background is warm near-black, not pure black', () => {
     expect(colors['color-bg-base']?.toLowerCase()).not.toBe('#000000');
     const [r, , b] = color('color-bg-base');

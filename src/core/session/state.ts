@@ -7,7 +7,7 @@ import { POPULATION_DEFAULT_UNIT_MS } from '../input/types';
 
 /**
  * Conversation and settings state. Four slices, as designed: profile (timing), draft (the message
- * being tapped), turns (a bounded ring buffer), connectivity (not persisted). Pure data and
+ * being tapped), turns (a bounded ring buffer), connectivity and demo switches (not persisted). Pure data and
  * validators; persistence, sync, and clocks live in adapters.
  *
  * What the draft keeps across a reload: decoded words and the tap count. The letter in progress
@@ -42,6 +42,8 @@ export interface Prefs {
   readonly speechRate: number;
   /** Phrase suggestions on. Only set after the privacy notice is confirmed. */
   readonly predictionEnabled: boolean;
+  /** Reduce motion regardless of the system setting. */
+  readonly reduceMotion: boolean;
 }
 
 export interface DraftWord {
@@ -68,6 +70,12 @@ export interface Turn {
   readonly timestamp: number;
 }
 
+/** Demo-only switches. Never saved: a reload always returns to normal. */
+export interface Demo {
+  /** Blindfold test: silence audio on the tapping device so only vibration and the pulse remain. */
+  readonly blindfold: boolean;
+}
+
 export interface Connectivity {
   readonly online: boolean;
   readonly llmAvailable: boolean;
@@ -80,6 +88,7 @@ export interface SessionState {
   readonly draft: Draft;
   readonly turns: readonly Turn[];
   readonly connectivity: Connectivity;
+  readonly demo: Demo;
 }
 
 export const DEFAULT_PROFILE: Profile = Object.freeze({
@@ -93,6 +102,7 @@ export const DEFAULT_PREFS: Prefs = Object.freeze({
   speakIncrementally: true,
   speechRate: SPEECH_RATE_DEFAULT,
   predictionEnabled: false,
+  reduceMotion: false,
 });
 
 export const EMPTY_DRAFT: Draft = Object.freeze({ words: [], taps: 0 });
@@ -105,6 +115,7 @@ export function initialSession(): SessionState {
     draft: EMPTY_DRAFT,
     turns: [],
     connectivity: { online: true, llmAvailable: true },
+    demo: { blindfold: false },
   };
 }
 
@@ -158,11 +169,14 @@ export function applyPrefsPatch(base: Prefs, patch: unknown): Prefs {
     : base.speechRate;
   const predictionEnabled =
     typeof patch.predictionEnabled === 'boolean' ? patch.predictionEnabled : base.predictionEnabled;
+  const reduceMotion =
+    typeof patch.reduceMotion === 'boolean' ? patch.reduceMotion : base.reduceMotion;
   return speakIncrementally === base.speakIncrementally &&
+    reduceMotion === base.reduceMotion &&
     speechRate === base.speechRate &&
     predictionEnabled === base.predictionEnabled
     ? base
-    : { speakIncrementally, speechRate, predictionEnabled };
+    : { speakIncrementally, speechRate, predictionEnabled, reduceMotion };
 }
 
 export function sanitizeDraftWord(u: unknown): DraftWord | null {
@@ -227,11 +241,12 @@ export function parseSession(u: unknown): SessionState | null {
     draft,
     turns: turns.slice(-MAX_TURNS),
     connectivity: { online: true, llmAvailable: true },
+    demo: { blindfold: false },
   };
 }
 
-/** The persisted form: everything except connectivity. */
+/** The persisted form: everything except connectivity and the demo switches. */
 export function serializeSession(s: SessionState): string {
-  const { connectivity: _connectivity, ...persisted } = s;
+  const { connectivity: _connectivity, demo: _demo, ...persisted } = s;
   return JSON.stringify(persisted);
 }

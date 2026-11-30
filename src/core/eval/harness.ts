@@ -56,6 +56,12 @@ export interface EvalConfig {
   normalizer?: NormalizerOptions;
   /** Optional clock, injected by the caller, to time beam decodes. Core never reads a clock. */
   clock?: () => number;
+  /**
+   * With a clock, each beam decode is timed this many times and the fastest run counts. Decoding
+   * is deterministic, so repeats give the same text; the minimum removes scheduler and garbage
+   * collection pauses that belong to the machine, not to the algorithm. Default 3.
+   */
+  timingRepeats?: number;
 }
 
 export interface EvalCell {
@@ -102,13 +108,18 @@ export function runEvaluation(config: EvalConfig): EvalResult {
             } else if (pipeline === 'adaptive-only') {
               out = decodeArgmax(presses);
             } else {
-              const t0 = config.clock?.() ?? 0;
+              const clock = config.clock;
               out = decodeBeam(presses, config.beam);
-              if (config.clock) {
-                const elapsed = config.clock() - t0;
-                beamTime += elapsed;
+              if (clock) {
+                let fastest = Number.POSITIVE_INFINITY;
+                for (let r = 0; r < (config.timingRepeats ?? 3); r++) {
+                  const t0 = clock();
+                  decodeBeam(presses, config.beam);
+                  fastest = Math.min(fastest, clock() - t0);
+                }
+                beamTime += fastest;
                 beamWords += words;
-                beamMax = Math.max(beamMax, elapsed / words);
+                beamMax = Math.max(beamMax, fastest / words);
               }
             }
             const key = `${mode}|${preset}|${pipeline}`;
