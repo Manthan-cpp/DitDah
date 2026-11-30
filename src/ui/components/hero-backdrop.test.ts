@@ -55,11 +55,11 @@ describe('when the WebGPU hero may run', () => {
     expect(heroMotionAllowed(env)).toBe(allowed);
   });
 
-  it('uses fewer shards and a lower pixel ratio on phones', () => {
-    expect(heroShardProfile(360)).toEqual({ count: 650, dpr: 1.5 });
-    expect(heroShardProfile(767)).toEqual({ count: 650, dpr: 1.5 });
-    expect(heroShardProfile(768)).toEqual({ count: 1300, dpr: 2 });
-    expect(heroShardProfile(1440)).toEqual({ count: 1300, dpr: 2 });
+  it('uses a pixel ratio of 1 everywhere and fewer shards on phones', () => {
+    expect(heroShardProfile(360)).toEqual({ count: 260, dpr: 1 });
+    expect(heroShardProfile(767)).toEqual({ count: 260, dpr: 1 });
+    expect(heroShardProfile(768)).toEqual({ count: 520, dpr: 1 });
+    expect(heroShardProfile(1440)).toEqual({ count: 520, dpr: 1 });
   });
 
   it('takes its colours from the palette tokens, falling back to the same values', () => {
@@ -107,13 +107,14 @@ describe('mountHeroBackdrop', () => {
       placement: 'full',
       material: 'glass',
       markers: 'plus',
-      depthOfField: 0.75,
+      depthOfField: 0,
+      glow: 0,
       vignette: 0.3,
       mouseInteraction: true,
       pulseOnClick: true,
       holdToGather: true,
-      count: 650,
-      dpr: 1.5,
+      count: 260,
+      dpr: 1,
     });
     s.seen[0]?.onReady?.();
     expect(s.hero.dataset.backdrop).toBe('live');
@@ -125,7 +126,7 @@ describe('mountHeroBackdrop', () => {
     const s = setup({ gpu: true, width: 1440 });
     const stop = mountHeroBackdrop(s.hero, s.stage, { load: s.load });
     await tick();
-    expect(s.seen[0]).toMatchObject({ count: 1300, dpr: 2 });
+    expect(s.seen[0]).toMatchObject({ count: 520, dpr: 1 });
     stop();
   });
 

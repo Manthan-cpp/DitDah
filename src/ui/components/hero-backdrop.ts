@@ -24,10 +24,13 @@ export function heroMotionAllowed(env: HeroMotionEnv): boolean {
   return env.hasGpu && !env.systemReduced && !env.appReduced;
 }
 
-/** Phones get fewer shards and a lower pixel ratio: the GPU budget there is much smaller. */
+/**
+ * Kept light so the hero never drops frames: a pixel ratio of 1 everywhere (the shards are soft
+ * glass, so extra pixels add little), and fewer shards on phones, where the GPU budget is smaller.
+ */
 export const MOBILE_MAX_WIDTH = 767;
 export function heroShardProfile(viewportWidth: number): { count: number; dpr: number } {
-  return viewportWidth <= MOBILE_MAX_WIDTH ? { count: 650, dpr: 1.5 } : { count: 1300, dpr: 2 };
+  return viewportWidth <= MOBILE_MAX_WIDTH ? { count: 260, dpr: 1 } : { count: 520, dpr: 1 };
 }
 
 /** The palette's two accents, read from the design tokens so the shards follow them. */
@@ -105,7 +108,9 @@ export function mountHeroBackdrop(
           placement: 'full',
           material: 'glass',
           markers: 'plus',
-          depthOfField: 0.75,
+          // 0 skips the per-depth blur passes and the bloom chain, the two costliest stages.
+          depthOfField: 0,
+          glow: 0,
           vignette: 0.3,
           mouseInteraction: true,
           pulseOnClick: true,

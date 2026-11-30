@@ -263,9 +263,10 @@ _End of design.md. Implemented starting in plan.md Phase 1, enforced throughout 
   glow, lavender `+` markers fading out from the centre), the WebGPU AeroShards stage, a soft
   bottom scrim, then the copy. The copy keeps its existing wording and sits bottom-left.
 - **Shards:** `shardColor` lavender, `accentColor` electric violet (both read from the tokens),
-  transparent canvas, `placement: 'full'`, glass, plus markers, depth of field 0.75, vignette 0.3,
-  pointer parting, click pulse, and hold-to-gather. Phones (767 px and narrower) get 650 shards at
-  a pixel ratio of 1.5; wider screens 1300 at 2. The loop draws nothing while the hero is off
+  transparent canvas, `placement: 'full'`, glass, plus markers, vignette 0.3, pointer parting,
+  click pulse, and hold-to-gather. Tuned for smooth frames: depth of field and glow are 0 (no
+  per-depth blur or bloom passes), the pixel ratio is 1, and phones (767 px and narrower) get 260
+  shards, wider screens 520. The loop draws nothing while the hero is off
   screen or the tab is hidden.
 - **When it runs:** only on Home, only with WebGPU, never with reduced motion (system or app
   setting). Turning reduced motion on while Home is open stops it. Any WebGPU error keeps the
