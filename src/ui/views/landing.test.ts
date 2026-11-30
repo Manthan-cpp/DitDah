@@ -1,0 +1,67 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it } from 'vitest';
+import indexHtml from '../../../index.html?raw';
+import { createSessionStore } from '../../adapters/storage/session-store';
+import { createEventBus, type InputEvent } from '../../core/input';
+import { mountShell } from '../shell/shell';
+
+const body = /<body>([\s\S]*)<\/body>/.exec(indexHtml)?.[1] ?? '';
+const settle = (ms = 60): Promise<void> => new Promise((r) => setTimeout(r, ms));
+const text = (sel: string): string =>
+  document.querySelector(sel)?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+let unmount = (): void => {};
+afterEach(() => unmount());
+
+async function openHome(): Promise<void> {
+  window.history.replaceState(null, '', '/#/');
+  document.body.innerHTML = body;
+  unmount = mountShell(document, {
+    inputBus: createEventBus<InputEvent>(),
+    session: createSessionStore({ storage: null }),
+  });
+  await settle();
+}
+
+describe('Home hero', () => {
+  it('keeps the existing copy, in order, inside the bottom-left content block', async () => {
+    await openHome();
+    const content = document.querySelector('.view--landing .hero__content') as HTMLElement;
+    expect(content).not.toBeNull();
+    expect(text('.hero__content .eyebrow')).toBe('·−·· Morse code, brought back');
+    expect(text('.hero__content h1')).toBe('One Bit, Full Voice');
+    expect(text('.hero__content .lede')).toBe(
+      'Tap Morse code with one finger, one switch, or one blink. DitDah speaks it aloud for the person you are talking to, and turns their reply into vibration you can feel.',
+    );
+    expect([...content.querySelectorAll('.cta-row a')].map((a) => a.getAttribute('href'))).toEqual([
+      '#/transmit',
+      '#/receive',
+    ]);
+    expect(text('.hero__content .honesty-note')).toContain(
+      'AI-assisted texting rate, not real-time.',
+    );
+  });
+
+  it('without WebGPU shows the static backdrop and never adds a canvas', async () => {
+    await openHome();
+    const hero = document.querySelector('.view--landing .hero') as HTMLElement;
+    expect(hero.dataset.backdrop).toBe('static');
+    expect(document.querySelector('canvas')).toBeNull();
+    expect(document.querySelector('.hero__markers')).not.toBeNull();
+  });
+
+  it('hides every decorative layer from assistive tech', async () => {
+    await openHome();
+    for (const sel of ['.hero__backdrop', '.hero__stage', '.hero__scrim']) {
+      expect(document.querySelector(sel)?.getAttribute('aria-hidden'), sel).toBe('true');
+    }
+  });
+
+  it('keeps How it works, Who it is for, and More below the hero', async () => {
+    await openHome();
+    const below = [...document.querySelectorAll('.view--landing .landing__body h2')].map(
+      (h) => h.textContent,
+    );
+    expect(below).toEqual(['How it works', 'Who it is for', 'More']);
+    expect(document.querySelector('.hero .landing__body')).toBeNull();
+  });
+});

@@ -10,15 +10,15 @@ Over 40 phrases x 4 profiles x 2 modes x 10 seeds, calibrated start.
 
 | Condition | Mean | Worst phrase |
 |---|---:|---:|
-| Cold start: first decode in a fresh process | 0.131 | 0.131 |
-| Single shot, no warm-up, no repeats (old method) | 0.037 | 1.510 |
-| After warm-up, fastest of 3 runs (used by `eval:accuracy`) | 0.027 | 0.113 |
+| Cold start: first decode in a fresh process | 0.146 | 0.146 |
+| Single shot, no warm-up, no repeats (old method) | 0.049 | 1.878 |
+| After warm-up, fastest of 3 runs (used by `eval:accuracy`) | 0.032 | 0.139 |
 
 Budget: under 10 ms per word commit.
 
 ## Press handling (normalizer + beam, per press)
 
-4486 presses: median 0.004 ms, p99 0.017 ms, max 0.414 ms.
+4486 presses: median 0.005 ms, p99 0.020 ms, max 2.133 ms.
 This is the synchronous work between a press ending and the screen being told. Painting is
 not included.
 
@@ -26,17 +26,20 @@ not included.
 
 | File (gzipped) | Size |
 |---|---:|
-| assets/index--dbz8GyM.js | 32.10 KB |
-| assets/index-C5ozgZbd.css | 4.75 KB |
+| assets/aero-shards-C7F8kAYw.js (on demand: WebGPU Home hero) | 79.96 KB |
+| assets/aero-shards-D5wemkUM.css (on demand: WebGPU Home hero) | 0.13 KB |
+| assets/index-CaSx0jZ5.js | 35.03 KB |
+| assets/index-feXYjfnw.css | 5.48 KB |
 | index.html | 0.83 KB |
-| **JS + CSS + HTML total** | **37.69 KB** (budget 150 KB) |
+| **Initial load: JS + CSS + HTML** | **41.35 KB** (budget 150 KB) |
+| On demand, only on Home with WebGPU and motion allowed | 80.09 KB (not precached) |
 
 ## Before and after
 
 | | Before (commit 170da0a, docs/accuracy-table.md) | After |
 |---|---:|---:|
-| Mean ms per word | 0.132 | 0.027 |
-| Worst phrase ms per word | 15.142 (OVER BUDGET) | 0.113 |
+| Mean ms per word | 0.132 | 0.032 |
+| Worst phrase ms per word | 15.142 (OVER BUDGET) | 0.139 |
 
 ### What the 15 ms was
 

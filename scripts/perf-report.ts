@@ -9,6 +9,7 @@ import { gzipSync } from 'node:zlib';
 import { createStreamingDecoder, DEFAULT_LM, warmUpDecoder } from '../src/core/decoder';
 import { runEvaluation } from '../src/core/eval';
 import { PRESET_NAMES, PRESETS, simulate } from '../src/core/sim';
+import { isOnDemand } from '../src/sw/precache';
 
 const corpus = JSON.parse(readFileSync('src/core/eval/aac-corpus.json', 'utf8')) as {
   phrases: string[];
@@ -64,10 +65,15 @@ let bundle = '_dist/ not found: run `npm run build` first._';
 try {
   const rows: string[] = [];
   let total = 0;
+  let onDemand = 0;
   for (const name of readdirSync('dist/assets')) {
     const gz = gzipSync(readFileSync(join('dist/assets', name))).length;
-    if (name.endsWith('.js') || name.endsWith('.css')) total += gz;
-    rows.push(`| assets/${name} | ${(gz / 1024).toFixed(2)} KB |`);
+    const lazy = isOnDemand(`assets/${name}`);
+    if (lazy) onDemand += gz;
+    else if (name.endsWith('.js') || name.endsWith('.css')) total += gz;
+    rows.push(
+      `| assets/${name}${lazy ? ' (on demand: WebGPU Home hero)' : ''} | ${(gz / 1024).toFixed(2)} KB |`,
+    );
   }
   const html = gzipSync(readFileSync('dist/index.html')).length;
   total += html;
@@ -76,7 +82,8 @@ try {
     '| File (gzipped) | Size |',
     '|---|---:|',
     ...rows,
-    `| **JS + CSS + HTML total** | **${(total / 1024).toFixed(2)} KB** (budget 150 KB) |`,
+    `| **Initial load: JS + CSS + HTML** | **${(total / 1024).toFixed(2)} KB** (budget 150 KB) |`,
+    `| On demand, only on Home with WebGPU and motion allowed | ${(onDemand / 1024).toFixed(2)} KB (not precached) |`,
   ].join('\n');
 } catch {
   // keep the placeholder

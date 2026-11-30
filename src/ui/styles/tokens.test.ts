@@ -9,6 +9,7 @@ import {
   simulateCvd,
 } from './color-audit';
 import motionCss from './motion.css?raw';
+import shellCss from './shell.css?raw';
 import tokensCss from './tokens.css?raw';
 
 const colors = parseColorTokens(tokensCss);
@@ -159,6 +160,36 @@ describe('Dot (violet) vs Dash (lavender) key distinguishability', () => {
     expect(
       deltaE76(color('color-warning'), color('color-accent-primary-text')),
     ).toBeGreaterThanOrEqual(30);
+  });
+});
+
+describe('Home hero: copy contrast over the moving shards', () => {
+  const strength = Number(/--hero-scrim-strength:\s*(\d+(?:\.\d+)?)%/.exec(shellCss)?.[1]) / 100;
+  /** sRGB alpha blend of the obsidian scrim over whatever is behind it. */
+  const over = (behind: Rgb): Rgb => {
+    const base = color('color-bg-base');
+    return [0, 1, 2].map(
+      (i) => strength * (base[i] as number) + (1 - strength) * (behind[i] as number),
+    ) as unknown as Rgb;
+  };
+  const worstBehind: Array<[string, Rgb]> = [
+    ['a white glint', [1, 1, 1]],
+    ['a lavender shard', parseHex('#b69cd0')],
+    ['the violet glow', parseHex('#5324f8')],
+  ];
+
+  it('the scrim is at least 90% obsidian', () => {
+    expect(strength).toBeGreaterThanOrEqual(0.9);
+  });
+
+  it.each(
+    worstBehind.flatMap(([what, behind]) =>
+      ['color-text-primary', 'color-text-muted', 'color-accent-secondary'].map(
+        (fg) => [fg, what, behind] as const,
+      ),
+    ),
+  )('%s stays at 4.5:1 or more with %s behind the copy', (fg, _what, behind) => {
+    expect(contrastRatio(color(fg), over(behind))).toBeGreaterThanOrEqual(BODY_TEXT);
   });
 });
 

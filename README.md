@@ -124,10 +124,21 @@ synthetic input):
   three timings per decode, after a warm-up; the first decode in a fresh process, before
   warm-up, is reported separately. An earlier committed table showed a 15.142 ms worst case. That
   was a machine pause, not a slow decode, as `docs/performance.md` explains.
-- Production bundle: **37.69 KB gzipped** (JavaScript 32.10 KB, CSS 4.75 KB, HTML 0.83 KB), with
-  the language model inside the JavaScript. The budget is 150 KB. There are no runtime
-  dependencies.
+- Production bundle, initial load: **41.35 KB gzipped** (JavaScript 35.04 KB, CSS 5.48 KB, HTML
+  0.83 KB), with the language model inside the JavaScript. The budget is 150 KB. The WebGPU hero
+  (about 80 KB gzipped, with vgpu) is a separate chunk fetched only on Home when it can run, and
+  is not precached.
 - Not measured: frame rate, touch latency, and battery on real phones.
+## Home hero
+
+The Home screen's backdrop is the React Bits AeroShards component (glass shards rendered with
+WebGPU), ported to a plain TypeScript module and tuned to the palette. It loads only on Home, only
+where the browser has WebGPU, and never with reduced motion (the system setting or the app's
+"Always reduce motion"). Everywhere else, including when WebGPU fails, the hero shows a static
+obsidian backdrop with a violet and lavender glow and faint `+` markers. The copy sits at the
+bottom left on its own scrim, so text contrast does not depend on what moves behind it. The port
+keeps its original licence (MIT + Commons Clause), see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
 ## Prior art
 
 DitDah is not the first Morse tool for deafblind people. These were checked against their
@@ -214,7 +225,7 @@ profile are never mirrored.
 |---|---|
 | `npm run lint` / `npm run lint:fix` | Biome check (lint, format, import order) |
 | `npm run typecheck` | Core (no DOM types), relay (Workers types), build tools, then the app |
-| `npm test` | Vitest, one run (731 tests) |
+| `npm test` | Vitest, one run (777 tests) |
 | `npm run build` | Typecheck, then production build to `dist/` with the service worker |
 | `npm run preview` | Serve `dist/` locally; the service worker registers here |
 | `npm run eval:accuracy` | Regenerate `docs/accuracy-table.md` (exits non-zero if beam search is over its 10 ms budget) |

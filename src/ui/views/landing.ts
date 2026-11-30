@@ -1,5 +1,23 @@
+import { mountHeroBackdrop } from '../components/hero-backdrop';
+import type { MountContext } from './types';
+
+/** Faint survey-style `+` markers for the static backdrop (decoration only). */
+const markers = `
+  <svg class="hero__markers" aria-hidden="true" focusable="false">
+    <defs>
+      <pattern id="hero-plus" width="56" height="56" patternUnits="userSpaceOnUse">
+        <path d="M28 23v10M23 28h10" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#hero-plus)" />
+  </svg>`;
+
 export const landingView = (): string => `
-  <div class="hero">
+  <div class="hero" data-backdrop="static">
+    <div class="hero__backdrop" aria-hidden="true">${markers}</div>
+    <div class="hero__stage" data-slot="hero-stage" aria-hidden="true"></div>
+    <div class="hero__scrim" aria-hidden="true"></div>
+    <div class="hero__content">
     <p class="eyebrow"><span aria-hidden="true">·−·· </span>Morse code, brought back</p>
     <h1 class="hero__title" id="landing-title" tabindex="-1">One Bit, Full Voice</h1>
     <p class="lede">
@@ -14,7 +32,10 @@ export const landingView = (): string => `
       <span class="honesty-note__icon" aria-hidden="true">i</span>
       AI-assisted texting rate, not real-time. Expect the pace of careful texting, not a phone call.
     </p>
+    </div>
   </div>
+
+  <div class="landing__body">
 
   <section class="section" aria-labelledby="how-title">
     <h2 id="how-title">How it works</h2>
@@ -55,4 +76,13 @@ export const landingView = (): string => `
       <a class="btn btn--ghost" href="#/about">About DitDah and accessibility</a>
     </div>
   </section>
+  </div>
 `;
+
+/** Home: the hero's backdrop (static, or WebGPU shards when allowed). */
+export function mountLanding(root: HTMLElement, _ctx: MountContext): () => void {
+  const hero = root.querySelector<HTMLElement>('.hero');
+  const stage = root.querySelector<HTMLElement>('[data-slot="hero-stage"]');
+  if (!hero || !stage) return () => {};
+  return mountHeroBackdrop(hero, stage);
+}

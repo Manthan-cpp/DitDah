@@ -256,3 +256,21 @@ A test checks that no non-status token has an amber, brown, or teal hue.
 ---
 
 _End of design.md. Implemented starting in plan.md Phase 1, enforced throughout via Phase 17's accessibility audit._
+
+### 5.7 Home hero
+
+- **Layers, back to front:** static backdrop (obsidian, violet glow upper right, faint lavender
+  glow, lavender `+` markers fading out from the centre), the WebGPU AeroShards stage, a soft
+  bottom scrim, then the copy. The copy keeps its existing wording and sits bottom-left.
+- **Shards:** `shardColor` lavender, `accentColor` electric violet (both read from the tokens),
+  transparent canvas, `placement: 'full'`, glass, plus markers, depth of field 0.75, vignette 0.3,
+  pointer parting, click pulse, and hold-to-gather. Phones (767 px and narrower) get 650 shards at
+  a pixel ratio of 1.5; wider screens 1300 at 2. The loop draws nothing while the hero is off
+  screen or the tab is hidden.
+- **When it runs:** only on Home, only with WebGPU, never with reduced motion (system or app
+  setting). Turning reduced motion on while Home is open stops it. Any WebGPU error keeps the
+  static backdrop. Live shards replace the static `+` markers with an opacity cross-fade.
+- **Contrast:** the copy has its own scrim, 92% obsidian over the whole text block, feathering
+  out above and to the right of it. `tokens.test.ts` checks body text, muted text, and lavender
+  at 4.5:1 or more with white, lavender, or violet behind the scrim.
+- **Height:** `clamp(540px, 86dvh, 780px)` on every screen size.

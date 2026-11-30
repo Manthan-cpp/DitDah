@@ -169,7 +169,135 @@
   padding-left: var(--space-3);
 }
 
-/* Landing */
+/*
+ * Landing. The hero is full-bleed: the Home view drops its side padding and max width, and the
+ * sections below keep them in .landing__body. Layers, back to front: static backdrop (glow and
+ * + markers), the WebGPU stage (only when allowed, see hero-backdrop.ts), a soft overall scrim,
+ * then the copy, anchored bottom-left on its own near-opaque scrim so text keeps its contrast
+ * whatever passes behind it.
+ */
+.view.view--landing {
+  max-width: none;
+  padding: 0 0 calc(var(--space-6) + env(safe-area-inset-bottom));
+}
+
+.landing__body {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 max(var(--space-2), env(safe-area-inset-right)) 0
+    max(var(--space-2), env(safe-area-inset-left));
+}
+
+.hero {
+  /* Share of obsidian in the copy's scrim. tokens.test.ts checks text contrast at this value. */
+  --hero-scrim-strength: 92%;
+  --hero-scrim-solid: color-mix(
+    in srgb,
+    var(--color-bg-base) var(--hero-scrim-strength),
+    transparent
+  );
+  --hero-feather: calc(var(--space-8) * 2);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: clamp(540px, 86dvh, 780px);
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--color-bg-base);
+}
+
+.hero__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(
+      60% 55% at 78% 28%,
+      color-mix(in srgb, var(--color-accent-primary) 42%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      45% 40% at 58% 62%,
+      color-mix(in srgb, var(--color-accent-secondary) 20%, transparent),
+      transparent 70%
+    ),
+    var(--color-bg-base);
+}
+
+.hero__markers {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--color-accent-secondary);
+  opacity: 0.4;
+  -webkit-mask-image: radial-gradient(ellipse at 72% 32%, currentcolor 0%, transparent 68%);
+  mask-image: radial-gradient(ellipse at 72% 32%, currentcolor 0%, transparent 68%);
+  transition: opacity var(--duration-slow) var(--ease-standard);
+}
+
+.hero__stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-slow) var(--ease-standard);
+}
+
+/* Live shards replace the static markers (they draw their own); the glow stays underneath. */
+.hero[data-backdrop="live"] .hero__stage {
+  opacity: 1;
+}
+
+.hero[data-backdrop="live"] .hero__markers {
+  opacity: 0;
+}
+
+.hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-bg-base) 60%, transparent) 0%,
+    transparent 55%
+  );
+}
+
+.hero__content {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 44rem;
+  padding: var(--space-6) max(var(--space-2), env(safe-area-inset-right)) var(--space-5)
+    max(var(--space-2), env(safe-area-inset-left));
+}
+
+/*
+ * The copy's own scrim: solid obsidian (at --hero-scrim-strength) over the whole text block,
+ * feathering out to the top and right only beyond it. Anchored at the hero's bottom-left corner.
+ */
+.hero__content::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--hero-feather)) calc(-1 * var(--hero-feather)) 0 0;
+  background: radial-gradient(
+    farthest-corner at 0% 100%,
+    var(--hero-scrim-solid) 0%,
+    var(--hero-scrim-solid) 72%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.hero__content > :last-child {
+  margin-bottom: 0;
+}
+
 .hero__title {
   font-size: var(--font-size-2xl);
 }
@@ -521,6 +649,16 @@
     font-size: var(--font-size-3xl);
   }
 
+  .landing__body,
+  .hero__content {
+    padding-left: max(var(--space-3), env(safe-area-inset-left));
+    padding-right: max(var(--space-3), env(safe-area-inset-right));
+  }
+
+  .hero__content {
+    padding-bottom: var(--space-6);
+  }
+
   .cta-row {
     display: flex;
     flex-wrap: wrap;
@@ -569,6 +707,10 @@
 
 /* lg: settings in two columns; prior art in three. */
 @media (min-width: 1200px) {
+  .hero__content {
+    padding-left: max(var(--space-6), env(safe-area-inset-left));
+  }
+
   .settings-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

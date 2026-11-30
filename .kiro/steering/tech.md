@@ -24,7 +24,13 @@ inclusion: always
 | LLM | Google Gemini (free tier), phrase suggestions only | Through the relay or the user's own key, never a bundled key |
 
 Add a runtime dependency only when a phase genuinely needs it; prefer small, dependency-free
-modules. As built there are no runtime dependencies (`package.json` has only `devDependencies`).
+modules. Runtime dependencies: `vgpu` and `@vgpu/wgsl` (0.6.0, MIT), used only by the Home hero's
+WebGPU shards and only through a dynamic import, so they are never in the initial bundle.
+`npm audit` reports a high-severity advisory in `@modelcontextprotocol/server`, a dependency of
+`vgpu` for its own tooling; that code is not in any browser chunk (checked in the build output).
+The ported `src/ui/components/aero-shards.ts` is third-party code under the React Bits licence
+(MIT + Commons Clause, see `THIRD_PARTY_NOTICES.md`); Biome's `noNonNullAssertion` is off for that
+one file, because it keeps the upstream index arithmetic under `noUncheckedIndexedAccess`.
 Target production bundle < 150 KB gzipped excluding LM weights and icons; the measured size is in
 `docs/performance.md`.
 

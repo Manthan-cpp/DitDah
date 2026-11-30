@@ -30,6 +30,42 @@ function ruleBody(source: string, selector: string): string | null {
   return null;
 }
 
+describe('Home hero layout', () => {
+  const shell = (): string => css('shell.css');
+  const zIndex = (selector: string): number =>
+    Number(/z-index:\s*(-?\d+)/.exec(ruleBody(shell(), selector) ?? '')?.[1]);
+
+  it('is full height on phones and desktops, within bounds', () => {
+    expect(ruleBody(shell(), '.hero')).toMatch(/min-height:\s*clamp\(540px,\s*86dvh,\s*780px\)/);
+  });
+
+  it('stacks backdrop < shards < scrim < copy, and only the copy takes input', () => {
+    expect(zIndex('.hero__backdrop')).toBeLessThan(zIndex('.hero__stage'));
+    expect(zIndex('.hero__stage')).toBeLessThan(zIndex('.hero__scrim'));
+    expect(zIndex('.hero__scrim')).toBeLessThan(zIndex('.hero__content'));
+    expect(ruleBody(shell(), '.hero__stage')).toMatch(/pointer-events:\s*none/);
+    expect(ruleBody(shell(), '.hero__scrim')).toMatch(/pointer-events:\s*none/);
+    expect(ruleBody(css('aero-shards.css'), '.aero-shards-canvas')).toMatch(
+      /pointer-events:\s*none/,
+    );
+  });
+
+  it('anchors a solid scrim at the bottom-left, behind the whole text block', () => {
+    const body = ruleBody(shell(), '.hero__content::before') ?? '';
+    expect(body).toMatch(/at 0% 100%/);
+    expect(body).toMatch(/var\(--hero-scrim-solid\) 72%/);
+    expect(body).toMatch(
+      /inset:\s*calc\(-1 \* var\(--hero-feather\)\) calc\(-1 \* var\(--hero-feather\)\) 0 0/,
+    );
+  });
+
+  it('fades between the static and live backdrop with opacity only', () => {
+    for (const sel of ['.hero__stage', '.hero__markers']) {
+      expect(ruleBody(shell(), sel)).toMatch(/transition:\s*opacity var\(--duration-slow\)/);
+    }
+  });
+});
+
 describe('touch targets are at least 48 px', () => {
   const MIN =
     /min-height:\s*(var\(--target-min\)|calc\(var\(--target-min\)[^;]*\)|max\(var\(--target-morse-min-height\)[^;]*\))/;

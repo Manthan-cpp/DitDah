@@ -5,6 +5,7 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { isOnDemand } from '../src/sw/precache';
 
 const dist = 'dist';
 const problems: string[] = [];
@@ -68,8 +69,11 @@ if (existsSync(join(dist, 'sw.js'))) {
   const urls: string[] = list ? JSON.parse(list) : [];
   need(urls[0] === '/', 'the page is not first in the precache list');
   const built = readdirSync(join(dist, 'assets'));
-  for (const f of built.filter((n) => /\.(js|css)$/.test(n)))
-    need(urls.includes(`/assets/${f}`), `/assets/${f} is not precached`);
+  for (const f of built.filter((n) => /\.(js|css)$/.test(n))) {
+    if (isOnDemand(`assets/${f}`))
+      need(!urls.includes(`/assets/${f}`), `/assets/${f} is on demand but precached`);
+    else need(urls.includes(`/assets/${f}`), `/assets/${f} is not precached`);
+  }
   for (const u of ['/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'])
     need(urls.includes(u), `${u} is not precached`);
   need(!urls.some((u) => u.startsWith('/api')), 'an /api path is in the precache list');
@@ -84,12 +88,21 @@ if (existsSync(join(dist, 'sw.js'))) {
   console.log(`sw.js: cache ditdah-${version}, ${urls.length} files`);
 }
 
-// The language model ships inside the script, so it is stored with it and works offline.
-const script = readdirSync(join(dist, 'assets')).find((n) => n.endsWith('.js'));
+// The language model ships inside the entry script, so it is stored with it and works offline.
+const entry = /<script type="module"[^>]*src="\/(assets\/[^"]+\.js)"/.exec(html)?.[1];
+need(!!entry, 'index.html has no module entry script');
+const entryJs = entry ? read(entry) : '';
 need(
-  !!script && /counts:(JSON\.parse\(`)?\{"":\{/.test(read(`assets/${script}`)),
-  'the language model is not in the bundled script',
+  /counts:(JSON\.parse\(`)?\{"":\{/.test(entryJs),
+  'the language model is not in the entry script',
 );
+// The WebGPU hero is code-split: its chunk exists, and the entry script carries none of vgpu.
+const assets = readdirSync(join(dist, 'assets'));
+need(
+  assets.some((n) => /^aero-shards-.+\.js$/.test(n)),
+  'the on-demand WebGPU hero chunk is missing',
+);
+need(!/VGPU-|prepareShader/.test(entryJs), 'vgpu code leaked into the entry script');
 need(existsSync(join(dist, '_headers')), '_headers missing from dist');
 
 if (problems.length) {

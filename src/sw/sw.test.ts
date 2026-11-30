@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import indexHtml from '../../index.html?raw';
 import manifestText from '../../public/manifest.webmanifest?raw';
 import tokensCss from '../ui/styles/tokens.css?raw';
-import { precacheUrls, renderServiceWorker, swUrlFor } from './precache';
+import { isOnDemand, precacheUrls, renderServiceWorker, swUrlFor } from './precache';
 import template from './sw.template.js?raw';
 
 const VERSION = 'abc123def456';
@@ -18,6 +18,20 @@ const FILES = [
 ];
 
 describe('precache list', () => {
+  it('leaves the on-demand WebGPU hero chunk out, and nothing else', () => {
+    expect(isOnDemand('assets/aero-shards-C7F8kAYw.js')).toBe(true);
+    expect(isOnDemand('assets/aero-shards-D5wemkUM.css')).toBe(true);
+    expect(isOnDemand('assets/index-DdyB7Jqc.js')).toBe(false);
+    expect(
+      precacheUrls([
+        'index.html',
+        'assets/index-a1.js',
+        'assets/aero-shards-b2.js',
+        'assets/aero-shards-c3.css',
+      ]),
+    ).toEqual(['/', '/assets/index-a1.js']);
+  });
+
   it('maps built files to the URLs they are served at, page first', () => {
     expect(swUrlFor('index.html')).toBe('/');
     expect(swUrlFor('assets\\x.js')).toBe('/assets/x.js');

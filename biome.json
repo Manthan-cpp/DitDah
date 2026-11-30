@@ -150,6 +150,16 @@
           }
         }
       }
+    },
+    {
+      "includes": ["src/ui/components/aero-shards.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noNonNullAssertion": "off"
+          }
+        }
+      }
     }
   ]
 }

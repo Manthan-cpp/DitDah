@@ -5,15 +5,27 @@
 
 const SKIP = /(^|\/)(sw\.js|_headers|_redirects)$|\.map$/;
 
+/**
+ * Built files fetched only when needed, never at install: the Home hero's WebGPU shards (with
+ * vgpu). Many devices cannot use them, so they should not pay for the download. The worker still
+ * caches them the first time they load (cache-first for built files), and without them the hero
+ * keeps its static backdrop, so offline use is unaffected.
+ */
+const ON_DEMAND = /(^|\/)assets\/aero-shards-[\w-]+\.(js|css)$/;
+
+export function isOnDemand(relativePath: string): boolean {
+  return ON_DEMAND.test(relativePath.replace(/\\/g, '/'));
+}
+
 /** The URL a built file is served at. The page itself is served at "/". */
 export function swUrlFor(relativePath: string): string {
   const p = relativePath.replace(/\\/g, '/').replace(/^\.?\//, '');
   return p === 'index.html' ? '/' : `/${p}`;
 }
 
-/** Files worth keeping offline: everything built, except the worker itself and host config. */
+/** Files worth keeping offline: everything built, except the worker, host config, and on-demand chunks. */
 export function precacheUrls(relativePaths: readonly string[]): string[] {
-  const urls = relativePaths.filter((p) => !SKIP.test(p)).map(swUrlFor);
+  const urls = relativePaths.filter((p) => !SKIP.test(p) && !isOnDemand(p)).map(swUrlFor);
   // Never keep API paths, and keep the page first so it is stored before anything else.
   return [...new Set(urls)]
     .filter((u) => !u.startsWith('/api/'))
