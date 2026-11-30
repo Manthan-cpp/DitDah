@@ -225,7 +225,7 @@ profile are never mirrored.
 |---|---|
 | `npm run lint` / `npm run lint:fix` | Biome check (lint, format, import order) |
 | `npm run typecheck` | Core (no DOM types), relay (Workers types), build tools, then the app |
-| `npm test` | Vitest, one run (781 tests) |
+| `npm test` | Vitest, one run (783 tests) |
 | `npm run build` | Typecheck, then production build to `dist/` with the service worker |
 | `npm run preview` | Serve `dist/` locally; the service worker registers here |
 | `npm run eval:accuracy` | Regenerate `docs/accuracy-table.md` (exits non-zero if beam search is over its 10 ms budget) |

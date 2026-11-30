@@ -61,9 +61,9 @@
    * and a flat translucent fill and hairline border for the second button.
    */
   --color-hero-primary-hover: #ece8f4;
-  --color-hero-ghost-fill: rgb(255 255 255 / 0.08);
-  --color-hero-ghost-fill-hover: rgb(255 255 255 / 0.14);
-  --color-hero-ghost-border: rgb(255 255 255 / 0.18);
+  --color-hero-ghost-fill: rgb(255 255 255 / 0.05);
+  --color-hero-ghost-fill-hover: rgb(255 255 255 / 0.11);
+  --color-hero-ghost-border: rgb(255 255 255 / 0.22);
   --hero-text-shadow: 0 1px 2px rgb(6 5 10 / 0.8), 0 0 18px rgb(6 5 10 / 0.6);
 
   /* Focus indicator (keyboard / switch users): crisp white, sits outside the control. */

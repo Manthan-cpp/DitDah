@@ -84,6 +84,21 @@ describe('Home hero layout', () => {
     );
   });
 
+  it('puts the brand and the hero copy on the same left edge, with the header edge to edge', () => {
+    const inner = ruleBody(shell(), '.site-header__inner') ?? '';
+    expect(inner).toMatch(/max-width:\s*none/);
+    expect(inner).toMatch(/justify-content:\s*space-between/);
+    expect(inner).toMatch(/padding:\s*0 var\(--page-edge-right\) 0 var\(--page-edge-left\)/);
+    expect(ruleBody(shell(), '.hero__content')).toMatch(/var\(--page-edge-left\);/);
+  });
+
+  it('makes Receive a glass button: nearly clear, blurring the shards behind it', () => {
+    const glass = ruleBody(shell(), '.hero .cta-row .btn--secondary') ?? '';
+    expect(glass).toMatch(/backdrop-filter:\s*blur\(14px\) saturate\(140%\)/);
+    expect(glass).toMatch(/-webkit-backdrop-filter:\s*blur\(14px\) saturate\(140%\)/);
+    expect(glass).toMatch(/background-color:\s*var\(--color-hero-ghost-fill\)/);
+  });
+
   it('floats a transparent header over the hero on Home only', () => {
     const home = ruleBody(shell(), '.app[data-route="landing"] .site-header') ?? '';
     expect(home).toMatch(/position:\s*absolute/);

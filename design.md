@@ -276,8 +276,11 @@ _End of design.md. Implemented starting in plan.md Phase 1, enforced throughout 
   behind it. On Home the header floats, transparent, over the hero (`.app[data-route="landing"]`);
   every other screen keeps the solid header. The hero fills the viewport (`100dvh`).
 - **Type and buttons:** the title uses the body sans-serif, bold, letter-spacing -0.025em,
-  line-height 1.08. Transmit is solid white with obsidian text; Receive is a flat 8% white fill
-  with a hairline 18% white border and white text. No gradients or glows.
+  line-height 1.08, `clamp(2.6rem, 5.5vw, 3.85rem)`; the subtitle is `clamp(1.0625rem, 1.5vw, 1.25rem)`,
+  38rem wide. Transmit is solid white with obsidian text. Receive is glass: a 5% white fill, a 22%
+  white hairline border, white text, and `backdrop-filter: blur(14px) saturate(140%)` so the shards
+  blur behind it. No gradients or glows. The copy starts at the same left edge as the DitDah brand
+  (`--page-edge`), and the header runs edge to edge with the tabs at the far right.
 - **Stage:** `.hero > .hero__stage` keeps the shard layer absolute and full size; the shards'
   own stylesheet (`.aero-shards { position: relative }`, loaded later) once collapsed it to 0 px.
 - **Height:** `clamp(540px, 86dvh, 780px)` on every screen size.

@@ -181,9 +181,9 @@ describe('Home hero: text and buttons', () => {
     }
   });
 
-  it('the Receive button fill (8% white over the base) keeps white text at 4.5:1 or more', () => {
+  it('the Receive button fill (5% white over the base) keeps white text at 4.5:1 or more', () => {
     const base = color('color-bg-base');
-    const fill = [0, 1, 2].map((i) => 0.92 * (base[i] as number) + 0.08) as unknown as Rgb;
+    const fill = [0, 1, 2].map((i) => 0.95 * (base[i] as number) + 0.05) as unknown as Rgb;
     expect(contrastRatio(color('color-text-primary'), fill)).toBeGreaterThanOrEqual(BODY_TEXT);
   });
 

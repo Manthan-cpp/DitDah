@@ -35,22 +35,32 @@
   color: var(--color-on-accent-primary);
 }
 
-/* Header and navigation */
+/*
+ * Outer edge padding shared by the header and the Home hero copy, so the brand and the hero
+ * title start at exactly the same left edge. Safe-area insets are added on notched screens.
+ */
+:root {
+  --page-edge: var(--space-3);
+  --page-edge-left: max(var(--page-edge), env(safe-area-inset-left));
+  --page-edge-right: max(var(--page-edge), env(safe-area-inset-right));
+}
+
+/* Header and navigation: brand at the far left, tabs at the far right, edge to edge. */
 .site-header {
   border-bottom: 1px solid var(--color-border-subtle);
   background-color: var(--color-bg-surface);
   padding-top: max(var(--space-1), env(safe-area-inset-top));
-  padding-right: env(safe-area-inset-right);
-  padding-left: env(safe-area-inset-left);
 }
 
 .site-header__inner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 0 var(--space-2);
+  justify-content: space-between;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0 var(--page-edge-right) 0 var(--page-edge-left);
 }
 
 .brand {
@@ -264,8 +274,8 @@
   z-index: 2;
   width: 100%;
   max-width: 44rem;
-  padding: var(--space-6) max(var(--space-4), env(safe-area-inset-right))
-    max(var(--space-5), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
+  padding: var(--space-6) var(--page-edge-right) max(var(--space-5), env(safe-area-inset-bottom))
+    var(--page-edge-left);
 }
 
 .hero__content > :last-child {
@@ -276,7 +286,7 @@
   margin: 0 0 var(--space-2);
   color: var(--color-text-primary);
   font-family: var(--font-body);
-  font-size: clamp(2.25rem, 5vw, 3.25rem);
+  font-size: clamp(2.6rem, 5.5vw, 3.85rem);
   font-weight: var(--font-weight-bold);
   letter-spacing: -0.025em;
   line-height: 1.08;
@@ -284,12 +294,12 @@
 }
 
 .hero .lede {
-  max-width: 34rem;
+  max-width: 38rem;
   margin: 0;
   color: var(--color-text-primary);
   text-shadow: var(--hero-text-shadow);
   font-family: var(--font-body);
-  font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.125rem);
+  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
   line-height: 1.55;
 }
 
@@ -327,12 +337,15 @@
   background-color: var(--color-hero-primary-hover);
 }
 
+/* Glass: nearly clear, with the shards blurred softly behind it. */
 .hero .cta-row .btn--secondary,
 .hero .cta-row .btn--secondary:hover {
   border: 1px solid var(--color-hero-ghost-border);
   background-color: var(--color-hero-ghost-fill);
   color: var(--color-text-primary);
   text-shadow: var(--hero-text-shadow);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
 }
 
 .hero .cta-row .btn--secondary:hover {
@@ -685,7 +698,10 @@
 
 /* sm: more breathing room and a larger display heading. */
 @media (min-width: 600px) {
-  .site-header__inner,
+  :root {
+    --page-edge: var(--space-4);
+  }
+
   .view {
     padding-left: max(var(--space-3), env(safe-area-inset-left));
     padding-right: max(var(--space-3), env(safe-area-inset-right));
@@ -752,11 +768,6 @@
 
 /* lg: settings in two columns; prior art in three. */
 @media (min-width: 1200px) {
-  .hero__content {
-    max-width: calc(44rem + (100vw - 72rem) / 2);
-    padding-left: max(calc((100vw - 72rem) / 2 + var(--space-3)), env(safe-area-inset-left));
-  }
-
   .settings-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
