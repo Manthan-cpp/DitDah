@@ -270,7 +270,12 @@ _End of design.md. Implemented starting in plan.md Phase 1, enforced throughout 
 - **When it runs:** only on Home, only with WebGPU, never with reduced motion (system or app
   setting). Turning reduced motion on while Home is open stops it. Any WebGPU error keeps the
   static backdrop. Live shards replace the static `+` markers with an opacity cross-fade.
-- **Contrast:** the copy has its own scrim, 92% obsidian over the whole text block, feathering
-  out above and to the right of it. `tokens.test.ts` checks body text, muted text, and lavender
-  at 4.5:1 or more with white, lavender, or violet behind the scrim.
+- **Contrast:** one scrim layer covers the whole hero and fades to transparent before every
+  edge, so there is no seam. It combines a fade from the bottom and a fade from the left, both at
+  92% obsidian where the copy sits. Phones: solid to 62% of the height, clear by 92%. From 900 px:
+  solid across the 44rem copy column, clear by 68rem (or 92% of the width), plus a light bottom
+  shade. `tokens.test.ts` checks body text, muted text, and lavender at 4.5:1 or more with white,
+  lavender, or violet behind the 92% scrim.
+- **Stage:** `.hero > .hero__stage` keeps the shard layer absolute and full size; the shards'
+  own stylesheet (`.aero-shards { position: relative }`, loaded later) once collapsed it to 0 px.
 - **Height:** `clamp(540px, 86dvh, 780px)` on every screen size.

@@ -196,7 +196,10 @@
     var(--color-bg-base) var(--hero-scrim-strength),
     transparent
   );
-  --hero-feather: calc(var(--space-8) * 2);
+  --hero-scrim-rise-hold: 62%;
+  --hero-scrim-rise-end: 92%;
+  --hero-scrim-side-hold: 0%;
+  --hero-scrim-side-end: 0%;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -246,6 +249,18 @@
   transition: opacity var(--duration-slow) var(--ease-standard);
 }
 
+/*
+ * The shards module adds .aero-shards to the stage, and its stylesheet (loaded later, on demand)
+ * sets position: relative and height: 100%. Two classes outrank that one, whatever the load
+ * order, so the stage stays a full-size layer and the canvas never collapses to 0 px.
+ */
+.hero > .hero__stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 /* Live shards replace the static markers (they draw their own); the glow stays underneath. */
 .hero[data-backdrop="live"] .hero__stage {
   opacity: 1;
@@ -260,11 +275,25 @@
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: linear-gradient(
-    to top,
-    color-mix(in srgb, var(--color-bg-base) 60%, transparent) 0%,
-    transparent 55%
-  );
+  /*
+   * Two soft layers over the whole hero, both reaching transparent before any edge, so there is
+   * no seam: a fade from the bottom (the copy's rows) and a fade from the left (the copy's
+   * column). Where the copy sits, both are at --hero-scrim-solid; to the upper right they clear
+   * away so the shards show at full strength. Stops are tuned per breakpoint below.
+   */
+  background:
+    linear-gradient(
+      to top,
+      var(--hero-scrim-solid) 0%,
+      var(--hero-scrim-solid) var(--hero-scrim-rise-hold),
+      transparent var(--hero-scrim-rise-end)
+    ),
+    linear-gradient(
+      to right,
+      var(--hero-scrim-solid) 0%,
+      var(--hero-scrim-solid) var(--hero-scrim-side-hold),
+      transparent var(--hero-scrim-side-end)
+    );
 }
 
 .hero__content {
@@ -274,24 +303,6 @@
   max-width: 44rem;
   padding: var(--space-6) max(var(--space-2), env(safe-area-inset-right)) var(--space-5)
     max(var(--space-2), env(safe-area-inset-left));
-}
-
-/*
- * The copy's own scrim: solid obsidian (at --hero-scrim-strength) over the whole text block,
- * feathering out to the top and right only beyond it. Anchored at the hero's bottom-left corner.
- */
-.hero__content::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: calc(-1 * var(--hero-feather)) calc(-1 * var(--hero-feather)) 0 0;
-  background: radial-gradient(
-    farthest-corner at 0% 100%,
-    var(--hero-scrim-solid) 0%,
-    var(--hero-scrim-solid) 72%,
-    transparent 100%
-  );
-  pointer-events: none;
 }
 
 .hero__content > :last-child {
@@ -672,6 +683,18 @@
 
 /* md: nav joins the header row; Talk becomes the two-device split screen. */
 @media (min-width: 900px) {
+  /*
+   * The copy is a column at most 44rem wide, so the left fade holds solid across that column
+   * and clears within the next 24rem (or by 92% of the width on narrower windows). The bottom
+   * fade becomes a light shade only.
+   */
+  .hero {
+    --hero-scrim-rise-hold: 0%;
+    --hero-scrim-rise-end: 38%;
+    --hero-scrim-side-hold: 44rem;
+    --hero-scrim-side-end: min(68rem, 92%);
+  }
+
   .site-nav {
     width: auto;
     margin-left: auto;

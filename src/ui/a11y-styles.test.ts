@@ -50,13 +50,40 @@ describe('Home hero layout', () => {
     );
   });
 
-  it('anchors a solid scrim at the bottom-left, behind the whole text block', () => {
-    const body = ruleBody(shell(), '.hero__content::before') ?? '';
-    expect(body).toMatch(/at 0% 100%/);
-    expect(body).toMatch(/var\(--hero-scrim-solid\) 72%/);
-    expect(body).toMatch(
-      /inset:\s*calc\(-1 \* var\(--hero-feather\)\) calc\(-1 \* var\(--hero-feather\)\) 0 0/,
+  it('keeps the shard stage a full-size absolute layer after .aero-shards is added', () => {
+    // aero-shards.css loads later and sets position: relative on .aero-shards, which once
+    // collapsed the stage (and the WebGPU canvas) to 0 px. Two classes must outrank it.
+    const stage = ruleBody(shell(), '.hero > .hero__stage') ?? '';
+    expect(stage).toMatch(/position:\s*absolute/);
+    expect(stage).toMatch(/inset:\s*0/);
+    expect(stage).toMatch(/width:\s*100%/);
+    expect(stage).toMatch(/height:\s*100%/);
+    const classes = (sel: string): number => (sel.match(/\.[\w-]+/g) ?? []).length;
+    expect(ruleBody(css('aero-shards.css'), '.aero-shards')).toMatch(/position:\s*relative/);
+    expect(classes('.hero > .hero__stage')).toBeGreaterThan(classes('.aero-shards'));
+  });
+
+  it('feathers the scrim over the whole hero, with no inner box edge', () => {
+    expect(shell()).not.toMatch(/\.hero__content::before/);
+    const scrim = ruleBody(shell(), '.hero__scrim') ?? '';
+    expect(scrim).toMatch(/inset:\s*0/);
+    expect(scrim).toMatch(
+      /linear-gradient\(\s*to top,[\s\S]*transparent var\(--hero-scrim-rise-end\)/,
     );
+    expect(scrim).toMatch(
+      /linear-gradient\(\s*to right,[\s\S]*transparent var\(--hero-scrim-side-end\)/,
+    );
+  });
+
+  it('reaches transparent before the hero edges on phones and desktops', () => {
+    const value = (name: string, source: string): string =>
+      new RegExp(`--${name}:\\s*([^;]+);`).exec(source)?.[1]?.trim() ?? '';
+    const phone = ruleBody(shell(), '.hero') ?? '';
+    expect(Number.parseFloat(value('hero-scrim-rise-end', phone))).toBeLessThan(100);
+    const md = /@media \(min-width: 900px\)\s*\{([\s\S]*?)\n\}/.exec(shell())?.[1] ?? '';
+    expect(value('hero-scrim-rise-end', md)).toBe('38%');
+    expect(value('hero-scrim-side-hold', md)).toBe('44rem');
+    expect(value('hero-scrim-side-end', md)).toBe('min(68rem, 92%)');
   });
 
   it('fades between the static and live backdrop with opacity only', () => {

@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import shellCss from '../styles/shell.css?raw';
 import type { AeroShardsOptions } from './aero-shards';
+import aeroCss from './aero-shards.css?raw';
 import {
   heroMotionAllowed,
   heroShardColors,
@@ -181,5 +183,18 @@ describe('mountHeroBackdrop', () => {
     stop();
     await tick();
     expect(s.mountAeroShards).not.toHaveBeenCalled();
+  });
+});
+
+describe('stage layout once the shards are mounted', () => {
+  it('.hero__stage.aero-shards stays position: absolute with inset 0, whatever loads last', () => {
+    // Same order as the app: shell.css first, aero-shards.css later (dynamic import).
+    document.head.innerHTML = `<style>${shellCss}</style><style>${aeroCss}</style>`;
+    document.body.innerHTML = '<div class="hero"><div class="hero__stage aero-shards"></div></div>';
+    const style = getComputedStyle(document.querySelector('.hero__stage') as HTMLElement);
+    expect(style.position).toBe('absolute');
+    expect(style.getPropertyValue('inset')).toMatch(/^0(px)?$/);
+    expect(style.height).toBe('100%');
+    document.head.innerHTML = '';
   });
 });
