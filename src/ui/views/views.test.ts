@@ -24,7 +24,9 @@ describe('view templates', () => {
 
   it('the Home hero is just the title, subtitle, and Transmit / Receive', () => {
     const html = VIEWS.landing.render();
-    expect(html).toMatch(/<a class="btn btn--primary btn--lg" href="#\/transmit">Transmit<\/a>/);
+    expect(html).toMatch(
+      /<a class="btn btn--primary btn--lg" href="#\/transmit">Transmit<svg[^>]*aria-hidden="true"/,
+    );
     expect(html).toMatch(/<a class="btn btn--secondary btn--lg" href="#\/receive">Receive<\/a>/);
     expect(html).not.toContain('Morse code, brought back');
   });

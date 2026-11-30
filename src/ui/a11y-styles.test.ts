@@ -68,8 +68,8 @@ describe('Home hero layout', () => {
   it('gives the title and subtitle a text shadow instead, in the body sans-serif', () => {
     const title = ruleBody(shell(), '.hero__title') ?? '';
     expect(title).toMatch(/font-family:\s*var\(--font-body\)/);
-    expect(title).toMatch(/letter-spacing:\s*-0\.025em/);
-    expect(title).toMatch(/line-height:\s*1\.08/);
+    expect(title).toMatch(/letter-spacing:\s*-0\.03em/);
+    expect(title).toMatch(/line-height:\s*1\.1;/);
     expect(title).toMatch(/text-shadow:\s*var\(--hero-text-shadow\)/);
     expect(ruleBody(shell(), '.hero .lede')).toMatch(/text-shadow:\s*var\(--hero-text-shadow\)/);
   });

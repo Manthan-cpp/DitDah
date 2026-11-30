@@ -275,12 +275,17 @@ _End of design.md. Implemented starting in plan.md Phase 1, enforced throughout 
   text shadow (`--hero-text-shadow`), which gives each glyph a dark edge when a bright shard passes
   behind it. On Home the header floats, transparent, over the hero (`.app[data-route="landing"]`);
   every other screen keeps the solid header. The hero fills the viewport (`100dvh`).
-- **Type and buttons:** the title uses the body sans-serif, bold, letter-spacing -0.025em,
-  line-height 1.08, `clamp(2.6rem, 5.5vw, 3.85rem)`; the subtitle is `clamp(1.0625rem, 1.5vw, 1.25rem)`,
-  38rem wide. Transmit is solid white with obsidian text. Receive is glass: a 5% white fill, a 22%
-  white hairline border, white text, and `backdrop-filter: blur(14px) saturate(140%)` so the shards
-  blur behind it. No gradients or glows. The copy starts at the same left edge as the DitDah brand
-  (`--page-edge`), and the header runs edge to edge with the tabs at the far right.
+- **Layout (matched to the reference hero):** plain obsidian backdrop with no glow, so the
+  shards sit on black. Header one row from 600 px, about 64 px tall, brand at the left edge and
+  tabs at the right. The copy shares the brand's left edge (`--page-edge`: 24 px phones, 36 px from
+  600 px) and sits about 28 px above the bottom. Title: body sans-serif, semibold,
+  `clamp(2.25rem, 4vw, 3.5rem)`, letter-spacing -0.03em, line-height 1.1, 20 px above the
+  subtitle. Subtitle: muted lavender-grey, `clamp(1.0625rem, 0.95rem + 0.3vw, 1.1875rem)`,
+  line-height 1.65, 31rem wide, 32 px above the buttons.
+- **Buttons:** 48 px tall (the touch floor), 20 px side padding, 10 px radius, 12 px apart, 16 px
+  medium text. Transmit: solid white, obsidian text, a small chevron (hidden from screen readers).
+  Receive: glass, a 5% white fill, a 22% white hairline border, semibold white text, and
+  `backdrop-filter: blur(14px) saturate(140%)`. No gradients or glows.
 - **Stage:** `.hero > .hero__stage` keeps the shard layer absolute and full size; the shards'
   own stylesheet (`.aero-shards { position: relative }`, loaded later) once collapsed it to 0 px.
 - **Height:** `clamp(540px, 86dvh, 780px)` on every screen size.

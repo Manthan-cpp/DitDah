@@ -23,7 +23,7 @@ export const landingView = (): string => `
         person you are talking to, and turns their reply into vibration you can feel.
       </p>
       <div class="cta-row">
-        <a class="btn btn--primary btn--lg" href="#/transmit">Transmit</a>
+        <a class="btn btn--primary btn--lg" href="#/transmit">Transmit<svg class="btn__chevron" aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="16" height="16"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
         <a class="btn btn--secondary btn--lg" href="#/receive">Receive</a>
       </div>
     </div>

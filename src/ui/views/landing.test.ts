@@ -45,6 +45,8 @@ describe('Home hero', () => {
       ['Receive', '#/receive', 'btn btn--secondary btn--lg'],
     ]);
     expect(content.querySelector('.eyebrow, .honesty-note')).toBeNull();
+    // The chevron on Transmit is decoration: hidden, so the name stays "Transmit".
+    expect(content.querySelector('.btn--primary svg')?.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('without WebGPU shows the static backdrop and never adds a canvas', async () => {
