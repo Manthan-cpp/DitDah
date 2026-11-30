@@ -217,10 +217,17 @@ describe('keyboard and switch access', () => {
     await open('/#/talk');
     const order = reachable(document);
     expect(order[0]?.id).toBe('skip-link');
-    const nav = order.filter((e) => e.classList.contains('site-nav__link'));
-    expect(nav.map((e) => e.textContent)).toEqual(['Home', 'Transmit', 'Receive', 'Settings']);
+    // Closed, the menu panel is inert: the toggle is the one nav stop, right after the brand.
+    expect(order.filter((e) => e.classList.contains('site-nav__link'))).toEqual([]);
+    const toggle = document.getElementById('menu-toggle') as HTMLElement;
+    expect(order.indexOf(toggle)).toBeGreaterThan(0);
     const firstKey = order.findIndex((e) => e.classList.contains('morse-key'));
-    expect(firstKey).toBeGreaterThan(order.indexOf(nav[3] as HTMLElement));
+    expect(firstKey).toBeGreaterThan(order.indexOf(toggle));
+    // Open, the four links come next, in order, before anything on the page.
+    toggle.click();
+    const opened = reachable(document).filter((e) => e.classList.contains('site-nav__link'));
+    expect(opened.map((e) => e.textContent)).toEqual(['Home', 'Transmit', 'Receive', 'Settings']);
+    toggle.click();
   });
 
   it.each([

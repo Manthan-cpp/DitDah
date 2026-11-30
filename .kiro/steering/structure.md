@@ -82,13 +82,14 @@ ui  ─────────────────▶  core
 | 18 | Build helpers: icon generator, PWA verifier, `tsconfig.tools.json`, `vite.config.ts` | `scripts/make-icons.ts`, `scripts/verify-pwa.ts` |
 | — | Transmit (Morse → English: keys, decoding, suggestions, speech) and Receive (English → Morse: reply, live Morse preview, vibration) built from shared conversation parts; Talk uses the same parts | `src/ui/views/conversation.ts`, `src/ui/views/transmit.ts`, `src/ui/views/receive.ts`, `src/ui/components/morse-preview.ts` |
 | — | Home hero: static backdrop (glow, `+` markers) plus WebGPU AeroShards loaded on demand only with WebGPU and without reduced motion; bottom-left copy on its own scrim | `src/ui/components/hero-backdrop.ts`, `src/ui/components/aero-shards.ts` (third-party, see `THIRD_PARTY_NOTICES.md`), `src/ui/views/landing.ts` |
+| — | Site navigation: staggered slide-in menu (React Bits StaggeredMenu port, CSS transitions on motion tokens, no GSAP); a "Menu" toggle in the header, the panel inert while closed | `src/ui/components/staggered-menu.ts`, `src/ui/components/staggered-menu.css`, `index.html` |
 | 19 | Decoder warm-up (pure; app runs it when idle), LM lookup memo, performance report | `src/core/decoder/warmup.ts`, `src/core/decoder/char-lm.ts`, `scripts/perf-report.ts`, `docs/performance.md` |
 | — | Deferred one-key mode and unbuilt items | `docs/roadmap.md` |
 
 ## Routing
 
 - Hash-based: `#/`, `#/calibrate`, `#/transmit`, `#/receive`, `#/talk`, `#/settings`, `#/about`.
-  The header nav (`NAV_ORDER`) shows Home, Transmit, Receive, and Settings; Calibration, About, and
+  The menu (`NAV_ORDER`, opened from the header's "Menu" toggle) lists Home, Transmit, Receive, and Settings; Calibration, About, and
   Talk are linked from Home (and Settings). Non-canonical hashes
   (case, trailing slashes, query strings) are rewritten with `history.replaceState`; unknown
   `#/…` paths show Home and announce "Page not found". Plain anchors like `#main` are not routes.

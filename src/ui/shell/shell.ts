@@ -1,11 +1,13 @@
 import { createSessionStore } from '../../adapters/storage/session-store';
 import { createEventBus, type InputEvent } from '../../core/input';
+import { mountStaggeredMenu } from '../components/staggered-menu';
 import { type RouteChange, startHashRouter } from '../router/hash-router';
 import { documentTitle, NAV_ORDER, ROUTES, type RouteId, routeHash } from '../router/routes';
 import { type MountContext, VIEWS } from '../views';
 
 /**
- * App shell: builds the nav from the route table and swaps views on route changes.
+ * App shell: builds the menu (the site navigation) from the route table and swaps views on
+ * route changes.
  *
  * On every change after the first load (system-design.md Phase 2):
  * - `document.title` updates,
@@ -35,16 +37,28 @@ export function mountShell(
 
   const app = doc.querySelector<HTMLElement>('.app');
   const navLinks = new Map<RouteId, HTMLAnchorElement>();
-  for (const id of NAV_ORDER) {
+  NAV_ORDER.forEach((id, index) => {
     const li = doc.createElement('li');
+    li.className = 'sm-item-wrap';
+    li.style.setProperty('--i', String(index)); // stagger position for the rise-in
     const a = doc.createElement('a');
-    a.className = 'site-nav__link';
+    a.className = 'site-nav__link sm-item';
     a.href = routeHash(id);
-    a.textContent = ROUTES[id].navLabel;
+    const label = doc.createElement('span');
+    label.className = 'sm-item-label';
+    label.textContent = ROUTES[id].navLabel;
+    a.append(label);
     li.append(a);
     navList.append(li);
     navLinks.set(id, a);
-  }
+  });
+  const menuToggle = doc.getElementById('menu-toggle');
+  const menuRoot = doc.getElementById('site-menu');
+  const menuPanel = doc.getElementById('site-menu-panel');
+  const menu =
+    app && menuToggle instanceof win.HTMLButtonElement && menuRoot && menuPanel
+      ? mountStaggeredMenu({ host: app, toggle: menuToggle, root: menuRoot, panel: menuPanel })
+      : null;
 
   let current: { id: RouteId; el: HTMLElement; cleanup: () => void } | null = null;
 
@@ -63,6 +77,7 @@ export function mountShell(
     next.setAttribute('aria-labelledby', `${id}-title`);
     next.innerHTML = view.render();
 
+    menu?.close();
     if (current) retire(current, win);
     main.append(next);
     current = { id, el: next, cleanup: once(view.mount?.(next, ctx)) };
@@ -92,6 +107,7 @@ export function mountShell(
   const stopRouter = startHashRouter(win, show);
   return () => {
     stopRouter();
+    menu?.destroy();
     current?.cleanup();
   };
 }

@@ -137,7 +137,7 @@ where the browser has WebGPU, and never with reduced motion (the system setting 
 "Always reduce motion"). Everywhere else, including when WebGPU fails, the hero shows a static
 obsidian backdrop with a violet and lavender glow and faint `+` markers. The copy sits at the
 bottom left with no scrim over the shards; a soft dark text shadow keeps it legible. The port
-keeps its original licence (MIT + Commons Clause), see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+and the site menu (a port of React Bits StaggeredMenu, rebuilt without GSAP) keep their original licence (MIT + Commons Clause), see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ## Prior art
 
@@ -225,7 +225,7 @@ profile are never mirrored.
 |---|---|
 | `npm run lint` / `npm run lint:fix` | Biome check (lint, format, import order) |
 | `npm run typecheck` | Core (no DOM types), relay (Workers types), build tools, then the app |
-| `npm test` | Vitest, one run (783 tests) |
+| `npm test` | Vitest, one run (813 tests) |
 | `npm run build` | Typecheck, then production build to `dist/` with the service worker |
 | `npm run preview` | Serve `dist/` locally; the service worker registers here |
 | `npm run eval:accuracy` | Regenerate `docs/accuracy-table.md` (exits non-zero if beam search is over its 10 ms budget) |

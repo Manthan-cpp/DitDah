@@ -123,7 +123,9 @@ describe('touch targets are at least 48 px', () => {
     ['components.css', '.btn'],
     ['talk.css', '.field'],
     ['talk.css', '.check'],
-    ['shell.css', '.site-nav__link'],
+    ['staggered-menu.css', '.sm-toggle'],
+    ['staggered-menu.css', '.sm-item'],
+    ['staggered-menu.css', '.sm-more-link'],
     ['shell.css', '.brand'],
     ['shell.css', '.skip-link'],
     ['morse-keys.css', '.morse-key'],
@@ -134,11 +136,10 @@ describe('touch targets are at least 48 px', () => {
     expect(body).toMatch(MIN);
   });
 
-  it('nav links are at least 48 px wide too, and the nav scrolls rather than overflowing', () => {
-    expect(ruleBody(css('shell.css'), '.site-nav__link')).toMatch(
+  it('the menu toggle is at least 48 px wide too', () => {
+    expect(ruleBody(css('staggered-menu.css'), '.sm-toggle')).toMatch(
       /min-width:\s*var\(--target-min\)/,
     );
-    expect(ruleBody(css('shell.css'), '.site-nav')).toMatch(/overflow-x:\s*auto/);
   });
 
   it('the Dot and Dash keys are much larger, with a dead-zone gap of at least 12 px', () => {

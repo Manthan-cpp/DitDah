@@ -35,6 +35,15 @@ The full text is at https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md
 port is used here as part of this application only. Do not copy it out of DitDah to sell or
 redistribute it as a component.
 
+## StaggeredMenu (React Bits)
+
+`src/ui/components/staggered-menu.ts` and `src/ui/components/staggered-menu.css` are a port of the
+React Bits "StaggeredMenu" component (TypeScript + CSS variant), the site navigation. It is
+rebuilt as plain DOM and CSS transitions: no React and no GSAP (the original animates with
+GSAP). The layout, colour layers, staggered timings, numbering, and text roll follow the
+original; the differences are listed at the top of `staggered-menu.ts`. Same source and the same
+licence as AeroShards above (MIT + Commons Clause, copyright (c) 2026 David Haz).
+
 ## vgpu and @vgpu/wgsl
 
 WebGPU helpers used by the Home hero, loaded on demand. MIT licence, Vercel Labs.

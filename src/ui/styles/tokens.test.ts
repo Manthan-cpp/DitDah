@@ -192,6 +192,23 @@ describe('Home hero: text and buttons', () => {
   });
 });
 
+describe('staggered menu panel', () => {
+  it.each(['color-on-menu', 'color-menu-accent'])(
+    '%s on the white menu sheet meets 4.5:1',
+    (fg) => {
+      expect(contrastRatio(color(fg), color('color-menu-surface'))).toBeGreaterThanOrEqual(
+        BODY_TEXT,
+      );
+    },
+  );
+
+  it('the focus ring on the sheet (obsidian) meets 3:1', () => {
+    expect(
+      contrastRatio(color('color-on-menu'), color('color-menu-surface')),
+    ).toBeGreaterThanOrEqual(LARGE_OR_UI);
+  });
+});
+
 describe('typography and spacing tokens', () => {
   const value = (name: string): string => {
     const m = new RegExp(`--${name}\\s*:\\s*([^;]+);`).exec(tokensCss);

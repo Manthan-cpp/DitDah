@@ -290,3 +290,20 @@ _End of design.md. Implemented starting in plan.md Phase 1, enforced throughout 
 - **Stage:** `.hero > .hero__stage` keeps the shard layer absolute and full size; the shards'
   own stylesheet (`.aero-shards { position: relative }`, loaded later) once collapsed it to 0 px.
 - **Height:** `clamp(540px, 86dvh, 780px)` on every screen size.
+
+### 5.8 Site menu
+
+- **Replaces the header tabs.** The header holds the brand and a "Menu" toggle (text rolls to
+  "Close", the plus turns into a cross). Opening sweeps a lavender layer, then a violet layer,
+  then a white panel in from the right (full width up to 1024 px, `clamp(260px, 38vw, 420px)`
+  above), and the uppercase links rise in one after another with 01 to 04 numbering. Calibrate,
+  About, and GitHub sit at the foot under "More".
+- **Colours:** obsidian text on white, electric violet for the current page (with an underline),
+  hover, numbers, and "More" (7:1 on white; `--color-menu-accent`). The focus ring on the sheet is
+  obsidian.
+- **Motion:** CSS transitions on menu tokens in `motion.css` (original GSAP timings). Reduced
+  motion: no slides, rises, tilts, or spin; the panel cross-fades and the label swaps.
+- **Keyboard and screen readers:** the toggle is "Open menu" / "Close menu" with `aria-expanded`;
+  the closed panel is `inert`. Opening focuses the first link; Escape closes and returns focus;
+  choosing a link or pressing outside closes.
+

@@ -26,11 +26,43 @@
             <span class="brand__mark" aria-hidden="true">·−</span>
             <span class="brand__name">DitDah</span>
           </a>
-          <nav class="site-nav" aria-label="Main">
-            <ul class="site-nav__list" id="site-nav-list"></ul>
-          </nav>
+          <button class="sm-toggle" id="menu-toggle" type="button" aria-label="Open menu"
+            aria-expanded="false" aria-controls="site-menu-panel">
+            <span class="sm-toggle-textWrap" aria-hidden="true">
+              <span class="sm-toggle-textInner">
+                <span class="sm-toggle-line">Menu</span>
+                <span class="sm-toggle-line">Close</span>
+                <span class="sm-toggle-line">Menu</span>
+                <span class="sm-toggle-line">Close</span>
+              </span>
+            </span>
+            <span class="sm-icon" aria-hidden="true">
+              <span class="sm-icon-line"></span>
+              <span class="sm-icon-line sm-icon-line--v"></span>
+            </span>
+          </button>
         </div>
       </header>
+      <div class="sm-root" id="site-menu">
+        <div class="sm-prelayers" aria-hidden="true">
+          <div class="sm-prelayer sm-prelayer--lavender"></div>
+          <div class="sm-prelayer sm-prelayer--violet"></div>
+        </div>
+        <nav class="sm-panel" id="site-menu-panel" aria-label="Main" inert>
+          <ul class="sm-list" id="site-nav-list"></ul>
+          <div class="sm-more">
+            <h2 class="sm-more-title" id="site-menu-more">More</h2>
+            <ul class="sm-more-list" aria-labelledby="site-menu-more">
+              <li style="--i: 0"><a class="sm-more-link" href="#/calibrate">Calibrate</a></li>
+              <li style="--i: 1"><a class="sm-more-link" href="#/about">About</a></li>
+              <li style="--i: 2">
+                <a class="sm-more-link" href="https://github.com/Manthan-cpp/DitDah" target="_blank"
+                  rel="noopener noreferrer">GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </div>
       <main class="app-main" id="main" tabindex="-1">
         <noscript>
           <p class="noscript">

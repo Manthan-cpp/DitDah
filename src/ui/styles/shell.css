@@ -47,9 +47,18 @@
 
 /* Header and navigation: brand at the far left, tabs at the far right, edge to edge. */
 .site-header {
+  position: relative;
+  z-index: 50;
   border-bottom: 1px solid var(--color-border-subtle);
   background-color: var(--color-bg-surface);
   padding-top: max(var(--space-1), env(safe-area-inset-top));
+  transition: var(--transition-interactive);
+}
+
+/* While the menu is open the header goes clear, so the panel shows from the very top. */
+.app[data-menu="open"] .site-header {
+  border-bottom-color: transparent;
+  background-color: transparent;
 }
 
 .site-header__inner {
@@ -83,45 +92,6 @@
 .brand__mark {
   color: var(--color-accent-primary-text);
   letter-spacing: var(--letter-spacing-display);
-}
-
-.site-nav {
-  width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.site-nav__list {
-  display: flex;
-  gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.site-nav__link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--target-min);
-  min-height: var(--target-min);
-  padding: 0 var(--space-1);
-  border-bottom: 3px solid transparent;
-  color: var(--color-text-muted);
-  white-space: nowrap;
-  text-decoration: none;
-}
-
-.site-nav__link:hover {
-  color: var(--color-text-primary);
-  border-bottom-color: var(--color-border-subtle);
-}
-
-/* Current page: weight and underline bar, not colour alone. */
-.site-nav__link[aria-current="page"] {
-  color: var(--color-text-primary);
-  font-weight: var(--font-weight-bold);
-  border-bottom-color: var(--color-accent-primary-text);
 }
 
 /* Main area: views stack in one grid cell so they cross-fade without a layout jump. */
@@ -361,12 +331,12 @@
   top: 0;
   right: 0;
   left: 0;
-  z-index: 10;
+  z-index: 50;
   border-bottom: none;
   background: transparent;
 }
 
-.app[data-route="landing"] .site-nav__link,
+.app[data-route="landing"] .sm-toggle,
 .app[data-route="landing"] .brand {
   text-shadow: var(--hero-text-shadow);
 }
@@ -700,12 +670,6 @@
 @media (min-width: 600px) {
   :root {
     --page-edge: clamp(2.75rem, 5vw, 5.5rem);
-  }
-
-  /* The tabs fit beside the brand from here up, so the header is one row, as in the hero layout. */
-  .site-nav {
-    width: auto;
-    margin-left: auto;
   }
 
   .view {

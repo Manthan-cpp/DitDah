@@ -24,6 +24,34 @@
   --motion-scale-press: 0.96;
   --motion-scale-enter: 0.96;
 
+  /*
+   * Staggered menu (src/ui/components/staggered-menu.css): coloured layers sweep in one after
+   * another, then the panel, then the labels rise in turn. Timings follow the React Bits
+   * StaggeredMenu it is ported from.
+   */
+  --duration-menu-layer: 500ms;
+  --duration-menu-panel: 650ms;
+  --duration-menu-item: 1000ms;
+  --duration-menu-close: 320ms;
+  --duration-menu-label: 850ms;
+  --duration-menu-icon: 800ms;
+  --duration-menu-step-layer: 70ms;
+  --duration-menu-step-item: 100ms;
+  --duration-menu-step-number: 80ms;
+  --duration-menu-panel-delay: 150ms;
+  --duration-menu-items-delay: 250ms;
+  --duration-menu-numbers-delay: 350ms;
+  --duration-menu-more-delay: 410ms;
+  --ease-menu-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-menu-in: cubic-bezier(0.32, 0, 0.67, 0);
+  --motion-menu-offset: 100%;
+  --motion-menu-item-rise: 140%;
+  --motion-menu-item-tilt: 10deg;
+  --motion-menu-icon-turn: 225deg;
+  /* The plus sign's upright bar: a fixed shape, not motion, so it is not zeroed. */
+  --motion-menu-icon-quarter: 90deg;
+  --motion-menu-label-roll: -75%;
+  --motion-menu-more-rise: 25px;
   /* Standard interactive transition: hover, focus-visible, and press states. */
   --transition-interactive:
     background-color var(--duration-fast) var(--ease-standard),
@@ -53,6 +81,12 @@
     --motion-scale-press: 1;
     --motion-scale-enter: 1;
     --duration-slow: var(--duration-base);
+    --motion-menu-offset: 0%;
+    --motion-menu-item-rise: 0%;
+    --motion-menu-item-tilt: 0deg;
+    --motion-menu-icon-turn: 0deg;
+    --motion-menu-more-rise: 0px;
+    --duration-menu-label: 1ms;
   }
 
   html {
@@ -72,6 +106,12 @@
   --motion-scale-press: 1;
   --motion-scale-enter: 1;
   --duration-slow: var(--duration-base);
+  --motion-menu-offset: 0%;
+  --motion-menu-item-rise: 0%;
+  --motion-menu-item-tilt: 0deg;
+  --motion-menu-icon-turn: 0deg;
+  --motion-menu-more-rise: 0px;
+  --duration-menu-label: 1ms;
 }
 
 /*
