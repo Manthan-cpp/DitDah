@@ -218,9 +218,23 @@ describe('keyboard and switch access', () => {
     const order = reachable(document);
     expect(order[0]?.id).toBe('skip-link');
     const nav = order.filter((e) => e.classList.contains('site-nav__link'));
-    expect(nav).toHaveLength(5);
+    expect(nav.map((e) => e.textContent)).toEqual(['Home', 'Talk', 'Settings']);
     const firstKey = order.findIndex((e) => e.classList.contains('morse-key'));
-    expect(firstKey).toBeGreaterThan(order.indexOf(nav[4] as HTMLElement));
+    expect(firstKey).toBeGreaterThan(order.indexOf(nav[2] as HTMLElement));
+  });
+
+  it.each([
+    ['/#/', '#/calibrate'],
+    ['/#/', '#/about'],
+    ['/#/settings', '#/calibrate'],
+    ['/#/settings', '#/about'],
+  ])('%s has a reachable, named link to %s', async (page, target) => {
+    await open(page);
+    const link = reachable(document).find(
+      (e) => e.getAttribute('href') === target && !e.classList.contains('site-nav__link'),
+    );
+    expect(link, target).toBeDefined();
+    expect(accessibleName(link as HTMLElement).length).toBeGreaterThan(0);
   });
 
   it('settings controls are all reachable and none is trapped', async () => {

@@ -125,6 +125,13 @@ export const settingsView = (): string => `
         )}
       </dl>
     </section>
+
+    <section class="card setting-group" aria-labelledby="set-about">
+      <h2 class="card__title" id="set-about">About and accessibility</h2>
+      <p class="card__body">How DitDah works, its honest limits, the work it builds on, and the
+      accessibility statement.</p>
+      <a class="btn btn--ghost" href="#/about">About DitDah and accessibility</a>
+    </section>
   </div>
 `;
 

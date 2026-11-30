@@ -24,7 +24,7 @@ export const ROUTES: Readonly<Record<RouteId, RouteDef>> = {
   about: { id: 'about', path: '/about', title: 'About & accessibility', navLabel: 'About' },
 };
 
-/** Navigation order. */
+/** Every route, in a stable order. All of them resolve, whether or not they appear in the nav. */
 export const ROUTE_ORDER: readonly RouteId[] = [
   'landing',
   'calibrate',
@@ -32,6 +32,12 @@ export const ROUTE_ORDER: readonly RouteId[] = [
   'settings',
   'about',
 ];
+
+/**
+ * Routes shown in the header nav. Calibration and About are reached from links on Home and
+ * Settings instead, so the header stays short on a phone.
+ */
+export const NAV_ORDER: readonly RouteId[] = ['landing', 'talk', 'settings'];
 
 export const APP_NAME = 'DitDah';
 

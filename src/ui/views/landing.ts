@@ -46,4 +46,12 @@ export const landingView = (): string => `
       no extra hardware, and the core works offline.
     </p>
   </section>
+
+  <section class="section" aria-labelledby="more-title">
+    <h2 id="more-title">More</h2>
+    <div class="cta-row">
+      <a class="btn btn--ghost" href="#/calibrate">Calibrate my rhythm</a>
+      <a class="btn btn--ghost" href="#/about">About DitDah and accessibility</a>
+    </div>
+  </section>
 `;

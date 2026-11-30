@@ -1,7 +1,7 @@
 import { createSessionStore } from '../../adapters/storage/session-store';
 import { createEventBus, type InputEvent } from '../../core/input';
 import { type RouteChange, startHashRouter } from '../router/hash-router';
-import { documentTitle, ROUTE_ORDER, ROUTES, type RouteId, routeHash } from '../router/routes';
+import { documentTitle, NAV_ORDER, ROUTES, type RouteId, routeHash } from '../router/routes';
 import { type MountContext, VIEWS } from '../views';
 
 /**
@@ -34,7 +34,7 @@ export function mountShell(
   const skipLink = required<HTMLAnchorElement>(doc, 'skip-link');
 
   const navLinks = new Map<RouteId, HTMLAnchorElement>();
-  for (const id of ROUTE_ORDER) {
+  for (const id of NAV_ORDER) {
     const li = doc.createElement('li');
     const a = doc.createElement('a');
     a.className = 'site-nav__link';

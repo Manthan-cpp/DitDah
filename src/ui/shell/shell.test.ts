@@ -46,21 +46,26 @@ describe('app shell', () => {
   it('renders landing on first load without moving focus or announcing', () => {
     expect(document.title).toBe('DitDah — One Bit, Full Voice');
     expect(window.location.hash).toBe('#/');
-    expect(document.querySelectorAll('.site-nav__link')).toHaveLength(5);
+    expect([...document.querySelectorAll('.site-nav__link')].map((a) => a.textContent)).toEqual([
+      'Home',
+      'Talk',
+      'Settings',
+    ]);
     expect(current()).toEqual(['Home']);
     expect(document.activeElement).toBe(document.body);
     expect(announcer()).toBe('');
   });
 
   it.each([
-    ['#/calibrate', 'Calibration · DitDah', 'Calibration page', 'Calibrate', 'calibrate-title'],
+    // Calibration and About are not in the header nav, so no nav link is current there.
+    ['#/calibrate', 'Calibration · DitDah', 'Calibration page', null, 'calibrate-title'],
     ['#/talk', 'Talk · DitDah', 'Talk page', 'Talk', 'talk-title'],
     ['#/settings', 'Settings · DitDah', 'Settings page', 'Settings', 'settings-title'],
     [
       '#/about',
       'About & accessibility · DitDah',
       'About & accessibility page',
-      'About',
+      null,
       'about-title',
     ],
   ])(
@@ -70,7 +75,7 @@ describe('app shell', () => {
       expect(document.title).toBe(title);
       expect(document.activeElement?.id).toBe(h1);
       expect(announcer()).toBe(said);
-      expect(current()).toEqual([nav]);
+      expect(current()).toEqual(nav === null ? [] : [nav]);
       expect(visibleViews()).toHaveLength(1);
     },
   );

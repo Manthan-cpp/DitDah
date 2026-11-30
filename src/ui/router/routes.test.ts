@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { documentTitle, ROUTE_ORDER, ROUTES, resolveHash, routeHash } from './routes';
+import { documentTitle, NAV_ORDER, ROUTE_ORDER, ROUTES, resolveHash, routeHash } from './routes';
 
 describe('resolveHash', () => {
   it.each([
@@ -61,6 +61,11 @@ describe('route table', () => {
   it('has exactly the five app routes, each with a unique path', () => {
     expect(ROUTE_ORDER).toEqual(['landing', 'calibrate', 'talk', 'settings', 'about']);
     expect(new Set(ROUTE_ORDER.map((id) => ROUTES[id].path)).size).toBe(5);
+  });
+
+  it('shows only Home, Talk, and Settings in the header nav, all of them real routes', () => {
+    expect(NAV_ORDER).toEqual(['landing', 'talk', 'settings']);
+    for (const id of NAV_ORDER) expect(ROUTE_ORDER).toContain(id);
   });
 
   it('gives every route a distinct document title naming the app', () => {
