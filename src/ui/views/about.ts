@@ -8,7 +8,8 @@ const priorArt = (name: string, meta: string, body: string): string => `
 export const aboutView = (): string => `
   <h1 id="about-title" tabindex="-1">About DitDah</h1>
   <p class="lede">
-    Morse code was first sent in 1844 and retired from commercial maritime use in 1999. It needs
+    Morse code carried its first public telegraph message in 1844 and stopped being a required
+    international maritime distress mode on 1 February 1999. It needs
     only one signal, on or off, so anyone who can make one reliable movement can use it. DitDah
     pairs it with adaptive decoding and optional AI phrase suggestions.
   </p>
@@ -16,9 +17,9 @@ export const aboutView = (): string => `
   <section class="section" aria-labelledby="limits-title">
     <h2 id="limits-title">Honest limits</h2>
     <ul class="plain-list">
-      <li><strong>AI-assisted texting rate, not real-time.</strong> Raw Morse runs at roughly 6 to 15
-        words per minute depending on the person. Phrase suggestions aim to raise that, but it will
-        still feel like careful texting, not a phone call.</li>
+      <li><strong>AI-assisted texting rate, not real-time.</strong> Tapping Morse is slow, and typing
+        speed has not been measured with real users. Phrase suggestions aim to cut the number of taps,
+        but it will still feel like careful texting, not a phone call.</li>
       <li><strong>Tested on simulated tapping.</strong> No public dataset of impaired-user Morse timing
         exists, so accuracy is measured with a simulator of tremor, fatigue, and spasms. Every
         accuracy figure we publish comes from a script anyone can rerun.</li>
