@@ -33,6 +33,7 @@ export function mountShell(
   const navList = required(doc, 'site-nav-list');
   const skipLink = required<HTMLAnchorElement>(doc, 'skip-link');
 
+  const app = doc.querySelector<HTMLElement>('.app');
   const navLinks = new Map<RouteId, HTMLAnchorElement>();
   for (const id of NAV_ORDER) {
     const li = doc.createElement('li');
@@ -67,6 +68,8 @@ export function mountShell(
     current = { id, el: next, cleanup: once(view.mount?.(next, ctx)) };
 
     doc.title = documentTitle(id);
+    // Route-specific chrome hooks on it, e.g. the transparent floating header on Home.
+    if (app) app.dataset.route = id;
     for (const [routeId, link] of navLinks) {
       if (routeId === id) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');

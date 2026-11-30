@@ -55,6 +55,17 @@
   --color-warning: #ffc566;
   --color-danger: #ff8a9e;
 
+  /*
+   * Home hero, which has no scrim: the shards stay fully visible, so text and buttons carry
+   * their own contrast. A soft obsidian text shadow, a near-white hover for the white button,
+   * and a flat translucent fill and hairline border for the second button.
+   */
+  --color-hero-primary-hover: #ece8f4;
+  --color-hero-ghost-fill: rgb(255 255 255 / 0.08);
+  --color-hero-ghost-fill-hover: rgb(255 255 255 / 0.14);
+  --color-hero-ghost-border: rgb(255 255 255 / 0.18);
+  --hero-text-shadow: 0 1px 2px rgb(6 5 10 / 0.8), 0 0 18px rgb(6 5 10 / 0.6);
+
   /* Focus indicator (keyboard / switch users): crisp white, sits outside the control. */
   --color-focus-ring: #ffffff;
   --focus-ring-width: 3px;
@@ -79,6 +90,7 @@
   --line-height-heading: 1.25;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
+  --font-weight-semibold: 600;
   --font-weight-bold: 700;
   --letter-spacing-display: 0.02em;
 

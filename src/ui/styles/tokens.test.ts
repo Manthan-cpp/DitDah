@@ -9,7 +9,6 @@ import {
   simulateCvd,
 } from './color-audit';
 import motionCss from './motion.css?raw';
-import shellCss from './shell.css?raw';
 import tokensCss from './tokens.css?raw';
 
 const colors = parseColorTokens(tokensCss);
@@ -163,33 +162,33 @@ describe('Dot (violet) vs Dash (lavender) key distinguishability', () => {
   });
 });
 
-describe('Home hero: copy contrast over the moving shards', () => {
-  const strength = Number(/--hero-scrim-strength:\s*(\d+(?:\.\d+)?)%/.exec(shellCss)?.[1]) / 100;
-  /** sRGB alpha blend of the obsidian scrim over whatever is behind it. */
-  const over = (behind: Rgb): Rgb => {
-    const base = color('color-bg-base');
-    return [0, 1, 2].map(
-      (i) => strength * (base[i] as number) + (1 - strength) * (behind[i] as number),
-    ) as unknown as Rgb;
-  };
-  const worstBehind: Array<[string, Rgb]> = [
-    ['a white glint', [1, 1, 1]],
-    ['a lavender shard', parseHex('#b69cd0')],
-    ['the violet glow', parseHex('#5324f8')],
-  ];
+describe('Home hero: text and buttons', () => {
+  // There is no scrim over the shards, so contrast is checked against the obsidian base the hero
+  // is painted on. Where a bright shard passes behind a glyph, the obsidian text shadow
+  // (--hero-text-shadow) gives the stroke its own dark edge.
+  it.each(['color-text-primary', 'color-text-muted', 'color-accent-secondary'])(
+    '%s on the hero base meets 4.5:1',
+    (fg) => {
+      expect(contrastRatio(color(fg), color('color-bg-base'))).toBeGreaterThanOrEqual(BODY_TEXT);
+    },
+  );
 
-  it('the scrim is at least 90% obsidian', () => {
-    expect(strength).toBeGreaterThanOrEqual(0.9);
+  it('the white Transmit button and its hover take obsidian text at 4.5:1 or more', () => {
+    for (const bg of ['color-text-primary', 'color-hero-primary-hover']) {
+      expect(contrastRatio(color('color-bg-base'), color(bg)), bg).toBeGreaterThanOrEqual(
+        BODY_TEXT,
+      );
+    }
   });
 
-  it.each(
-    worstBehind.flatMap(([what, behind]) =>
-      ['color-text-primary', 'color-text-muted', 'color-accent-secondary'].map(
-        (fg) => [fg, what, behind] as const,
-      ),
-    ),
-  )('%s stays at 4.5:1 or more with %s behind the copy', (fg, _what, behind) => {
-    expect(contrastRatio(color(fg), over(behind))).toBeGreaterThanOrEqual(BODY_TEXT);
+  it('the Receive button fill (8% white over the base) keeps white text at 4.5:1 or more', () => {
+    const base = color('color-bg-base');
+    const fill = [0, 1, 2].map((i) => 0.92 * (base[i] as number) + 0.08) as unknown as Rgb;
+    expect(contrastRatio(color('color-text-primary'), fill)).toBeGreaterThanOrEqual(BODY_TEXT);
+  });
+
+  it('the hero text shadow is obsidian, not a colour glow', () => {
+    expect(tokensCss).toMatch(/--hero-text-shadow:[^;]*rgb\(6 5 10 \/ 0\.8\)/);
   });
 });
 

@@ -35,16 +35,14 @@ describe('Home hero layout', () => {
   const zIndex = (selector: string): number =>
     Number(/z-index:\s*(-?\d+)/.exec(ruleBody(shell(), selector) ?? '')?.[1]);
 
-  it('is full height on phones and desktops, within bounds', () => {
-    expect(ruleBody(shell(), '.hero')).toMatch(/min-height:\s*clamp\(540px,\s*86dvh,\s*780px\)/);
+  it('fills the viewport on phones and desktops', () => {
+    expect(ruleBody(shell(), '.hero')).toMatch(/min-height:\s*100dvh/);
   });
 
-  it('stacks backdrop < shards < scrim < copy, and only the copy takes input', () => {
+  it('stacks backdrop < shards < copy, and only the copy takes input', () => {
     expect(zIndex('.hero__backdrop')).toBeLessThan(zIndex('.hero__stage'));
-    expect(zIndex('.hero__stage')).toBeLessThan(zIndex('.hero__scrim'));
-    expect(zIndex('.hero__scrim')).toBeLessThan(zIndex('.hero__content'));
+    expect(zIndex('.hero__stage')).toBeLessThan(zIndex('.hero__content'));
     expect(ruleBody(shell(), '.hero__stage')).toMatch(/pointer-events:\s*none/);
-    expect(ruleBody(shell(), '.hero__scrim')).toMatch(/pointer-events:\s*none/);
     expect(ruleBody(css('aero-shards.css'), '.aero-shards-canvas')).toMatch(
       /pointer-events:\s*none/,
     );
@@ -63,27 +61,37 @@ describe('Home hero layout', () => {
     expect(classes('.hero > .hero__stage')).toBeGreaterThan(classes('.aero-shards'));
   });
 
-  it('feathers the scrim over the whole hero, with no inner box edge', () => {
-    expect(shell()).not.toMatch(/\.hero__content::before/);
-    const scrim = ruleBody(shell(), '.hero__scrim') ?? '';
-    expect(scrim).toMatch(/inset:\s*0/);
-    expect(scrim).toMatch(
-      /linear-gradient\(\s*to top,[\s\S]*transparent var\(--hero-scrim-rise-end\)/,
-    );
-    expect(scrim).toMatch(
-      /linear-gradient\(\s*to right,[\s\S]*transparent var\(--hero-scrim-side-end\)/,
+  it('has no scrim or dark overlay over the shards', () => {
+    expect(shell()).not.toMatch(/\.hero__scrim|\.hero__content::before|--hero-scrim/);
+  });
+
+  it('gives the title and subtitle a text shadow instead, in the body sans-serif', () => {
+    const title = ruleBody(shell(), '.hero__title') ?? '';
+    expect(title).toMatch(/font-family:\s*var\(--font-body\)/);
+    expect(title).toMatch(/letter-spacing:\s*-0\.025em/);
+    expect(title).toMatch(/line-height:\s*1\.08/);
+    expect(title).toMatch(/text-shadow:\s*var\(--hero-text-shadow\)/);
+    expect(ruleBody(shell(), '.hero .lede')).toMatch(/text-shadow:\s*var\(--hero-text-shadow\)/);
+  });
+
+  it('uses flat hero buttons: no gradient, no glow', () => {
+    expect(ruleBody(shell(), '.hero .cta-row .btn')).toMatch(/box-shadow:\s*none/);
+    for (const sel of ['.hero .cta-row .btn--primary', '.hero .cta-row .btn--secondary']) {
+      expect(ruleBody(shell(), sel) ?? '', sel).not.toMatch(/gradient|shadow-accent/);
+    }
+    expect(ruleBody(shell(), '.hero .cta-row .btn--secondary')).toMatch(
+      /border:\s*1px solid var\(--color-hero-ghost-border\)/,
     );
   });
 
-  it('reaches transparent before the hero edges on phones and desktops', () => {
-    const value = (name: string, source: string): string =>
-      new RegExp(`--${name}:\\s*([^;]+);`).exec(source)?.[1]?.trim() ?? '';
-    const phone = ruleBody(shell(), '.hero') ?? '';
-    expect(Number.parseFloat(value('hero-scrim-rise-end', phone))).toBeLessThan(100);
-    const md = /@media \(min-width: 900px\)\s*\{([\s\S]*?)\n\}/.exec(shell())?.[1] ?? '';
-    expect(value('hero-scrim-rise-end', md)).toBe('38%');
-    expect(value('hero-scrim-side-hold', md)).toBe('44rem');
-    expect(value('hero-scrim-side-end', md)).toBe('min(68rem, 92%)');
+  it('floats a transparent header over the hero on Home only', () => {
+    const home = ruleBody(shell(), '.app[data-route="landing"] .site-header') ?? '';
+    expect(home).toMatch(/position:\s*absolute/);
+    expect(home).toMatch(/background:\s*transparent/);
+    expect(home).toMatch(/border-bottom:\s*none/);
+    expect(ruleBody(shell(), '.site-header')).toMatch(
+      /background-color:\s*var\(--color-bg-surface\)/,
+    );
   });
 
   it('fades between the static and live backdrop with opacity only', () => {

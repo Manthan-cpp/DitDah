@@ -170,11 +170,11 @@
 }
 
 /*
- * Landing. The hero is full-bleed: the Home view drops its side padding and max width, and the
- * sections below keep them in .landing__body. Layers, back to front: static backdrop (glow and
- * + markers), the WebGPU stage (only when allowed, see hero-backdrop.ts), a soft overall scrim,
- * then the copy, anchored bottom-left on its own near-opaque scrim so text keeps its contrast
- * whatever passes behind it.
+ * Landing. The hero is full-bleed and fills the viewport; the Home view drops its side padding
+ * and max width, and the sections below keep them in .landing__body. Layers, back to front:
+ * static backdrop (glow and + markers), the WebGPU stage (only when allowed, see
+ * hero-backdrop.ts), then the copy, bottom-left. There is no scrim: the shards stay fully
+ * visible, and the copy carries a soft obsidian text shadow for legibility instead.
  */
 .view.view--landing {
   max-width: none;
@@ -189,22 +189,11 @@
 }
 
 .hero {
-  /* Share of obsidian in the copy's scrim. tokens.test.ts checks text contrast at this value. */
-  --hero-scrim-strength: 92%;
-  --hero-scrim-solid: color-mix(
-    in srgb,
-    var(--color-bg-base) var(--hero-scrim-strength),
-    transparent
-  );
-  --hero-scrim-rise-hold: 62%;
-  --hero-scrim-rise-end: 92%;
-  --hero-scrim-side-hold: 0%;
-  --hero-scrim-side-end: 0%;
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: clamp(540px, 86dvh, 780px);
+  min-height: 100dvh;
   overflow: hidden;
   isolation: isolate;
   background-color: var(--color-bg-base);
@@ -270,35 +259,9 @@
   opacity: 0;
 }
 
-.hero__scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  /*
-   * Two soft layers over the whole hero, both reaching transparent before any edge, so there is
-   * no seam: a fade from the bottom (the copy's rows) and a fade from the left (the copy's
-   * column). Where the copy sits, both are at --hero-scrim-solid; to the upper right they clear
-   * away so the shards show at full strength. Stops are tuned per breakpoint below.
-   */
-  background:
-    linear-gradient(
-      to top,
-      var(--hero-scrim-solid) 0%,
-      var(--hero-scrim-solid) var(--hero-scrim-rise-hold),
-      transparent var(--hero-scrim-rise-end)
-    ),
-    linear-gradient(
-      to right,
-      var(--hero-scrim-solid) 0%,
-      var(--hero-scrim-solid) var(--hero-scrim-side-hold),
-      transparent var(--hero-scrim-side-end)
-    );
-}
-
 .hero__content {
   position: relative;
-  z-index: 3;
+  z-index: 2;
   width: 100%;
   max-width: 44rem;
   padding: var(--space-6) max(var(--space-4), env(safe-area-inset-right))
@@ -311,15 +274,20 @@
 
 .hero__title {
   margin: 0 0 var(--space-2);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
   font-size: clamp(2.25rem, 5vw, 3.25rem);
   font-weight: var(--font-weight-bold);
-  line-height: 1.1;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  text-shadow: var(--hero-text-shadow);
 }
 
 .hero .lede {
   max-width: 34rem;
   margin: 0;
-  color: var(--color-text-muted);
+  color: var(--color-text-primary);
+  text-shadow: var(--hero-text-shadow);
   font-family: var(--font-body);
   font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.125rem);
   line-height: 1.55;
@@ -343,6 +311,51 @@
   width: auto;
   min-height: var(--target-min);
   padding-inline: var(--space-4);
+  font-weight: var(--font-weight-medium);
+  box-shadow: none;
+}
+
+/* Flat buttons, no gradient or glow: solid white first, a translucent outline second. */
+.hero .cta-row .btn--primary,
+.hero .cta-row .btn--primary:hover {
+  background-color: var(--color-text-primary);
+  color: var(--color-bg-base);
+  font-weight: var(--font-weight-semibold);
+}
+
+.hero .cta-row .btn--primary:hover {
+  background-color: var(--color-hero-primary-hover);
+}
+
+.hero .cta-row .btn--secondary,
+.hero .cta-row .btn--secondary:hover {
+  border: 1px solid var(--color-hero-ghost-border);
+  background-color: var(--color-hero-ghost-fill);
+  color: var(--color-text-primary);
+  text-shadow: var(--hero-text-shadow);
+}
+
+.hero .cta-row .btn--secondary:hover {
+  background-color: var(--color-hero-ghost-fill-hover);
+}
+
+/*
+ * Home only: the header floats over the hero, transparent, so the shards run to the top edge.
+ * Every other screen keeps the solid header.
+ */
+.app[data-route="landing"] .site-header {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 10;
+  border-bottom: none;
+  background: transparent;
+}
+
+.app[data-route="landing"] .site-nav__link,
+.app[data-route="landing"] .brand {
+  text-shadow: var(--hero-text-shadow);
 }
 
 .honesty-note,
@@ -704,18 +717,6 @@
 
 /* md: nav joins the header row; Talk becomes the two-device split screen. */
 @media (min-width: 900px) {
-  /*
-   * The copy is a column at most 44rem wide, so the left fade holds solid across that column
-   * and clears within the next 24rem (or by 92% of the width on narrower windows). The bottom
-   * fade becomes a light shade only.
-   */
-  .hero {
-    --hero-scrim-rise-hold: 0%;
-    --hero-scrim-rise-end: 38%;
-    --hero-scrim-side-hold: 44rem;
-    --hero-scrim-side-end: min(68rem, 92%);
-  }
-
   .site-nav {
     width: auto;
     margin-left: auto;
@@ -751,12 +752,6 @@
 
 /* lg: settings in two columns; prior art in three. */
 @media (min-width: 1200px) {
-  /* The copy moves right to meet the page container, so the scrim's solid column moves with it. */
-  .hero {
-    --hero-scrim-side-hold: calc((100vw - 72rem) / 2 + 44rem);
-    --hero-scrim-side-end: min(calc((100vw - 72rem) / 2 + 68rem), 92%);
-  }
-
   .hero__content {
     max-width: calc(44rem + (100vw - 72rem) / 2);
     padding-left: max(calc((100vw - 72rem) / 2 + var(--space-3)), env(safe-area-inset-left));

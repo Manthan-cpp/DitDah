@@ -136,7 +136,7 @@ WebGPU), ported to a plain TypeScript module and tuned to the palette. It loads 
 where the browser has WebGPU, and never with reduced motion (the system setting or the app's
 "Always reduce motion"). Everywhere else, including when WebGPU fails, the hero shows a static
 obsidian backdrop with a violet and lavender glow and faint `+` markers. The copy sits at the
-bottom left on its own scrim, so text contrast does not depend on what moves behind it. The port
+bottom left with no scrim over the shards; a soft dark text shadow keeps it legible. The port
 keeps its original licence (MIT + Commons Clause), see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ## Prior art
@@ -225,7 +225,7 @@ profile are never mirrored.
 |---|---|
 | `npm run lint` / `npm run lint:fix` | Biome check (lint, format, import order) |
 | `npm run typecheck` | Core (no DOM types), relay (Workers types), build tools, then the app |
-| `npm test` | Vitest, one run (780 tests) |
+| `npm test` | Vitest, one run (781 tests) |
 | `npm run build` | Typecheck, then production build to `dist/` with the service worker |
 | `npm run preview` | Serve `dist/` locally; the service worker registers here |
 | `npm run eval:accuracy` | Regenerate `docs/accuracy-table.md` (exits non-zero if beam search is over its 10 ms budget) |

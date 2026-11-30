@@ -57,9 +57,19 @@ describe('Home hero', () => {
 
   it('hides every decorative layer from assistive tech', async () => {
     await openHome();
-    for (const sel of ['.hero__backdrop', '.hero__stage', '.hero__scrim']) {
+    for (const sel of ['.hero__backdrop', '.hero__stage']) {
       expect(document.querySelector(sel)?.getAttribute('aria-hidden'), sel).toBe('true');
     }
+  });
+
+  it('marks the route on .app so only Home floats the header', async () => {
+    await openHome();
+    const app = document.querySelector('.app') as HTMLElement;
+    expect(app.dataset.route).toBe('landing');
+    window.location.hash = '#/settings';
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    await settle();
+    expect(app.dataset.route).toBe('settings');
   });
 
   it('keeps How it works, Who it is for, and More below the hero', async () => {

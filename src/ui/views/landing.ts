@@ -16,7 +16,6 @@ export const landingView = (): string => `
   <div class="hero" data-backdrop="static">
     <div class="hero__backdrop" aria-hidden="true">${markers}</div>
     <div class="hero__stage" data-slot="hero-stage" aria-hidden="true"></div>
-    <div class="hero__scrim" aria-hidden="true"></div>
     <div class="hero__content">
       <h1 class="hero__title" id="landing-title" tabindex="-1">One Bit, Full Voice</h1>
       <p class="lede">
