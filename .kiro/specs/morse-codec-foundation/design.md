@@ -21,8 +21,9 @@ classifier without touching the rest:
 
 ### Scope note
 
-This spec produces planning artifacts only. No source files are written here. Implementation
-happens later (Phase 5 for the codec, Phase 6 for the simulator).
+This spec was written before the code. **Status: implemented and shipped.** The interfaces below
+are the original plan; where they differ from the code, the "Implementation notes (as built)" section
+and the code are authoritative.
 
 ## Architecture
 
@@ -63,26 +64,22 @@ imports nothing from `sim`, `adapters`, or `ui`.
 
 ```text
 src/core/codec/
-├── charTable.ts        # immutable ITU-R M.1677-1 table + the one `!` extension
-├── trie.ts             # binary trie built from charTable; dot=left, dash=right
-├── textCodec.ts        # textToMorse, morseToText, normalize
-├── timing.ts           # BASELINE_UNIT_MS, encodeTiming, classifyTiming
-├── types.ts            # DecodeResult, DecodeReport, Classification, TimingElement, EncodeReport
-├── charTable.test.ts
-├── textCodec.test.ts
-└── timing.test.ts
-
+├── char-table.ts       # MORSE_TABLE: immutable ITU-R M.1677-1 table + the one `!` extension
+├── trie.ts             # binary trie built from the table; dot=left, dash=right; decodeLetter, walk, childOf
+├── text-codec.ts       # textToMorse, morseToText, normalize, UNKNOWN_CHAR
+├── timing.ts           # BASELINE_UNIT_MS, the threshold constants, encodeTiming, classifyTiming
+├── types.ts            # DecodeResult, DecodeReport, Classification, TimingElement, EncodeReport, Boundary
+├── index.ts
+└── codec.test.ts       # unit and property tests for the whole codec
 src/core/sim/
 ├── prng.ts             # Mulberry32 + gaussian (Box-Muller) helpers
 ├── models.ts           # jitter, fatigue, tremor, spasm, missedDouble (each pure, toggleable)
 ├── presets.ts          # healthy/mild/moderate/severe + PRESET_VERSION
-├── simulator.ts        # compose + clamp + emit events + ground truth; dual emission modes
-├── overlay.ts          # pure overlay-ready series for the Phase 4 debug panel
+├── simulator.ts        # compose + clamp (MIN_TIMING_MS = 20) + emit events + ground truth; dual emission modes
+├── overlay.ts          # pure overlay-ready series (no screen renders it; see Risks)
 ├── types.ts            # Preset, SimOptions, SimResult, GroundTruth, OverlaySeries
-├── prng.test.ts
-├── models.test.ts
-├── presets.test.ts
-└── simulator.test.ts
+├── index.ts
+└── sim.test.ts         # unit and property tests for the simulator
 ```
 
 ## Components and Interfaces
@@ -91,7 +88,7 @@ src/core/sim/
 
 ```typescript
 // types.ts
-export type Symbol = '.' | '-';
+export type MorseSymbol = '.' | '-';
 export type Boundary = 'intra' | 'letter' | 'word';
 
 export interface DecodeResult {
@@ -101,7 +98,7 @@ export interface DecodeResult {
 }
 
 export interface Classification {
-  symbol: Symbol;
+  symbol: MorseSymbol;
   boundary: Boundary;
 }
 
@@ -124,7 +121,7 @@ export interface DecodeReport {
 ```
 
 ```typescript
-// textCodec.ts
+// text-codec.ts
 export function normalize(text: string): string;
 export function textToMorse(text: string): EncodeReport;
 export const UNKNOWN_CHAR = '\uFFFD'; // visible placeholder; not in the character table
@@ -165,7 +162,7 @@ export interface Event {
 }
 
 export interface GroundTruthEntry {
-  symbol: Symbol;
+  symbol: MorseSymbol;
   boundaryAfter: Boundary;
 }
 
@@ -225,7 +222,7 @@ export function overlaySeries(phrase: string, options: SimOptions): OverlaySerie
 
 A single frozen record maps each supported character to its Morse code string. The table is the
 only source of truth; the trie is built from it at module load (a pure, deterministic derivation,
-not mutable state). Entries: `A`–`Z`, `0`–`9`, the 14 ITU punctuation marks listed in Requirement
+not mutable state). Entries: `A`–`Z`, `0`–`9`, the 13 ITU punctuation marks listed in Requirement
 1.2, and the single extension `!` → `-.-.--`. The ITU multiplication sign and all prosigns are
 omitted.
 
@@ -343,19 +340,32 @@ durations and gaps equal to the ideal timing sequence scaled by the unit.
 
 ## Risks / downstream notes
 
+Each risk is followed by what happened.
+
 - **Phase 7 spasm cutoff vs. severe drift.** Under `severe` (fatigue +25%, jitter σ = 0.38) a
   genuine dash can reach approximately `3 × 1.25 × 1.4 ≈ 5.25u`, which exceeds the planned Phase 7
   spasm-outlier cutoff of `4.5û`. Preset parameters here are documented with this in mind, and
   Phase 7 MUST tune its spasm cutoff (or make it relative to the dash estimate) and verify it
   against these presets so real dashes are not discarded as spasms.
+  **Resolved:** `SPASM_OUTLIER_UNITS = 6` in `src/core/normalizer/normalizer.ts`. A press over 6u is
+  still decoded as a dash but never trains the EWMA, and a test checks that no genuine
+  severe-preset dash crosses the cutoff.
 - **No silence/flush event.** The Phase 3 event stream has no explicit "silence" event, so without
   a following press the final letter/word would never commit. The classifier therefore treats
   end-of-input as a final boundary. For live use, Phase 3 will add an explicit time-advance input;
   this spec's classifier only needs the end-of-input rule.
+  **Resolved:** `createGapTracker` (`src/core/input/gap-tracker.ts`) takes `advance(now)` from the
+  Talk screen and commits letters at 3u and words at 7u. The evaluation harness still relies on the
+  end-of-input rule.
 - **Overlay rendering out of scope.** `overlay.ts` returns pure data only. Rendering the timeline
   overlay is a dependency on the Phase 4 debug panel and is not implemented in this spec.
+  **Not done:** no screen draws the overlay. The `?debug` panel shows raw events and discard
+  reasons, not the clean-versus-perturbed timeline. `overlay.ts` and its tests remain as a data
+  function only.
 - **Accuracy figures.** No accuracy percentage (e.g. a "~98%" claim) is asserted anywhere; two-key
   accuracy and mode comparisons are measured in Phase 9.
+  **Resolved:** `npm run eval:accuracy` writes `docs/accuracy-table.md`. For impaired profiles the
+  numbers are far below 98%, and all of it is synthetic input.
 
 ## Implementation notes (as built)
 

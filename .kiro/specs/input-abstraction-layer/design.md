@@ -68,7 +68,7 @@ flowchart LR
   subgraph AD["src/adapters"]
     CLK["clock.ts<br/>monotonicNow"]
     PK["input/pointer-key.ts<br/>attachPressKey"]
-    HAP["haptics.ts<br/>hapticTick"]
+    HAP["haptics/tick.ts<br/>hapticTick"]
   end
   subgraph CORE["src/core/input (pure)"]
     TYP["types.ts"]
@@ -261,7 +261,8 @@ letterCommitUnits`. This is a programming error at construction time, not live i
 computed values during live input.
 
 Internal state (closure): `unitMs`, `lastRelease: number | null`, `active: number`,
-`letterDone: boolean`, `wordDone: boolean`.
+`letterDone: boolean`, `wordDone: boolean` (as built these are one field,
+`committed: 'none' | 'letter' | 'word'`, which holds the same information).
 
 Shared helper `flush(now)` (used by `pressStarted`, `observe`, `advance`), which only runs when
 `active === 0 && lastRelease !== null`:
@@ -391,24 +392,26 @@ input-handling bug would be mistaken for expected behavior when evaluating the n
 discard is visible in the debug panel with its reason. The gap tracker resumes silence timing via
 `pressCancelled`.
 
-### Adapter: `src/adapters/haptics.ts`
+### Adapter: `src/adapters/haptics/tick.ts`
 
 ```ts
 export function hapticTick(
-  nav: Pick<Navigator, 'vibrate'> | { vibrate?: unknown } = navigator,
+  nav: Pick<Navigator, 'vibrate'> | undefined = globalThis.navigator,
   ms = 15,
 ): boolean;
 ```
 
-Returns `false` when `typeof nav.vibrate !== 'function'` or when the call throws; otherwise calls
-`nav.vibrate(ms)` and returns `true`. Return value reflects that the call was made, not that the
-device vibrated (Chrome ignores `vibrate` before sticky user activation).
+Returns `false` when `typeof nav?.vibrate !== 'function'` or when the call throws; otherwise calls
+`nav.vibrate(ms)` and returns `vibrate(ms) !== false`. A `true` result means the browser accepted the
+call, not that the device vibrated (Chrome ignores `vibrate` before sticky user activation).
 
 ### UI: view lifecycle (`src/ui/views/index.ts`, `src/ui/shell/shell.ts`)
 
 ```ts
 export interface MountContext {
   readonly inputBus: EventBus<InputEvent>;
+  readonly session: SessionStore; // added later: saved conversation and settings
+  readonly services?: Partial<AppServices>; // added later: test seams
 }
 
 export interface ViewDefinition {
@@ -421,8 +424,8 @@ export const VIEWS: Readonly<Record<RouteId, ViewDefinition>>;
 
 - `MountContext` and `ViewDefinition` live in `src/ui/views/types.ts`.
 - `mountShell(doc, ctx?)`: the second parameter is optional and defaults to
-  `{ inputBus: createEventBus<InputEvent>() }`, so existing shell tests keep calling
-  `mountShell(document)`.
+  `{ inputBus: createEventBus<InputEvent>(), session: createSessionStore({ storage: null }) }`, so
+  existing shell tests keep calling `mountShell(document)`.
 - In `show`, after `main.append(next)`, the shell calls `VIEWS[id].mount?.(next, ctx)` and stores
   the cleanup on `current` (`{ id, el, cleanup }`). In `retire`, the shell calls the cleanup first
   (synchronously, before the exit fade), so keys stop producing events the moment the view is
@@ -430,7 +433,7 @@ export const VIEWS: Readonly<Record<RouteId, ViewDefinition>>;
 - `views.test.ts` changes from `VIEWS[id]()` to `VIEWS[id].render()`.
 - `src/main.ts` creates `const inputBus = createEventBus<InputEvent>({ onListenerError: (error,
   event) => console.error('Input listener failed', error, event) })` and calls
-  `mountShell(document, { inputBus })`.
+  `mountShell(document, { inputBus, session })`.
 
 ### UI: Talk view (`src/ui/views/talk.ts`)
 
@@ -937,3 +940,26 @@ instead.
   `mountMorseKeys`.
 - **Debug panel** stays behind `?debug`; it can later also render the simulator's clean-versus-
   perturbed overlay data.
+
+## Changes after this spec was built
+
+This spec covers the input layer and the two-key Talk screen as first built. Later work changed a
+few things it describes. The code is authoritative; these are the differences that matter.
+
+- **Haptic tick moved.** It lives in `src/adapters/haptics/tick.ts` (the folder also holds the reply
+  vibration player and the optional tone). The signature is
+  `hapticTick(nav = globalThis.navigator, ms = 15): boolean`, and it returns `vibrate(ms) !== false`,
+  so a browser that refuses the call also gives `false`.
+- **`MountContext` has more in it.** It is `{ inputBus, session, services? }`, where `session` is the
+  saved conversation and settings store and `services` is a test seam for speech, the vibration
+  player, the predictor, and the clock. `src/main.ts` calls `mountShell(document, { inputBus, session })`.
+  `mountShell(document)` without a context still works, and builds an in-memory session.
+- **The bus now has a decoder on it.** Talk subscribes a streaming normalizer and beam decoder
+  (`src/core/decoder/stream.ts`) to the same bus. This spec's statement that it does not decode
+  Morse is true of this spec's scope, not of the app.
+- **The silence tracker's unit is set once.** `createGapTracker` gets the profile unit when Talk
+  mounts. Nothing calls `setUnitMs` on it while Talk is open, so a unit learned during a session
+  affects silence deadlines only after Talk is opened again. The decoder itself adapts live.
+- **Talk is much bigger.** It also holds the spoken-output banner, draft view, suggestion strip,
+  transcript, reply form, haptic panel, and (with `?demo`) the demo panel. None of that changes the
+  key, readout, or debug-panel contracts described here.

@@ -17,8 +17,9 @@ not raw millisecond timing signals.
 
 In `src/adapters/llm/**` this means (Law 1): no `timestamp`, `duration`, gap, unit estimate û,
 press count timings, or any array of numbers derived from them may appear in a prompt, request
-body, header, or log sent to the provider. Only decoded text and conversation turns. Phase 13
-adds a runtime guard and a test that fail if timing fields reach the request.
+body, header, or log sent to the provider. Only decoded text and conversation turns. The
+guard is `assertPredictionInput` in `src/core/predict/contract.ts`, backed by a structural
+import test and tests that capture real requests (see `structure.md`).
 
 ## 2. ITU-R M.1677-1 timing-unit model
 
@@ -42,7 +43,8 @@ exported constant, never a magic number in code or tests.
 - Law 4: `key-dot` / `key-dash` → symbol from `inputId` (p = 1.0); gaps adaptive.
   `key-single` / `sim-impairment` → symbol and gaps both classified from timing.
 - Core reads no clock. "Silence" (end of letter/word with no next press) is signalled by an
-  explicit time-advance input from an adapter (design detail in Phase 3).
+  explicit time-advance input from an adapter: `createGapTracker(...).advance(now)` in
+  `src/core/input/gap-tracker.ts` commits a letter at 3u and a word at 7u after release.
 
 ## 4. Character set (locked for the baseline codec)
 
@@ -65,7 +67,10 @@ exported constant, never a magic number in code or tests.
 
 ## 6. Purity and determinism
 
-- No mutable module-level state. Same inputs → same outputs, every time.
+- No mutable module-level state. Same inputs → same outputs, every time. A cache built inside a
+  factory closure is allowed only if it cannot change any output (the character LM memoizes its
+  context lookup, and `warmUpDecoder` exists to fill it; a test compares it with the unmemoized
+  lookup).
 - Every stochastic function takes an explicit seeded PRNG (e.g. Mulberry32). No `Math.random()`.
 - No `Date`, `performance`, timers, DOM, storage, or network inside `src/core/`.
 - Simulated events use the exact Phase 3 event shape, so downstream code cannot tell simulated
@@ -73,9 +78,15 @@ exported constant, never a magic number in code or tests.
 
 ## 7. Adaptive normalizer guardrails (Phase 7)
 
-- EWMA unit estimate û updates **only** on high-confidence or user-confirmed decodes, never on
+- EWMA unit estimate û (α = 0.15) updates **only** on high-confidence or user-confirmed decodes, never on
   raw presses or detected spasm outliers. Clamp û to [50 ms, 600 ms]. Population default 150 ms.
 - Ambiguous durations and gaps are passed on as ranked candidates with probabilities; they are
   never hard-collapsed before the beam decoder sees them.
 - Output haptic unit (Phase 12) is separate from and slower than the input unit û. Never reuse û
   for vibration output.
+- Spasm cutoff: a press longer than `SPASM_OUTLIER_UNITS = 6` units is still decoded as a dash but
+  never trains û. The first plan was 4.5u. Genuine dashes in the `severe` preset reach about
+  5.25u, so 4.5u would have thrown real dashes away; a test checks that none crosses 6u.
+- The silence tracker (`createGapTracker`) takes the unit once, when Talk mounts. Nothing calls its
+  `setUnitMs` while Talk is open, so a unit learned during a session reaches the silence deadlines
+  the next time Talk opens (the decoder itself adapts live).

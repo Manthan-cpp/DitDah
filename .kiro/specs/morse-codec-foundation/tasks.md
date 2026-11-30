@@ -21,9 +21,9 @@ tasks 6 onward) of plan.md.
 
 - [x] 1. Codec types and immutable ITU mapping table
   - [x] 1.1 Create codec types and the character table
-    - Create `src/core/codec/types.ts` with `Symbol`, `Boundary`, `DecodeResult`, `Classification`,
+    - Create `src/core/codec/types.ts` with `MorseSymbol` (re-used from `src/core/input`), `Boundary`, `DecodeResult`, `Classification`,
       `TimingElement`, `EncodeReport`.
-    - Create `src/core/codec/charTable.ts` as a single frozen table: `A`–`Z`, `0`–`9`, the 14 ITU
+    - Create `src/core/codec/char-table.ts` as a single frozen table: `A`–`Z`, `0`–`9`, the 13 ITU
       punctuation marks, and the one extension `!` → `-.-.--`; exclude the multiplication sign and
       all prosigns.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6_
@@ -35,7 +35,7 @@ tasks 6 onward) of plan.md.
 
 - [x] 2. Decoding trie
   - [x] 2.1 Build the decoding trie from the table
-    - Create `src/core/codec/trie.ts` building a binary trie from `charTable` (dot = left, dash =
+    - Create `src/core/codec/trie.ts` building a binary trie from `MORSE_TABLE` (dot = left, dash =
       right) at module load as a pure derivation; expose `decodeLetter(sequence)` returning a
       `DecodeResult`, with the sentinel `{ char: null, valid: false, rawSequence }` for unknown
       sequences and no throwing.
@@ -47,7 +47,7 @@ tasks 6 onward) of plan.md.
 
 - [x] 3. Text normalization and text↔Morse conversion
   - [x] 3.1 Implement normalize, textToMorse, and morseToText
-    - Create `src/core/codec/textCodec.ts` with `normalize` (uppercase, collapse whitespace runs to
+    - Create `src/core/codec/text-codec.ts` with `normalize` (uppercase, collapse whitespace runs to
       one space, trim), `textToMorse` returning an `EncodeReport` (`.`/`-`, one space between
       letters, ` / ` between words; unsupported chars collected into `skipped`), and
       `morseToText` returning a `DecodeReport` (unknown letters rendered as `UNKNOWN_CHAR` in

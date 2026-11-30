@@ -72,7 +72,7 @@ and the one-key mode. This spec produces correct raw input and raw symbol groups
   `{ kind: 'discarded', reason }`, where `reason` is one of `pointercancel`,
   `lostpointercapture`, `blur`, `hidden`, `timeout`.
 - **Discard_Policy**: The documented stuck-press policy: an interrupted press publishes no event.
-- **Haptic_Tick**: `hapticTick(nav, ms)` in `src/adapters/haptics.ts`.
+- **Haptic_Tick**: `hapticTick(nav, ms)` in `src/adapters/haptics/tick.ts`.
 - **Shell**: The app shell in `src/ui/shell/shell.ts` that swaps views on route changes.
 - **View_Definition**: `{ render(): string; mount?(root, ctx): () => void }`, one per route.
 - **Mount_Context**: `{ inputBus }`, passed by the Shell to `mount`. `inputBus` is the single

@@ -24,7 +24,9 @@ inclusion: always
 | LLM | Google Gemini (free tier), phrase suggestions only | Through the relay or the user's own key, never a bundled key |
 
 Add a runtime dependency only when a phase genuinely needs it; prefer small, dependency-free
-modules. Target production bundle < 150 KB gzipped excluding LM weights and icons.
+modules. As built there are no runtime dependencies (`package.json` has only `devDependencies`).
+Target production bundle < 150 KB gzipped excluding LM weights and icons; the measured size is in
+`docs/performance.md`.
 
 ## Commands
 
@@ -32,7 +34,8 @@ modules. Target production bundle < 150 KB gzipped excluding LM weights and icon
 - `npm run lint:fix` — apply safe fixes and formatting
 - `npm run typecheck` — core (no DOM types), then `functions/tsconfig.json` (Workers types), then `tsconfig.tools.json` (build scripts and service worker code), then the app
 - `npm test` — Vitest single run
-- `npm run build` — typecheck, then Vite production build to `dist/`
+- `npm run build` — typecheck, then Vite production build to `dist/` (a Vite plugin also writes
+  `dist/sw.js` with a content-hash cache version)
 - `npm run eval:accuracy` — regenerate `docs/accuracy-table.md` (also run by the accuracy-auditor hook)
 - `npm run eval:tune` — sweep decoder/normalizer settings on the dev corpus, writes `docs/tuning.md` (~30 s)
 - `npm run build:icons` — regenerate `public/icons/*` (PNG encoder in `scripts/make-icons.ts`)
@@ -49,8 +52,9 @@ contains a `.ts` file (plain `tsc` would fail with TS18003, "No inputs were foun
 
 **Law 1 — Timing never reaches the LLM.** `timestamp`, `duration`, gaps, the EWMA unit û, and any
 other raw timing value MUST NEVER be serialized into an LLM prompt or request, in any phase, for
-any feature. The LLM receives decoded UTF-8 text and conversation turns only. Phase 13 enforces
-this with a runtime guard and a unit test. Reason: Morse timing → text is a statistical signal
+any feature. The LLM receives decoded UTF-8 text and conversation turns only. `assertPredictionInput`
+(`src/core/predict/contract.ts`) enforces this at runtime, a structural test forbids the imports,
+and request-capture tests check what is actually sent. Reason: Morse timing → text is a statistical signal
 problem; LLMs reason over tokens, not millisecond time series.
 
 **Law 2 — `src/core/` is pure.** Codec, simulator, normalizer, decoder, and evaluation logic are
@@ -76,7 +80,8 @@ and network live in `src/adapters/`. Enforced by:
 unseeded `Math.random()` in core simulation or evaluation.
 
 **Law 6 — Local-first.** Encode, decode, calibration, TTS, vibration, and persistence run fully
-offline. Only Phase 13 phrase prediction may use the network.
+offline. Only phrase prediction (`/api/predict` or the user's own key) uses the network; the service
+worker never touches `/api/`.
 
 **Law 7 — Explicit confirmation.** No AI prediction is spoken or sent without user visibility and
 the confirmation appropriate to its layer. LLM suggestions require an explicit accept.

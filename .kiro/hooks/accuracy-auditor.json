@@ -3,7 +3,7 @@
   "hooks": [
     {
       "name": "accuracy-auditor",
-      "description": "Regenerates docs/accuracy-table.md by running the evaluation harness (npm run eval:accuracy) whenever a TypeScript file under src/core/ is saved, so the accuracy table never goes stale relative to the codec, simulator, normalizer, or decoder. Kiro hooks fire on file save and tool use, not on git commits, so this runs on save; a failing run (e.g. decoder latency over budget) is reported back to the agent. Runtime target: under 5 s.",
+      "description": "Regenerates docs/accuracy-table.md by running the evaluation harness (npm run eval:accuracy) whenever a TypeScript file under src/core/ is saved, so the accuracy table never goes stale relative to the codec, simulator, normalizer, or decoder. Kiro hooks fire on file save and tool use, not on git commits, so this runs on save; a failing run (the script exits non-zero when the worst beam-search time per word reaches 10 ms) is reported back to the agent. It takes roughly 3 to 5 s on the development machine. It does not regenerate docs/performance.md; that is npm run perf:report.",
       "trigger": "PostFileSave",
       "matcher": "src[\\\\/]core[\\\\/].*\\.ts$",
       "action": {

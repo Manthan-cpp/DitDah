@@ -12,7 +12,8 @@ a switch press, or a blink. The user taps Morse code. DitDah decodes it, speaks 
 conversation partner, and sends the partner's reply back as vibration. It runs on an ordinary
 phone browser with no extra hardware.
 
-It resurrects Morse code (1844; retired from commercial maritime use in 1999) and adds the
+It resurrects Morse code (first public telegraph message 1844; no longer a required international maritime
+distress mode since 1 February 1999) and adds the
 AI layer earlier Morse-accessibility projects never built.
 
 ## Decoding pipeline (three layers, in order)
@@ -34,25 +35,39 @@ AI layer earlier Morse-accessibility projects never built.
 ## Honest framing (mandatory in UI copy, docs, demo, and chat)
 
 - DitDah is **"AI-assisted texting rate, not real-time."** Never call it real-time or
-  conversation-speed. Raw Morse is roughly 6–15 WPM depending on impairment; the target is
-  roughly 2–3x raw Morse with AI assistance, and only once Phase 9 measures it.
+  conversation-speed. No words-per-minute figure is claimed: typing speed has not been measured with real
+  users, and the evaluation harness measures decoding accuracy, not speed. Any speed-up from
+  phrase suggestions is unmeasured. The only live figure is the demo overlay's count of taps
+  saved, which counts taps and says nothing about rate.
 - Never present an accuracy number that has not been produced by the evaluation harness
-  (`docs/accuracy-table.md`). In particular, do not cite "~98%+" 2-key accuracy as measured
-  until Phase 9 measures it.
+  (`docs/accuracy-table.md`). The table is in. Calibrated two-key accuracy is far from "~98%" for impaired profiles, and
+  calibrated two-key beam search does not beat the fixed baseline on character accuracy; its
+  gains show with an uncalibrated start and with one-key (full-timing) input. Quote the table,
+  not a round number. The LLM stage has no accuracy or speed figure at all.
 - The impaired-user timing data is **synthetic** (Phase 6 simulator), because no public dataset
   exists. Say so plainly and present the simulator as a reusable contribution.
 
 ## Prior art (disclose; never imply DitDah is first)
 
-- **MIO** (Durham University, 2022) — Android vibrotactile Morse interface, 3-button keypad,
-  200 ms / 600 ms vibration, tested with 2 deafblind participants. Fixed timing, no AI.
-- **Samsung Good Vibes** (2019) — two-way vibrotactile Morse accessibility feature.
-- **Project-Morse** (HackUTD 2019) — Morse ↔ text ↔ voice ↔ vibration for deafblind users. Its
-  "What's Next" proposed ML phrase suggestions; nobody finished that. DitDah builds that layer.
-- **Arato et al.** (2014) — one deafblind user, Morse-Braille hybrid, 10–15 chars/min.
-- **SpeakFaster** (Google, *Nature Communications*, 2024) — LLM expansion of typed initials for
-  ALS eye-gaze users; 57% fewer motor actions in simulation, 29–60% faster in lab/field tests.
-  DitDah ports this mechanism from eye-gaze typing to Morse tapping.
+Each entry below was checked against its primary source (Nov 2026).
+
+- **MIO** (Kutner and Hadzidedic, Durham University; IEEE Haptics Symposium 2022, arXiv
+  2205.04802) — Android vibrotactile Morse interface, 3-button keypad (dot, square, dash),
+  200 ms dot and 600 ms dash vibration, evaluated with 2 deafblind participants. Fixed timing, no
+  AI.
+- **Samsung Good Vibes** (2019) — two-way vibrotactile Morse app with one interface for the
+  deafblind user and one for a sighted user. Known here only through the MIO paper, which found
+  no published usability study of it.
+- **Project-Morse** (HackUTD IV, December 2019, Devpost) — Morse, text, voice, and vibration for
+  deafblind users. Its "What's Next" proposed machine learning for "suggestive simplifications"
+  of common phrases. DitDah builds that kind of layer.
+- **Arato et al.** (2014, ICCHP, Springer) — one Hungarian deafblind person, SMS on an Android
+  phone, Morse and Braille on vibration. Per the MIO paper, about 15 characters per minute for
+  known text and 10 for unknown text.
+- **SpeakFaster** (Google, *Nature Communications*, 2024) — an LLM expands highly abbreviated
+  text for eye-gaze typists with ALS. 57% fewer motor actions than a predictive keyboard in
+  offline simulation; text entry 29–60% faster in lab and field tests with two ALS users.
+  DitDah applies the expansion idea to Morse tapping. Those figures are theirs, not DitDah's.
 
 ## Ethics
 

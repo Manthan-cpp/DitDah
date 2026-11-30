@@ -6,8 +6,12 @@ fileMatchPattern: ["src/ui/**", "src/adapters/**", "index.html", "**/*.css"]
 # Accessibility Rules
 
 The people this tool is for may not see well, may not hear, and may not move precisely.
-These rules are requirements, not polish. Phase 17 audits every screen against them; anything
-that fails is fixed in that phase, not logged as a known issue.
+These rules are requirements, not polish. Every screen was audited against them and they are now
+checked by tests: `src/ui/a11y.test.ts` (landmarks, names, keyboard order, announcements, reduced
+motion), `src/ui/a11y-styles.test.ts` (touch targets, focus rings, reduced-motion coverage, text
+size), and `src/ui/styles/tokens.test.ts` (contrast, colour-vision simulation). A failure is fixed in
+source, not logged as a known issue. **Not verified:** no real screen reader (NVDA, VoiceOver,
+TalkBack) or switch device has been run against the app.
 
 ## Touch targets
 
@@ -21,6 +25,8 @@ that fails is fixed in that phase, not logged as a known issue.
 - Body text: at least **4.5:1** against its actual background.
 - Large text and icons / non-text UI: at least **3:1**.
 - Check measured, rendered token pairs, not assumptions.
+- Borders of inputs, ghost buttons, and progress steps use `--color-border-control` (3:1 or more on
+  every surface). `--color-border-subtle` measured 1.27–1.57:1, so it is for decoration only.
 - Dot (amber/brass) vs. Dash (muted teal) must be verified distinguishable under protanopia and
   deuteranopia simulation.
 
@@ -37,21 +43,27 @@ that fails is fixed in that phase, not logged as a known issue.
 - Landmarks: `header`, `nav`, `main`.
 - Route changes update `document.title`, move focus to the new view's heading, and announce via an
   `aria-live="polite"` region.
-- New decoded messages and calibration prompts announce via `aria-live="polite"`. Use
+- New decoded messages and calibration prompts announce via `aria-live="polite"`. The transcript
+  list itself is not live; a separate visually hidden polite region announces only new turns, and
+  only one side of the split screen announces. Use
   `aria-live="assertive"` only for critical errors.
 - The "Skip calibration" action must be reachable and announced, not only visually obvious.
 
 ## Keyboard and switch access
 
 - Every control is reachable and operable with Tab / Shift+Tab / Enter / Space, in a logical order.
-- No keyboard traps (including modals and the calibration overlay).
+- No keyboard traps (including modals and the calibration overlay). Escape closes the privacy
+  panel and the reset question without acting.
 - Focus indicator always visible on keyboard focus; never `outline: none` without a replacement.
   Focus rings transition in over `--duration-fast`; they never snap or get suppressed.
 
 ## Motion
 
-- Every animation and transition respects `prefers-reduced-motion: reduce`, handled once
-  centrally in the token/base layer (remove translate/scale; at most an opacity cross-fade).
+- Every animation and transition respects `prefers-reduced-motion: reduce` and the app's own
+  "Always reduce motion" setting (`prefs.reduceMotion`, `<html data-motion="reduce">`, set by
+  `src/ui/motion-pref.ts`), handled once centrally in the token/base layer (remove
+  translate/scale; at most an opacity cross-fade). The vibration pulse has no transition on
+  purpose: it must follow the vibration exactly.
 - Animate only `transform`, `opacity`, and non-layout colour properties.
 
 ## Feedback channels

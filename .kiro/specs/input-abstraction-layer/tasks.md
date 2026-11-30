@@ -123,8 +123,8 @@ No task adds a Morse character table, trie, or letter decoding.
     - `Clock` type and `monotonicNow = () => performance.now()`; test spies on `performance.now`
     - _Requirements: 13.1_
 
-  - [x] 7.2 Implement `src/adapters/haptics.ts` with unit tests `src/adapters/haptics.test.ts`
-    - `hapticTick(nav = navigator, ms = 15)`; tests for present (called with 15, true), absent
+  - [x] 7.2 Implement `src/adapters/haptics/tick.ts` with unit tests `src/adapters/haptics/tick.test.ts`
+    - `hapticTick(nav = globalThis.navigator, ms = 15)`; tests for present (called with 15, true), absent
       (false), and throwing (false) `vibrate`
     - _Requirements: 19.1, 19.2_
 
@@ -170,7 +170,7 @@ No task adds a Morse character table, trie, or letter decoding.
 
 - [x] 9. View mount lifecycle and app-level bus
   - [x] 9.1 Add the view definition type and convert the view table
-    - Create `src/ui/views/types.ts` with `MountContext { inputBus }` and
+    - Create `src/ui/views/types.ts` with `MountContext { inputBus }` (later extended with `session` and `services`) and
       `ViewDefinition { render; mount? }`
     - Change `VIEWS` in `src/ui/views/index.ts` to `Record<RouteId, ViewDefinition>` wrapping the
       existing template functions as `render`

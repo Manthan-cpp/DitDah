@@ -42,3 +42,13 @@ decision, not an oversight.
 - Verification on real phones: offline install, vibration of short pulses on Android, and
   screen readers (VoiceOver, TalkBack, NVDA). Automated checks cover structure and contrast
   only.
+## Known limitations in what is built
+
+- **Silence deadlines do not follow the learned rhythm during a session.** The tracker that
+  commits a letter after 3 units of silence and a word after 7 takes its unit when Talk opens.
+  The decoder adapts live, but the silence deadlines pick up the new unit only the next time Talk
+  is opened. The tracker has a `setUnitMs` method that nothing calls yet.
+- **The simulator's timeline overlay has no screen.** `src/core/sim/overlay.ts` produces the data
+  for a clean-versus-perturbed timeline, and nothing draws it.
+- **Phrase suggestions have no measured effect.** The only live figure is the demo overlay's count
+  of taps saved by accepted suggestions.

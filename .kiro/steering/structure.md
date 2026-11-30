@@ -9,17 +9,22 @@ inclusion: always
 ```text
 /
 ├── plan.md, design.md, system-design.md   # authoritative planning docs (stay at root)
-├── LICENSE                                 # MIT
-├── index.html                              # Vite entry (created in Phase 2, not before)
+├── README.md, LICENSE                      # overview and setup; MIT
+├── index.html, vite.config.ts              # Vite entry and config (service worker plugin)
+├── package.json, biome.json, tsconfig*.json, vitest.config.ts, wrangler.toml, .env.example
+├── public/          # copied into dist/: manifest.webmanifest, icons/, _headers
 ├── src/
 │   ├── core/        # PURE TypeScript. Zero DOM, browser globals, timers, or network (Law 2)
-│   ├── adapters/    # Thin shells over browser/OS APIs: pointer input, clock, TTS,
-│   │   │            # vibration, storage (SessionStore), BroadcastChannel
-│   │   └── llm/     # Phase 13 Gemini client (dsp-conventions.md applies here: Law 1)
+│   ├── adapters/    # Thin shells over browser/OS APIs: pointer input, clock, TTS, vibration,
+│   │   │            # storage (SessionStore), BroadcastChannel, connectivity, service worker
+│   │   │            # registration
+│   │   └── llm/     # Gemini client (dsp-conventions.md applies here: Law 1)
+│   ├── sw/          # service worker template and precache list (stamped at build)
 │   └── ui/          # Views, components, styles, design tokens
-├── functions/       # Cloudflare Pages Functions — Phase 13 stateless Gemini relay only
-├── docs/            # Generated artifacts (e.g. docs/accuracy-table.md from Phase 9)
-├── scripts/         # Small Node build/check scripts (e.g. typecheck-core.mjs)
+├── functions/       # Cloudflare Pages Functions: the stateless Gemini relay only
+├── docs/            # accuracy-table.md, performance.md, tuning.md (generated); roadmap.md,
+│                    # kiro-usage.md (written)
+├── scripts/         # Node scripts: eval, tune, build:lm, perf report, icons, PWA verify, Vite plugin
 └── .kiro/           # steering/, specs/, hooks/ — tracked in git, graded by judges
 ```
 
@@ -36,12 +41,12 @@ ui  ─────────────────▶  core
 - `adapters` may import `core` types and functions; never `ui`.
 - `ui` composes adapters and core. Morse tables and decoding logic never live in `ui`.
 
-## Planned module map (filled in by the phase that builds each)
+## Module map (as built; the first column is the plan's phase that built it)
 
 | Phase | Module | Location |
 |---|---|---|
 | 1 | Design tokens, motion primitives | `src/ui/styles/` |
-| 1 | Throwaway design preview (`npm run preview:design`; removed once real screens exist) | `src/ui/preview/` |
+| 1 | Design-token preview page (`npm run preview:design`). Kept as a dev-only page; it is not in the production build | `src/ui/preview/` |
 | 2 | Route table + pure `resolveHash` | `src/ui/router/routes.ts` |
 | 2 | `hashchange` listener, canonical-hash rewriting | `src/ui/router/hash-router.ts` |
 | 2 | Shell: nav, view swap, title, focus, live announcer | `src/ui/shell/shell.ts` |
@@ -49,7 +54,7 @@ ui  ─────────────────▶  core
 | 2 | Buttons/cards; shell and view layout | `src/ui/styles/components.css`, `src/ui/styles/shell.css` |
 | 3 | Input event type, pub/sub bus, gap tracker (silence flush), symbol draft | `src/core/input/` |
 | 3 | Press-key adapter (pointer + Space/Enter, capture, discard policy) | `src/adapters/input/pointer-key.ts` |
-| 3 | Monotonic clock, haptic tick | `src/adapters/clock.ts`, `src/adapters/haptics.ts` |
+| 3 | Monotonic clock, haptic tick | `src/adapters/clock.ts`, `src/adapters/haptics/tick.ts` |
 | 4 | Dot/Dash keys, input readout + gap bar, debug panel (`?debug`) | `src/ui/components/` |
 | 5 | ITU table (`char-table.ts`), trie, text codec, fixed-timing classifier (`timing.ts`) | `src/core/codec/` |
 | 6 | Mulberry32 + Box-Muller PRNG, five impairment models, versioned presets, `simulate`, overlay data | `src/core/sim/` |
@@ -68,7 +73,7 @@ ui  ─────────────────▶  core
 | 13 | Stateless Gemini relay (Pages Function), rate limiter, `.env.example`, `wrangler.toml` | `functions/` |
 | 13 | Suggestion strip (tap to accept; "Offline — Manual Morse Active") | `src/ui/components/suggestion-strip.ts` |
 | 14 | Session state: profile, prefs, draft, turns (ring buffer of 200), connectivity; pure reducer | `src/core/session/` |
-| 14 | Session store (validated localStorage, debounced), BroadcastChannel sync, `?role=` | `src/adapters/storage/`, `src/adapters/sync/` |
+| 14 | Session store (validated localStorage, debounced), BroadcastChannel sync, `?role=` | `src/adapters/storage/`, `src/adapters/sync/`, `src/adapters/connectivity.ts` |
 | 14 | Browser services (speech, player, predictor, clock), Talk wiring and effects | `src/ui/services.ts`, `src/ui/views/talk*.ts` |
 | 15 | Demo tools (`?demo`): live telemetry overlay, blindfold toggle, reset confirm; ephemeral `session.demo` slice | `src/ui/telemetry.ts`, `src/ui/components/demo-panel.ts`, `src/core/session/` |
 | 17 | Accessibility audits (DOM and stylesheet), "Always reduce motion" setting | `src/ui/a11y.test.ts`, `src/ui/a11y-styles.test.ts`, `src/ui/motion-pref.ts` |
@@ -109,14 +114,21 @@ ui  ─────────────────▶  core
   per-IP rate limit in memory (add a Cloudflare rate-limiting rule for a hard cap). See
   `functions/README.md`. `wrangler.toml` holds only non-secret project settings.
 - Gemini model names change often. The relay reads `GEMINI_MODEL`; the default in
-  `src/core/predict/prompt.ts` must be re-checked against Google's current model list before deploy.
-- Nothing else deployment-related exists yet.
+  `src/core/predict/prompt.ts` must be re-checked against Google's current model list before deploy. Checked 30 Nov 2026:
+  `gemini-3.5-flash-lite` is listed as Stable on aistudio.google.com/docs/models. Whether the free
+  tier covers it was not checked.
+- **PWA files:** `public/manifest.webmanifest`, `public/icons/`, and `public/_headers` are copied
+  into `dist/`; `scripts/vite-pwa-plugin.ts` writes `dist/sw.js`. `npm run verify:pwa` checks the
+  result after a build. At the time of writing no live deployment exists; deploying is a separate
+  step (see `README.md`).
 
 ## Design notes recorded for later phases
 
 - **Silence flush (built):** `createGapTracker` in `src/core/input/gap-tracker.ts` turns silence
   into letter (3u) and word (7u) commits via `advance(now)`; the Talk readout drives it per frame.
-  The normalizer will call `setUnitMs`. Contract: `.kiro/specs/input-abstraction-layer/`.
+  **Known limitation:** nothing calls the tracker's `setUnitMs` while Talk is open. Silence
+  deadlines use the profile unit read when Talk mounts; the unit learned during a session is saved
+  to the profile and reaches the tracker the next time Talk opens. Contract: `.kiro/specs/input-abstraction-layer/`.
 - **App input bus:** `src/main.ts` creates one bus, passed to views as `ctx.inputBus`. Decoding
   stages subscribe to it; they must not create their own.
 - **Debug mode:** add `?debug` before the hash (`/?debug#/talk`) to show the raw event panel.
