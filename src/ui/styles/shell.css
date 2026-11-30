@@ -152,7 +152,7 @@
 
 /*
  * Landing. The hero is full-bleed and fills the viewport; the Home view drops its side padding
- * and max width, and the sections below keep them in .landing__body. Layers, back to front:
+ * and max width. Below the hero, .landing__body is deliberately empty space. Layers, back to front:
  * static backdrop (glow and + markers), the WebGPU stage (only when allowed, see
  * hero-backdrop.ts), then the copy, bottom-left. There is no scrim: the shards stay fully
  * visible, and the copy carries a soft obsidian text shadow for legibility instead.
@@ -163,10 +163,8 @@
 }
 
 .landing__body {
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 0 max(var(--space-2), env(safe-area-inset-right)) 0
-    max(var(--space-2), env(safe-area-inset-left));
+  /* Intentionally empty: quiet room under the hero before the page ends. */
+  min-height: 40vh;
 }
 
 .hero {
@@ -679,11 +677,6 @@
 
   .site-header__inner {
     padding-top: 0;
-  }
-
-  .landing__body {
-    padding-left: max(var(--space-3), env(safe-area-inset-left));
-    padding-right: max(var(--space-3), env(safe-area-inset-right));
   }
 
   .hero__content {

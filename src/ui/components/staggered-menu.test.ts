@@ -121,10 +121,15 @@ describe('staggered menu', () => {
     expect(toggle().getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('keeps Calibrate, About, and GitHub as secondary links', async () => {
+  it('keeps Calibrate, Talk, About, and GitHub as secondary links', async () => {
     await openApp();
     const more = [...panel().querySelectorAll('.sm-more-link')].map((a) => a.getAttribute('href'));
-    expect(more).toEqual(['#/calibrate', '#/about', 'https://github.com/Manthan-cpp/DitDah']);
+    expect(more).toEqual([
+      '#/calibrate',
+      '#/talk',
+      '#/about',
+      'https://github.com/Manthan-cpp/DitDah',
+    ]);
     const gh = panel().querySelector('a[target="_blank"]');
     expect(gh?.getAttribute('rel')).toBe('noopener noreferrer');
     expect(gh?.textContent).toContain('opens in a new tab');

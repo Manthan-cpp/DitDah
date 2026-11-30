@@ -238,14 +238,19 @@ describe('keyboard and switch access', () => {
     ['/#/', '#/transmit'],
     ['/#/', '#/receive'],
     ['/#/', '#/talk'],
-  ])('%s has a reachable, named link to %s', async (page, target) => {
-    await open(page);
-    const link = reachable(document).find(
-      (e) => e.getAttribute('href') === target && !e.classList.contains('site-nav__link'),
-    );
-    expect(link, target).toBeDefined();
-    expect(accessibleName(link as HTMLElement).length).toBeGreaterThan(0);
-  });
+  ])(
+    '%s has a reachable, named link to %s (on the page or in the open menu)',
+    async (page, target) => {
+      await open(page);
+      // Calibrate, Talk, and About live in the menu's More links on Home now.
+      (document.getElementById('menu-toggle') as HTMLElement).click();
+      const link = reachable(document).find(
+        (e) => e.getAttribute('href') === target && !e.classList.contains('site-nav__link'),
+      );
+      expect(link, target).toBeDefined();
+      expect(accessibleName(link as HTMLElement).length).toBeGreaterThan(0);
+    },
+  );
 
   it('settings controls are all reachable and none is trapped', async () => {
     await open('/#/settings');

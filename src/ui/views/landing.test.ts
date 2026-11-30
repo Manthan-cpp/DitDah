@@ -74,12 +74,12 @@ describe('Home hero', () => {
     expect(app.dataset.route).toBe('settings');
   });
 
-  it('keeps How it works, Who it is for, and More below the hero', async () => {
+  it('leaves the space below the hero empty', async () => {
     await openHome();
-    const below = [...document.querySelectorAll('.view--landing .landing__body h2')].map(
-      (h) => h.textContent,
-    );
-    expect(below).toEqual(['How it works', 'Who it is for', 'More']);
-    expect(document.querySelector('.hero .landing__body')).toBeNull();
+    const body = document.querySelector('.view--landing .landing__body') as HTMLElement;
+    expect(body).not.toBeNull();
+    expect(body.children).toHaveLength(0);
+    expect(body.textContent?.trim()).toBe('');
+    expect(document.querySelectorAll('.view--landing h2')).toHaveLength(0);
   });
 });

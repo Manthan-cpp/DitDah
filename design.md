@@ -297,7 +297,8 @@ _End of design.md. Implemented starting in plan.md Phase 1, enforced throughout 
   "Close", the plus turns into a cross). Opening sweeps a lavender layer, then a violet layer,
   then a white panel in from the right (full width up to 1024 px, `clamp(260px, 38vw, 420px)`
   above), and the uppercase links rise in one after another with 01 to 04 numbering. Calibrate,
-  About, and GitHub sit at the foot under "More".
+  Talk, About, and GitHub sit at the foot under "More". Home has nothing below the hero: that space
+  is left empty on purpose.
 - **Colours:** obsidian text on white, electric violet for the current page (with an underline),
   hover, numbers, and "More" (7:1 on white; `--color-menu-accent`). The focus ring on the sheet is
   obsidian.

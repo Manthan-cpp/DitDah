@@ -29,48 +29,7 @@ export const landingView = (): string => `
     </div>
   </div>
 
-  <div class="landing__body">
-
-  <section class="section" aria-labelledby="how-title">
-    <h2 id="how-title">How it works</h2>
-    <ol class="steps">
-      <li class="card step">
-        <h3 class="card__title">1. You tap</h3>
-        <p class="card__body">Short press for a dot, the second key for a dash. DitDah learns your own
-        rhythm instead of expecting perfect timing.</p>
-      </li>
-      <li class="card step">
-        <h3 class="card__title">2. DitDah decodes</h3>
-        <p class="card__body">Timing is turned into letters on your device, with error correction
-        for slips. Optional phrase suggestions can finish a sentence from a few letters, only when
-        you accept them.</p>
-      </li>
-      <li class="card step">
-        <h3 class="card__title">3. Two-way conversation</h3>
-        <p class="card__body">Your partner hears each word as it is decoded. Their short reply comes
-        back to you as Morse vibration.</p>
-      </li>
-    </ol>
-  </section>
-
-  <section class="section" aria-labelledby="who-title">
-    <h2 id="who-title">Who it is for</h2>
-    <p>
-      People who are deafblind, and people with severe motor impairment such as ALS or locked-in
-      syndrome, who can reliably control a single input. It runs in an ordinary phone browser with
-      no extra hardware, and the core works offline.
-    </p>
-  </section>
-
-  <section class="section" aria-labelledby="more-title">
-    <h2 id="more-title">More</h2>
-    <div class="cta-row">
-      <a class="btn btn--ghost" href="#/calibrate">Calibrate my rhythm first</a>
-      <a class="btn btn--ghost" href="#/talk">Both directions on one screen</a>
-      <a class="btn btn--ghost" href="#/about">About DitDah and accessibility</a>
-    </div>
-  </section>
-  </div>
+  <div class="landing__body" aria-hidden="true"></div>
 `;
 
 /** Home: the hero's backdrop (static, or WebGPU shards when allowed). */
