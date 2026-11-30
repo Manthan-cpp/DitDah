@@ -80,12 +80,15 @@ ui  ─────────────────▶  core
 | 18 | Web manifest, icons, `_headers` | `public/manifest.webmanifest`, `public/icons/`, `public/_headers` |
 | 18 | Service worker template (stamped at build with a content-hash cache version and the precache list), registration (production only) | `src/sw/`, `scripts/vite-pwa-plugin.ts`, `src/adapters/pwa/register.ts` |
 | 18 | Build helpers: icon generator, PWA verifier, `tsconfig.tools.json`, `vite.config.ts` | `scripts/make-icons.ts`, `scripts/verify-pwa.ts` |
+| — | Transmit (Morse → English: keys, decoding, suggestions, speech) and Receive (English → Morse: reply, live Morse preview, vibration) built from shared conversation parts; Talk uses the same parts | `src/ui/views/conversation.ts`, `src/ui/views/transmit.ts`, `src/ui/views/receive.ts`, `src/ui/components/morse-preview.ts` |
 | 19 | Decoder warm-up (pure; app runs it when idle), LM lookup memo, performance report | `src/core/decoder/warmup.ts`, `src/core/decoder/char-lm.ts`, `scripts/perf-report.ts`, `docs/performance.md` |
 | — | Deferred one-key mode and unbuilt items | `docs/roadmap.md` |
 
 ## Routing
 
-- Hash-based: `#/`, `#/calibrate`, `#/talk`, `#/settings`, `#/about`. Non-canonical hashes
+- Hash-based: `#/`, `#/calibrate`, `#/transmit`, `#/receive`, `#/talk`, `#/settings`, `#/about`.
+  The header nav (`NAV_ORDER`) shows Home, Transmit, Receive, and Settings; Calibration, About, and
+  Talk are linked from Home (and Settings). Non-canonical hashes
   (case, trailing slashes, query strings) are rewritten with `history.replaceState`; unknown
   `#/…` paths show Home and announce "Page not found". Plain anchors like `#main` are not routes.
 - The skip link is handled in `shell.ts` (it focuses the current view's `<h1>`), because its
@@ -93,6 +96,9 @@ ui  ─────────────────▶  core
 - Talk has one page heading plus two panes: "Your messages" (history, decoded words, suggestions,
   reply vibration, keys) and "Partner view" (spoken banner, history, reply box). From 900px both
   show side by side (single-device split screen). Below that only your side shows.
+- **Transmit and Receive** share one session. Speech runs on Transmit and reply vibration on
+  Receive, so on one phone the person tapping hands it over for the reply. Two tabs, one on each,
+  stay in step through `BroadcastChannel` like the Talk roles do.
 - **Two-device demo, no network:** open `/?role=sender#/talk` in one tab and `/?role=partner#/talk`
   in another. Each tab builds and shows only its side, and the conversation is mirrored through
   `BroadcastChannel` (same machine, works offline). Speech plays on the partner tab; the reply is

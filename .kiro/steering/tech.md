@@ -10,7 +10,7 @@ inclusion: always
 |---|---|---|
 | Language | TypeScript 7 (strict) | `noUncheckedIndexedAccess`, `verbatimModuleSyntax` on |
 | Build / dev server | Vite 8 | Vanilla SPA. **No UI framework** (no React/Vue/Svelte) |
-| Routing | Hash-based view switching (`#/`, `#/calibrate`, `#/talk`, `#/settings`, `#/about`) | Works on static hosting and under a service worker with no rewrites |
+| Routing | Hash-based view switching (`#/`, `#/calibrate`, `#/transmit`, `#/receive`, `#/talk`, `#/settings`, `#/about`) | Works on static hosting and under a service worker with no rewrites |
 | Tests | Vitest 5, always `vitest --run` (never watch mode) | `npm test` |
 | DOM tests | happy-dom (dev only), opted into per file | Shell focus/title/announcement tests |
 | Node scripts | tsx (dev only) | Runs `scripts/*.ts` against the TypeScript core (eval, tuning, LM build) |

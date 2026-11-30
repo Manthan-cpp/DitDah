@@ -36,7 +36,12 @@ language model, and SpeakFaster-style LLM phrase expansion that the user must ac
 
 - **Calibrate** (`#/calibrate`): a short tap exercise learns the person's base unit. It can be
   skipped; DitDah then starts at the standard 150 ms and adapts as they tap.
-- **Talk** (`#/talk`): large Dot and Dash keys (pointer, touch, or Space and Enter when focused).
+- **Transmit** (`#/transmit`, Morse to English): large Dot and Dash keys, live decoding, phrase
+  suggestions, and speech.
+- **Receive** (`#/receive`, English to Morse): type a reply, see its exact Morse as you type, and
+  feel it as vibration with a synchronized pulse and optional tone. Both tabs share one
+  conversation.
+- **Talk** (`#/talk`): both directions on one screen. Large Dot and Dash keys (pointer, touch, or Space and Enter when focused).
   Words are decoded as the person taps, shown with a dashed underline and a "?" icon when
   confidence is low, and spoken incrementally with the browser's speech synthesis. The
   partner's typed reply plays back as vibration, with a synchronized on-screen pulse and an
@@ -209,7 +214,7 @@ profile are never mirrored.
 |---|---|
 | `npm run lint` / `npm run lint:fix` | Biome check (lint, format, import order) |
 | `npm run typecheck` | Core (no DOM types), relay (Workers types), build tools, then the app |
-| `npm test` | Vitest, one run (704 tests) |
+| `npm test` | Vitest, one run (731 tests) |
 | `npm run build` | Typecheck, then production build to `dist/` with the service worker |
 | `npm run preview` | Serve `dist/` locally; the service worker registers here |
 | `npm run eval:accuracy` | Regenerate `docs/accuracy-table.md` (exits non-zero if beam search is over its 10 ms budget) |

@@ -105,7 +105,7 @@ describe('calibration flow', () => {
     (h.root.querySelector('[data-action="skip"]') as HTMLButtonElement).click();
     expect(h.session.getState().profile).toMatchObject({ unitMs: 150, calibrated: false });
     expect(h.text('[data-part="result-title"]')).toBe('Using the standard rhythm');
-    expect(h.root.querySelector('a[href="#/talk"]')).not.toBeNull();
+    expect(h.root.querySelector('a[href="#/transmit"]')).not.toBeNull();
   });
 
   it('can calibrate again after finishing', () => {

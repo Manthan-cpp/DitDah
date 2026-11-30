@@ -429,3 +429,139 @@ describe('settings', () => {
     expect(byok.get()).toBeNull();
   });
 });
+
+describe('Transmit and Receive tabs', () => {
+  const go = async (hash: string): Promise<void> => {
+    window.location.hash = hash;
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    await settle(60);
+  };
+  const type = (value: string): HTMLInputElement => {
+    const input = document.querySelector('.view--receive #reply-input') as HTMLInputElement;
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+    return input;
+  };
+  const send = (): void =>
+    (document.querySelector('.view--receive .reply') as HTMLFormElement).requestSubmit();
+
+  it('Transmit decodes taps into words, speaks them, and shows them in the banner', async () => {
+    const { f, session, inputBus } = await open('/#/transmit');
+    expect(document.querySelectorAll('.view--transmit .morse-key')).toHaveLength(2);
+    expect(document.querySelector('.view--transmit [data-slot="readout"]')?.children.length).toBe(
+      1,
+    );
+    tapPhrase(inputBus, 'I NEED WATER', f.clock);
+    await settle();
+    expect(session.getState().draft.words.map((w) => w.text)).toEqual(['I', 'NEED', 'WATER']);
+    expect(f.spoken.map((s) => s.text)).toEqual(['I', 'NEED', 'WATER']);
+    expect(text('.view--transmit [data-slot="draft"] .draft__words')).toBe('I NEED WATER');
+    expect(text('.view--transmit [data-slot="banner"] .spoken__text')).toBe('I NEED WATER');
+  });
+
+  it('Transmit has no reply box and does not vibrate; Receive has no keys and does not speak', async () => {
+    const { f, session } = await open('/#/transmit');
+    expect(document.querySelector('.view--transmit #reply-input')).toBeNull();
+    session.dispatch({ type: 'turn/commit', turn: session.makeTurn('partner', 'E') });
+    expect(f.vib).toEqual([]);
+    await go('#/receive');
+    expect(document.querySelector('.view--receive .morse-key')).toBeNull();
+    session.dispatch({
+      type: 'draft/words',
+      words: [{ text: 'HI', confidence: 1, lowConfidence: false }],
+    });
+    expect(f.spoken).toEqual([]);
+  });
+
+  it('Receive shows the exact Morse of the reply as it is typed', async () => {
+    await open('/#/receive');
+    expect(text('.view--receive .morse-preview__empty')).toContain('Type a reply');
+    type('Hi mom');
+    expect(text('.view--receive .morse-preview__code')).toBe('···· ·· / −− −−− −−');
+    expect(text('.view--receive .morse-preview .visually-hidden')).toBe(
+      'In Morse: H, dot dot dot dot. I, dot dot. Next word. M, dash dash. O, dash dash dash. M, dash dash.',
+    );
+    expect(
+      document.querySelector('.view--receive .morse-preview__code')?.getAttribute('aria-hidden'),
+    ).toBe('true');
+  });
+
+  it('Receive warns about long replies and splits very long ones', async () => {
+    await open('/#/receive');
+    type('PLEASE WAIT HERE A MOMENT');
+    expect(
+      document.querySelector('.view--receive [data-part="count"]')?.getAttribute('data-state'),
+    ).toBe('long');
+    type('PLEASE WAIT HERE AND I WILL BRING YOUR MEDICINE AND SOME WATER NOW');
+    expect(text('.view--receive [data-part="count"]')).toContain('sent in about');
+  });
+
+  it('sending on Receive vibrates the reply at the output unit and clears the preview', async () => {
+    const s = createSessionStore({ storage: null });
+    s.dispatch({ type: 'profile/set', patch: { unitMs: 120, outputUnitMs: 300 } });
+    const { f } = await open('/#/receive', fakes(), s);
+    type('E');
+    send();
+    expect(f.vib[0]).toEqual([300]);
+    expect(f.schedules).toEqual(['.']);
+    expect(s.getState().turns.map((t) => [t.role, t.text])).toEqual([['partner', 'E']]);
+    expect(text('.view--receive [data-slot="transcript"] .message--partner .message__text')).toBe(
+      'E',
+    );
+    expect(
+      document.querySelector('.view--receive .morse-preview__code')?.hasAttribute('hidden'),
+    ).toBe(true);
+    (document.querySelector('.view--receive [data-action="replay"]') as HTMLButtonElement).click();
+    expect(f.schedules).toEqual(['.', '.']);
+  });
+
+  it('switching tabs keeps one conversation in both directions', async () => {
+    const { f, session, inputBus } = await open('/#/transmit');
+    tapPhrase(inputBus, 'YES PLEASE', f.clock);
+    (document.querySelector('.view--transmit [data-action="finish"]') as HTMLButtonElement).click();
+    await go('#/receive');
+    expect(text('.view--receive [data-slot="transcript"] .message--sender .message__text')).toBe(
+      'YES PLEASE',
+    );
+    type('OK');
+    send();
+    await go('#/transmit');
+    expect(text('.view--transmit [data-slot="transcript"] .message--partner .message__text')).toBe(
+      'OK',
+    );
+    expect(session.getState().turns.map((t) => [t.role, t.text])).toEqual([
+      ['sender', 'YES PLEASE'],
+      ['partner', 'OK'],
+    ]);
+  });
+
+  it('a Transmit tab and a Receive tab stay in step through the sync channel', async () => {
+    const a: Array<(r: unknown) => void> = [];
+    const b: Array<(r: unknown) => void> = [];
+    const mk = (mine: typeof a, theirs: typeof b): SessionSync => ({
+      post: (action) => theirs.forEach((l) => l(JSON.parse(JSON.stringify(action)))),
+      onMessage: (l) => (mine.push(l), () => {}),
+      close: () => {},
+    });
+    const here = createSessionStore({ storage: null, sync: mk(a, b) });
+    const there = createSessionStore({ storage: null, sync: mk(b, a) });
+    const { f, inputBus } = await open('/#/transmit', fakes(), here);
+    tapPhrase(inputBus, 'I NEED WATER', f.clock);
+    await settle();
+    expect(there.getState().draft.words.map((w) => w.text)).toEqual(['I', 'NEED', 'WATER']);
+    there.dispatch({ type: 'turn/commit', turn: there.makeTurn('partner', 'COMING') });
+    expect(text('.view--transmit [data-slot="transcript"] .message--partner .message__text')).toBe(
+      'COMING',
+    );
+  });
+
+  it('Transmit carries the demo tools with ?demo and the raw event panel with ?debug', async () => {
+    await open('/?demo&debug#/transmit');
+    expect(
+      document.querySelector('.view--transmit [data-slot="demo"]')?.children.length,
+    ).toBeGreaterThan(0);
+    expect(
+      document.querySelector('.view--transmit [data-slot="debug"]')?.children.length,
+    ).toBeGreaterThan(0);
+  });
+});

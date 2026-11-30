@@ -218,9 +218,9 @@ describe('keyboard and switch access', () => {
     const order = reachable(document);
     expect(order[0]?.id).toBe('skip-link');
     const nav = order.filter((e) => e.classList.contains('site-nav__link'));
-    expect(nav.map((e) => e.textContent)).toEqual(['Home', 'Talk', 'Settings']);
+    expect(nav.map((e) => e.textContent)).toEqual(['Home', 'Transmit', 'Receive', 'Settings']);
     const firstKey = order.findIndex((e) => e.classList.contains('morse-key'));
-    expect(firstKey).toBeGreaterThan(order.indexOf(nav[2] as HTMLElement));
+    expect(firstKey).toBeGreaterThan(order.indexOf(nav[3] as HTMLElement));
   });
 
   it.each([
@@ -228,6 +228,9 @@ describe('keyboard and switch access', () => {
     ['/#/', '#/about'],
     ['/#/settings', '#/calibrate'],
     ['/#/settings', '#/about'],
+    ['/#/', '#/transmit'],
+    ['/#/', '#/receive'],
+    ['/#/', '#/talk'],
   ])('%s has a reachable, named link to %s', async (page, target) => {
     await open(page);
     const link = reachable(document).find(
@@ -273,6 +276,29 @@ describe('keyboard and switch access', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     toggle.click();
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  });
+});
+
+describe('Transmit and Receive', () => {
+  it('Transmit reaches the Morse keys after the nav, and every control has a name', async () => {
+    await open('/#/transmit');
+    const order = reachable(document);
+    const keys = order.filter((e) => e.classList.contains('morse-key'));
+    expect(keys.map((k) => accessibleName(k))).toEqual([
+      expect.stringContaining('DOT'),
+      expect.stringContaining('DASH'),
+    ]);
+    for (const e of order) expect(accessibleName(e).length, e.outerHTML).toBeGreaterThan(0);
+  });
+
+  it('Receive labels the reply box, and the Morse preview never interrupts typing', async () => {
+    await open('/#/receive');
+    const input = document.querySelector('#reply-input') as HTMLInputElement;
+    expect(accessibleName(input)).toContain('Reply');
+    const preview = document.querySelector('.morse-preview') as HTMLElement;
+    expect(preview.closest('[aria-live]')).toBeNull();
+    expect(preview.querySelector('[aria-live]')).toBeNull();
+    expect(preview.getAttribute('aria-labelledby')).toBe('morse-preview-title');
   });
 });
 

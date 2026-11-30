@@ -48,6 +48,13 @@ describe('touch targets are at least 48 px', () => {
     expect(body).toMatch(MIN);
   });
 
+  it('nav links are at least 48 px wide too, and the nav scrolls rather than overflowing', () => {
+    expect(ruleBody(css('shell.css'), '.site-nav__link')).toMatch(
+      /min-width:\s*var\(--target-min\)/,
+    );
+    expect(ruleBody(css('shell.css'), '.site-nav')).toMatch(/overflow-x:\s*auto/);
+  });
+
   it('the Dot and Dash keys are much larger, with a dead-zone gap of at least 12 px', () => {
     expect(ruleBody(css('morse-keys.css'), '.morse-key')).toMatch(/--target-morse-min-height/);
     expect(css('tokens.css')).toMatch(/--target-morse-min-height:\s*88px/);

@@ -328,6 +328,36 @@
   display: none;
 }
 
+/* ---- Receive: live Morse preview of the reply ---- */
+.morse-preview {
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-surface);
+}
+
+.morse-preview__title {
+  margin: 0 0 var(--space-1);
+  color: var(--color-accent-secondary);
+  font-family: var(--font-display);
+  font-size: var(--font-size-sm);
+  letter-spacing: var(--letter-spacing-display);
+}
+
+.morse-preview__code {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  letter-spacing: var(--letter-spacing-display);
+  overflow-wrap: anywhere;
+}
+
+.morse-preview__empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
 .demo {
   padding: var(--space-2);
   border: 2px dashed var(--color-accent-secondary);

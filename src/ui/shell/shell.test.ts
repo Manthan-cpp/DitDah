@@ -48,7 +48,8 @@ describe('app shell', () => {
     expect(window.location.hash).toBe('#/');
     expect([...document.querySelectorAll('.site-nav__link')].map((a) => a.textContent)).toEqual([
       'Home',
-      'Talk',
+      'Transmit',
+      'Receive',
       'Settings',
     ]);
     expect(current()).toEqual(['Home']);
@@ -59,7 +60,22 @@ describe('app shell', () => {
   it.each([
     // Calibration and About are not in the header nav, so no nav link is current there.
     ['#/calibrate', 'Calibration · DitDah', 'Calibration page', null, 'calibrate-title'],
-    ['#/talk', 'Talk · DitDah', 'Talk page', 'Talk', 'talk-title'],
+    [
+      '#/transmit',
+      'Transmit (Morse → English) · DitDah',
+      'Transmit (Morse → English) page',
+      'Transmit',
+      'transmit-title',
+    ],
+    [
+      '#/receive',
+      'Receive (English → Morse) · DitDah',
+      'Receive (English → Morse) page',
+      'Receive',
+      'receive-title',
+    ],
+    // Talk is reachable but not in the header nav, so no nav link is current there.
+    ['#/talk', 'Talk · DitDah', 'Talk page', null, 'talk-title'],
     ['#/settings', 'Settings · DitDah', 'Settings page', 'Settings', 'settings-title'],
     [
       '#/about',

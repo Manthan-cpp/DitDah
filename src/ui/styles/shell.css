@@ -91,6 +91,8 @@
 .site-nav__link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: var(--target-min);
   min-height: var(--target-min);
   padding: 0 var(--space-1);
   border-bottom: 3px solid transparent;
@@ -392,6 +394,51 @@
   font-size: var(--font-size-lg);
 }
 
+/*
+ * Transmit and Receive: one direction per screen, one column on a phone. Transmit keeps the keys
+ * docked in the thumb zone; Receive puts the reply and its Morse beside the vibration from 900px.
+ */
+.view--transmit,
+.view--receive {
+  display: flex;
+  flex-direction: column;
+}
+
+.view--transmit {
+  padding-bottom: 0;
+}
+
+.convo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+.convo__title {
+  margin: 0;
+}
+
+.convo__lede {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.convo__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.convo__subtitle {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
 .empty-state {
   padding: var(--space-4) var(--space-3);
   border: 1px dashed var(--color-border-subtle);
@@ -504,6 +551,19 @@
     display: flex;
     padding-left: var(--space-3);
     border-left: 1px solid var(--color-border-subtle);
+  }
+
+  .convo--receive {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    max-width: 72rem;
+  }
+
+  .convo--receive > .convo__title,
+  .convo--receive > .convo__lede,
+  .convo--receive > .convo__section:last-child {
+    grid-column: 1 / -1;
   }
 }
 

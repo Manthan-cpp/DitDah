@@ -5,7 +5,14 @@
  * worker with no server rewrites, and a reload always lands on the same view.
  */
 
-export type RouteId = 'landing' | 'calibrate' | 'talk' | 'settings' | 'about';
+export type RouteId =
+  | 'landing'
+  | 'calibrate'
+  | 'transmit'
+  | 'receive'
+  | 'talk'
+  | 'settings'
+  | 'about';
 
 export interface RouteDef {
   readonly id: RouteId;
@@ -19,6 +26,19 @@ export interface RouteDef {
 export const ROUTES: Readonly<Record<RouteId, RouteDef>> = {
   landing: { id: 'landing', path: '/', title: 'Home', navLabel: 'Home' },
   calibrate: { id: 'calibrate', path: '/calibrate', title: 'Calibration', navLabel: 'Calibrate' },
+  transmit: {
+    id: 'transmit',
+    path: '/transmit',
+    title: 'Transmit (Morse → English)',
+    navLabel: 'Transmit',
+  },
+  receive: {
+    id: 'receive',
+    path: '/receive',
+    title: 'Receive (English → Morse)',
+    navLabel: 'Receive',
+  },
+  /** Both directions on one screen, and the two-device demo (`?role=sender` / `?role=partner`). */
   talk: { id: 'talk', path: '/talk', title: 'Talk', navLabel: 'Talk' },
   settings: { id: 'settings', path: '/settings', title: 'Settings', navLabel: 'Settings' },
   about: { id: 'about', path: '/about', title: 'About & accessibility', navLabel: 'About' },
@@ -28,6 +48,8 @@ export const ROUTES: Readonly<Record<RouteId, RouteDef>> = {
 export const ROUTE_ORDER: readonly RouteId[] = [
   'landing',
   'calibrate',
+  'transmit',
+  'receive',
   'talk',
   'settings',
   'about',
@@ -35,9 +57,9 @@ export const ROUTE_ORDER: readonly RouteId[] = [
 
 /**
  * Routes shown in the header nav. Calibration and About are reached from links on Home and
- * Settings instead, so the header stays short on a phone.
+ * Settings, and the combined Talk screen from Home, so the header stays short on a phone.
  */
-export const NAV_ORDER: readonly RouteId[] = ['landing', 'talk', 'settings'];
+export const NAV_ORDER: readonly RouteId[] = ['landing', 'transmit', 'receive', 'settings'];
 
 export const APP_NAME = 'DitDah';
 

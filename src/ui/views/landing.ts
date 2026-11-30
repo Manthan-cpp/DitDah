@@ -7,8 +7,8 @@ export const landingView = (): string => `
       person you are talking to, and turns their reply into vibration you can feel.
     </p>
     <div class="cta-row">
-      <a class="btn btn--primary btn--lg" href="#/calibrate">Start: learn my tapping rhythm</a>
-      <a class="btn btn--ghost btn--lg" href="#/talk">Go straight to talking</a>
+      <a class="btn btn--primary btn--lg" href="#/transmit">Transmit: tap Morse, hear English</a>
+      <a class="btn btn--secondary btn--lg" href="#/receive">Receive: type English, feel Morse</a>
     </div>
     <p class="honesty-note">
       <span class="honesty-note__icon" aria-hidden="true">i</span>
@@ -50,7 +50,8 @@ export const landingView = (): string => `
   <section class="section" aria-labelledby="more-title">
     <h2 id="more-title">More</h2>
     <div class="cta-row">
-      <a class="btn btn--ghost" href="#/calibrate">Calibrate my rhythm</a>
+      <a class="btn btn--ghost" href="#/calibrate">Calibrate my rhythm first</a>
+      <a class="btn btn--ghost" href="#/talk">Both directions on one screen</a>
       <a class="btn btn--ghost" href="#/about">About DitDah and accessibility</a>
     </div>
   </section>

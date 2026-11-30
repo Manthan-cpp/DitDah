@@ -33,9 +33,13 @@ export function lengthGuidance(text: string): {
  */
 export function mountReplyForm(
   container: HTMLElement,
-  options: { session: SessionStore },
+  options: {
+    session: SessionStore;
+    /** Called with the current text after every change, including after a send clears it. */
+    onInput?: (text: string) => void;
+  },
 ): () => void {
-  const { session } = options;
+  const { session, onInput } = options;
   container.innerHTML = `
     <form class="reply" data-part="form" novalidate>
       <label class="reply__label" for="reply-input">Reply (felt as vibration)</label>
@@ -68,6 +72,7 @@ export function mountReplyForm(
     hint.textContent = skipped.length
       ? `These cannot be sent as Morse and will be left out: ${[...new Set(skipped)].join(' ')}`
       : '';
+    onInput?.(input.value);
   };
   update();
 

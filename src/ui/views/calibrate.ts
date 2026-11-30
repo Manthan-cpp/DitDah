@@ -187,7 +187,7 @@ export function mountCalibrate(
       <h2 class="card__title" data-part="result-title">${title}</h2>
       <p class="card__body" data-part="result">${body}</p>
       <div class="cta-row">
-        <a class="btn btn--primary btn--lg" href="#/talk">Start talking</a>
+        <a class="btn btn--primary btn--lg" href="#/transmit">Start transmitting</a>
         <button type="button" class="btn btn--ghost btn--lg" data-action="restart">Calibrate again</button>
       </div>`);
     card.querySelector('[data-action="restart"]')?.addEventListener('click', restart);
