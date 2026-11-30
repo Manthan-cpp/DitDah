@@ -208,7 +208,10 @@ describe('text stays at least 16 px', () => {
       const rem = /^([\d.]+)rem$/.exec(v);
       const px = /^([\d.]+)px$/.exec(v);
       const em = /^([\d.]+)em$/.exec(v);
-      if (rem) expect(Number(rem[1])).toBeGreaterThanOrEqual(1);
+      // Fluid sizes are allowed when their smallest value is already at the floor.
+      const clamp = /^clamp\(\s*([\d.]+)rem\s*,/.exec(v);
+      if (clamp) expect(Number(clamp[1]), v).toBeGreaterThanOrEqual(1);
+      else if (rem) expect(Number(rem[1])).toBeGreaterThanOrEqual(1);
       else if (px) expect(Number(px[1])).toBeGreaterThanOrEqual(16);
       else if (em)
         expect(

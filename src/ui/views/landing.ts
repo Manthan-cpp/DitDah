@@ -18,20 +18,15 @@ export const landingView = (): string => `
     <div class="hero__stage" data-slot="hero-stage" aria-hidden="true"></div>
     <div class="hero__scrim" aria-hidden="true"></div>
     <div class="hero__content">
-    <p class="eyebrow"><span aria-hidden="true">·−·· </span>Morse code, brought back</p>
-    <h1 class="hero__title" id="landing-title" tabindex="-1">One Bit, Full Voice</h1>
-    <p class="lede">
-      Tap Morse code with one finger, one switch, or one blink. DitDah speaks it aloud for the
-      person you are talking to, and turns their reply into vibration you can feel.
-    </p>
-    <div class="cta-row">
-      <a class="btn btn--primary btn--lg" href="#/transmit">Transmit: tap Morse, hear English</a>
-      <a class="btn btn--secondary btn--lg" href="#/receive">Receive: type English, feel Morse</a>
-    </div>
-    <p class="honesty-note">
-      <span class="honesty-note__icon" aria-hidden="true">i</span>
-      AI-assisted texting rate, not real-time. Expect the pace of careful texting, not a phone call.
-    </p>
+      <h1 class="hero__title" id="landing-title" tabindex="-1">One Bit, Full Voice</h1>
+      <p class="lede">
+        Tap Morse code with one finger, one switch, or one blink. DitDah speaks it aloud for the
+        person you are talking to, and turns their reply into vibration you can feel.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn--primary btn--lg" href="#/transmit">Transmit</a>
+        <a class="btn btn--secondary btn--lg" href="#/receive">Receive</a>
+      </div>
     </div>
   </div>
 

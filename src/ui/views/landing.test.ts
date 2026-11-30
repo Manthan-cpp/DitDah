@@ -23,22 +23,28 @@ async function openHome(): Promise<void> {
 }
 
 describe('Home hero', () => {
-  it('keeps the existing copy, in order, inside the bottom-left content block', async () => {
+  it('shows only the title, the subtitle, and two one-word buttons', async () => {
     await openHome();
     const content = document.querySelector('.view--landing .hero__content') as HTMLElement;
-    expect(content).not.toBeNull();
-    expect(text('.hero__content .eyebrow')).toBe('·−·· Morse code, brought back');
+    expect([...content.children].map((e) => `${e.tagName.toLowerCase()}.${e.className}`)).toEqual([
+      'h1.hero__title',
+      'p.lede',
+      'div.cta-row',
+    ]);
     expect(text('.hero__content h1')).toBe('One Bit, Full Voice');
     expect(text('.hero__content .lede')).toBe(
       'Tap Morse code with one finger, one switch, or one blink. DitDah speaks it aloud for the person you are talking to, and turns their reply into vibration you can feel.',
     );
-    expect([...content.querySelectorAll('.cta-row a')].map((a) => a.getAttribute('href'))).toEqual([
-      '#/transmit',
-      '#/receive',
+    const buttons = [...content.querySelectorAll('.cta-row a')].map((a) => [
+      a.textContent?.trim(),
+      a.getAttribute('href'),
+      a.className,
     ]);
-    expect(text('.hero__content .honesty-note')).toContain(
-      'AI-assisted texting rate, not real-time.',
-    );
+    expect(buttons).toEqual([
+      ['Transmit', '#/transmit', 'btn btn--primary btn--lg'],
+      ['Receive', '#/receive', 'btn btn--secondary btn--lg'],
+    ]);
+    expect(content.querySelector('.eyebrow, .honesty-note')).toBeNull();
   });
 
   it('without WebGPU shows the static backdrop and never adds a canvas', async () => {

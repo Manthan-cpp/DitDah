@@ -301,8 +301,8 @@
   z-index: 3;
   width: 100%;
   max-width: 44rem;
-  padding: var(--space-6) max(var(--space-2), env(safe-area-inset-right)) var(--space-5)
-    max(var(--space-2), env(safe-area-inset-left));
+  padding: var(--space-6) max(var(--space-4), env(safe-area-inset-right))
+    max(var(--space-5), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
 }
 
 .hero__content > :last-child {
@@ -310,13 +310,39 @@
 }
 
 .hero__title {
-  font-size: var(--font-size-2xl);
+  margin: 0 0 var(--space-2);
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.1;
+}
+
+.hero .lede {
+  max-width: 34rem;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.125rem);
+  line-height: 1.55;
 }
 
 .cta-row {
   display: grid;
   gap: var(--space-2);
   margin: var(--space-4) 0 var(--space-3);
+}
+
+/* Two compact buttons side by side on every width, never stretched into full-width blocks. */
+.hero .cta-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+}
+
+.hero .cta-row .btn {
+  width: auto;
+  min-height: var(--target-min);
+  padding-inline: var(--space-4);
 }
 
 .honesty-note,
@@ -656,18 +682,13 @@
     padding-top: 0;
   }
 
-  .hero__title {
-    font-size: var(--font-size-3xl);
-  }
-
-  .landing__body,
-  .hero__content {
+  .landing__body {
     padding-left: max(var(--space-3), env(safe-area-inset-left));
     padding-right: max(var(--space-3), env(safe-area-inset-right));
   }
 
   .hero__content {
-    padding-bottom: var(--space-6);
+    padding-bottom: max(var(--space-6), env(safe-area-inset-bottom));
   }
 
   .cta-row {
@@ -730,8 +751,15 @@
 
 /* lg: settings in two columns; prior art in three. */
 @media (min-width: 1200px) {
+  /* The copy moves right to meet the page container, so the scrim's solid column moves with it. */
+  .hero {
+    --hero-scrim-side-hold: calc((100vw - 72rem) / 2 + 44rem);
+    --hero-scrim-side-end: min(calc((100vw - 72rem) / 2 + 68rem), 92%);
+  }
+
   .hero__content {
-    padding-left: max(var(--space-6), env(safe-area-inset-left));
+    max-width: calc(44rem + (100vw - 72rem) / 2);
+    padding-left: max(calc((100vw - 72rem) / 2 + var(--space-3)), env(safe-area-inset-left));
   }
 
   .settings-grid {
