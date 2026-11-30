@@ -28,6 +28,46 @@ const allCss = import.meta.glob<string>('../**/*.css', {
 const BODY_TEXT = 4.5; // WCAG 1.4.3 normal text
 const LARGE_OR_UI = 3; // WCAG 1.4.3 large text, 1.4.11 non-text UI
 
+describe('palette: obsidian, lavender, electric violet, white', () => {
+  it.each([
+    ['color-bg-base', '#141218'],
+    ['color-accent-secondary', '#b69cd0'],
+    ['color-accent-primary', '#5324f8'],
+    ['color-text-primary', '#ffffff'],
+    ['color-on-accent-primary', '#ffffff'],
+    ['color-on-accent-secondary', '#141218'],
+  ])('--%s is the reference colour %s', (name, hex) => {
+    expect(colors[name]?.toLowerCase()).toBe(hex);
+  });
+
+  it('background is obsidian near-black, not pure black', () => {
+    expect(colors['color-bg-base']?.toLowerCase()).not.toBe('#000000');
+  });
+
+  /** HSL hue in degrees and saturation 0..1. */
+  const hueSat = ([r, g, b]: Rgb): [number, number] => {
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const l = (max + min) / 2;
+    const d = max - min;
+    if (d === 0) return [0, 0];
+    const s = d / (1 - Math.abs(2 * l - 1));
+    const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [(h * 60 + 360) % 360, s];
+  };
+  const STATUS = new Set(['color-success', 'color-warning', 'color-danger']);
+
+  it.each(Object.keys(colors).filter((n) => !STATUS.has(n)))(
+    '--%s is white or a violet/lavender tint (no amber, brown, or teal left)',
+    (name) => {
+      const [hue, sat] = hueSat(color(name));
+      if (sat < 0.05) return;
+      expect(hue, name).toBeGreaterThanOrEqual(240);
+      expect(hue, name).toBeLessThanOrEqual(290);
+    },
+  );
+});
+
 describe('colour tokens: contrast', () => {
   const surfaces = ['color-bg-base', 'color-bg-surface', 'color-bg-elevated'];
 
@@ -36,7 +76,7 @@ describe('colour tokens: contrast', () => {
       [
         'color-text-primary',
         'color-text-muted',
-        'color-accent-primary',
+        'color-accent-primary-text',
         'color-accent-secondary',
         'color-success',
         'color-warning',
@@ -47,19 +87,24 @@ describe('colour tokens: contrast', () => {
     expect(contrastRatio(color(fg), color(bg))).toBeGreaterThanOrEqual(BODY_TEXT);
   });
 
+  it.each(surfaces)('electric violet is never text on %s: it is below 4.5:1 there', (bg) => {
+    // Documents why --color-accent-primary-text exists. The stylesheet audit below enforces it.
+    expect(contrastRatio(color('color-accent-primary'), color(bg))).toBeLessThan(BODY_TEXT);
+  });
+
   it.each(surfaces)('focus ring on %s meets 3:1', (bg) => {
     expect(contrastRatio(color('color-focus-ring'), color(bg))).toBeGreaterThanOrEqual(LARGE_OR_UI);
   });
 
   it.each([
-    'color-accent-primary',
-    'color-accent-primary-hover',
-    'color-accent-primary-press',
-    'color-accent-secondary',
-    'color-accent-secondary-hover',
-    'color-accent-secondary-press',
-  ])('text on %s (button label) meets 4.5:1', (bg) => {
-    expect(contrastRatio(color('color-on-accent'), color(bg))).toBeGreaterThanOrEqual(BODY_TEXT);
+    ['color-on-accent-primary', 'color-accent-primary'],
+    ['color-on-accent-primary', 'color-accent-primary-hover'],
+    ['color-on-accent-primary', 'color-accent-primary-press'],
+    ['color-on-accent-secondary', 'color-accent-secondary'],
+    ['color-on-accent-secondary', 'color-accent-secondary-hover'],
+    ['color-on-accent-secondary', 'color-accent-secondary-press'],
+  ])('%s on %s (button and key label) meets 4.5:1', (fg, bg) => {
+    expect(contrastRatio(color(fg), color(bg))).toBeGreaterThanOrEqual(BODY_TEXT);
   });
 
   it.each(surfaces)('control borders on %s meet 3:1 (WCAG 1.4.11)', (bg) => {
@@ -68,34 +113,52 @@ describe('colour tokens: contrast', () => {
     );
   });
 
-  it('background is warm near-black, not pure black', () => {
-    expect(colors['color-bg-base']?.toLowerCase()).not.toBe('#000000');
-    const [r, , b] = color('color-bg-base');
-    expect(r).toBeGreaterThan(b); // warm undertone
+  it.each(surfaces)('the Dot key edge (light violet) meets 3:1 on %s', (bg) => {
+    expect(contrastRatio(color('color-accent-primary-text'), color(bg))).toBeGreaterThanOrEqual(
+      LARGE_OR_UI,
+    );
   });
 });
 
-describe('Dot (amber) vs Dash (teal) distinguishability', () => {
-  const dot = color('color-accent-primary');
-  const dash = color('color-accent-secondary');
+describe('Dot (violet) vs Dash (lavender) key distinguishability', () => {
   const MIN_DELTA_E = 30; // CIE76; > 20 reads as clearly different colours
+  const states = [
+    ['rest', 'color-accent-primary', 'color-accent-secondary'],
+    ['hover', 'color-accent-primary-hover', 'color-accent-secondary-hover'],
+    ['press', 'color-accent-primary-press', 'color-accent-secondary-press'],
+  ] as const;
 
-  it('is clearly distinct with typical colour vision', () => {
-    expect(deltaE76(dot, dash)).toBeGreaterThanOrEqual(MIN_DELTA_E);
+  it.each(states)('%s: clearly distinct with typical colour vision', (_s, dotName, dashName) => {
+    expect(deltaE76(color(dotName), color(dashName))).toBeGreaterThanOrEqual(MIN_DELTA_E);
   });
 
-  it.each<Cvd>(['protanopia', 'deuteranopia', 'tritanopia'])(
-    'stays clearly distinct under simulated %s',
-    (type) => {
-      expect(deltaE76(simulateCvd(dot, type), simulateCvd(dash, type))).toBeGreaterThanOrEqual(
-        MIN_DELTA_E,
-      );
-    },
-  );
+  it.each(
+    states.flatMap(([s, dotName, dashName]) =>
+      (['protanopia', 'deuteranopia', 'tritanopia'] as Cvd[]).map(
+        (type) => [s, type, dotName, dashName] as const,
+      ),
+    ),
+  )('%s: stays clearly distinct under simulated %s', (_s, type, dotName, dashName) => {
+    expect(
+      deltaE76(simulateCvd(color(dotName), type), simulateCvd(color(dashName), type)),
+    ).toBeGreaterThanOrEqual(MIN_DELTA_E);
+  });
 
-  it('warning is distinguishable from the Dot accent with typical vision', () => {
-    // Under CVD these converge; warning states always carry an icon (accessibility-rules.md).
-    expect(deltaE76(color('color-warning'), dot)).toBeGreaterThanOrEqual(15);
+  it('the Dot and Dash text accents on dark surfaces differ with typical vision', () => {
+    // Used for placeholders and message bars, always beside a glyph, label, or bar width.
+    expect(
+      deltaE76(color('color-accent-primary-text'), color('color-accent-secondary')),
+    ).toBeGreaterThanOrEqual(20);
+  });
+
+  it('warning is distinguishable from the Dot accents with typical vision', () => {
+    // Warning states always carry an icon as well (accessibility-rules.md).
+    expect(deltaE76(color('color-warning'), color('color-accent-primary'))).toBeGreaterThanOrEqual(
+      30,
+    );
+    expect(
+      deltaE76(color('color-warning'), color('color-accent-primary-text')),
+    ).toBeGreaterThanOrEqual(30);
   });
 });
 
@@ -192,6 +255,19 @@ describe('stylesheet audit (anti-teleportation and compositor-only rules)', () =
   it.each(files)('%s: no raw hex colours outside tokens.css', (path, css) => {
     if (path.endsWith('/tokens.css')) return;
     expect(stripComments(css)).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+  });
+
+  it.each(files)('%s: electric violet is only a fill, never text or a border', (path, css) => {
+    for (const d of declarations(
+      css,
+      /color|border[\w-]*|outline[\w-]*|accent-color|caret-color|text-decoration[\w-]*/,
+    )) {
+      expect(d, path).not.toMatch(/var\(--color-accent-primary(-hover|-press)?\)/);
+    }
+  });
+
+  it.each(files)('%s: no retired colour tokens', (path, css) => {
+    expect(css, path).not.toMatch(/--color-on-accent\)/);
   });
 
   it.each(files)('%s: no pill shapes', (_path, css) => {

@@ -2,43 +2,61 @@
  * DitDah design tokens: the single source of truth for colour, type, spacing, radius,
  * elevation, and target sizes (design.md §1). Motion tokens live in motion.css.
  *
+ * Palette: four reference colours, obsidian #141218, soft lavender #b69cd0, electric violet
+ * #5324f8, and crisp white #ffffff. Everything else is a tint or shade of one of them, plus three
+ * status colours chosen to sit with them.
+ *
  * Rules:
  * - Components consume these custom properties only. No raw hex values, no ad hoc sizes.
  * - Every hex value below is checked by tokens.test.ts for contrast (WCAG 2.x) and, for the
- *   Dot/Dash pair, for distinguishability under protanopia/deuteranopia/tritanopia simulation.
+ *   Dot/Dash keys, for distinguishability under protanopia/deuteranopia/tritanopia simulation.
+ * - Electric violet is a fill colour. On obsidian it is only 2.6:1, so it never carries text or a
+ *   boundary there: text, icons, and borders on dark surfaces use --color-accent-primary-text.
  * - Dark is the only theme for now (design.md §1).
  */
 :root {
   color-scheme: dark;
 
-  /* Surfaces: warm charcoal-brown layers (telegraph-office wood), never pure black. */
-  --color-bg-base: #1a1512;
-  --color-bg-surface: #241d18;
-  --color-bg-elevated: #30271f;
-  --color-border-subtle: #43372d;
+  /* Surfaces: obsidian layers, never pure black. */
+  --color-bg-base: #141218;
+  --color-bg-surface: #1c1923;
+  --color-bg-elevated: #262230;
+  /* Decoration only (dividers, card edges): under 3:1 on purpose. */
+  --color-border-subtle: #3a3448;
   /* Boundary of a control (field, select, ghost button): at least 3:1 on every surface (WCAG 1.4.11). */
-  --color-border-control: #857868;
+  --color-border-control: #8274a3;
 
-  /* Accents. Dot = brass/amber, Dash = muted teal. Always paired with glyph + label. */
-  --color-accent-primary: #e3a64a;
-  --color-accent-primary-hover: #eeb965;
-  --color-accent-primary-press: #c98f37;
-  --color-accent-secondary: #4aa8a0;
-  --color-accent-secondary-hover: #62bab2;
-  --color-accent-secondary-press: #3b8f88;
-  --color-on-accent: #1a1512;
+  /*
+   * Primary accent: electric violet. Dot key, primary buttons, active indicators.
+   * Fills take white text (--color-on-accent-primary).
+   */
+  --color-accent-primary: #5324f8;
+  --color-accent-primary-hover: #6b45ff;
+  --color-accent-primary-press: #4316d0;
+  --color-on-accent-primary: #ffffff;
+  /* Violet lightened for text, icons, and borders on obsidian surfaces. */
+  --color-accent-primary-text: #a48cff;
+
+  /*
+   * Secondary accent: soft lavender. Dash key, secondary buttons, partner messages.
+   * Fills take obsidian text; lavender is also light enough to be text on dark surfaces.
+   */
+  --color-accent-secondary: #b69cd0;
+  --color-accent-secondary-hover: #c9b5e0;
+  --color-accent-secondary-press: #a284c2;
+  --color-on-accent-secondary: #141218;
 
   /* Text. */
-  --color-text-primary: #f3ebe0;
-  --color-text-muted: #b5a998;
+  --color-text-primary: #ffffff;
+  --color-text-muted: #bcb3cc;
 
   /* Status. Never the only signal: always paired with an icon or shape. */
-  --color-success: #86b47c;
-  --color-warning: #e2834a;
-  --color-danger: #e0736a;
+  --color-success: #5cd6a0;
+  --color-warning: #ffc566;
+  --color-danger: #ff8a9e;
 
-  /* Focus indicator (keyboard / switch users). */
-  --color-focus-ring: #f6d79a;
+  /* Focus indicator (keyboard / switch users): crisp white, sits outside the control. */
+  --color-focus-ring: #ffffff;
   --focus-ring-width: 3px;
   --focus-ring-offset: 3px;
 
@@ -74,14 +92,16 @@
   --space-7: 4rem;
   --space-8: 5rem;
 
-  /* Radius: soft, worn-brass edges. No pills. */
+  /* Radius: soft, consistent edges. No pills. */
   --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 12px;
 
   /* Elevation: layered tones first, soft shadow second. Shadows are never animated. */
-  --shadow-1: 0 1px 2px rgb(10 7 5 / 0.35), 0 4px 12px rgb(10 7 5 / 0.25);
-  --shadow-2: 0 2px 4px rgb(10 7 5 / 0.4), 0 12px 32px rgb(10 7 5 / 0.35);
+  --shadow-1: 0 1px 2px rgb(6 5 10 / 0.45), 0 4px 12px rgb(6 5 10 / 0.35);
+  --shadow-2: 0 2px 4px rgb(6 5 10 / 0.5), 0 12px 32px rgb(6 5 10 / 0.45);
+  /* Soft violet glow under violet fills (primary button, Dot key). Static, never animated. */
+  --shadow-accent: 0 6px 20px rgb(83 36 248 / 0.35);
 
   /* Touch targets (accessibility-rules.md). */
   --target-min: 48px;

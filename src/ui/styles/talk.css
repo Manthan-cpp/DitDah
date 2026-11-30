@@ -26,7 +26,7 @@
 
 /* Who spoke: a text label and a left bar of different thickness, not colour alone. */
 .message--sender {
-  border-left: 6px solid var(--color-accent-primary);
+  border-left: 6px solid var(--color-accent-primary-text);
 }
 
 .message--partner {
@@ -181,7 +181,7 @@
   flex: none;
   width: var(--space-3);
   height: var(--space-3);
-  accent-color: var(--color-accent-primary);
+  accent-color: var(--color-accent-primary-text);
 }
 
 /* ---- Vibration pulse and panel ---- */
@@ -234,12 +234,12 @@
   border: 3px solid var(--color-text-muted);
   border-radius: var(--radius-lg);
   background-color: transparent;
-  color: var(--color-on-accent);
+  color: var(--color-on-accent-primary);
   font-family: var(--font-display);
 }
 
 .pulse[data-on="true"] {
-  border-color: var(--color-accent-primary);
+  border-color: var(--color-accent-primary-text);
   background-color: var(--color-accent-primary);
 }
 

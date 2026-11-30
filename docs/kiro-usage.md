@@ -132,7 +132,7 @@ account is in `docs/performance.md`.
 **5. Border contrast.** The accessibility rule says non-text UI needs 3:1. The audit measured the
 decorative border token `--color-border-subtle` at 1.27 to 1.57:1 against the three surfaces, and
 it was used for text inputs, ghost buttons, and progress steps. I added `--color-border-control`
-(`#857868`, 3:1 or more on all three surfaces), switched the four selectors that use it (.field, .reply__input, .btn--ghost, .progress__step) to it, and added
+(`#857868` then; `#8274a3` since the violet palette, 3:1 or more on all three surfaces), switched the four selectors that use it (`.field`, `.reply__input`, `.btn--ghost`, `.progress__step`) to it, and added
 tests in `src/ui/styles/tokens.test.ts` and `src/ui/a11y-styles.test.ts` so it cannot slide back.
 The same pass found inline links that failed the audit, a settings toggle that did not name the
 panel it controls, a transcript that re-read its whole history to screen readers, and no way to

@@ -41,12 +41,13 @@
 
 .btn--primary {
   background-color: var(--color-accent-primary);
-  color: var(--color-on-accent);
+  color: var(--color-on-accent-primary);
+  box-shadow: var(--shadow-accent);
 }
 
 .btn--primary:hover {
   background-color: var(--color-accent-primary-hover);
-  color: var(--color-on-accent);
+  color: var(--color-on-accent-primary);
 }
 
 .btn--primary:active {
@@ -55,12 +56,12 @@
 
 .btn--secondary {
   background-color: var(--color-accent-secondary);
-  color: var(--color-on-accent);
+  color: var(--color-on-accent-secondary);
 }
 
 .btn--secondary:hover {
   background-color: var(--color-accent-secondary-hover);
-  color: var(--color-on-accent);
+  color: var(--color-on-accent-secondary);
 }
 
 .btn--secondary:active {
@@ -75,7 +76,7 @@
 
 .btn--ghost:hover {
   background-color: var(--color-bg-elevated);
-  border-color: var(--color-text-primary);
+  border-color: var(--color-accent-secondary);
   color: var(--color-text-primary);
 }
 

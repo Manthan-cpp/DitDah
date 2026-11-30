@@ -57,13 +57,13 @@ p {
 }
 
 a {
-  color: var(--color-accent-primary);
+  color: var(--color-accent-primary-text);
   text-underline-offset: 0.2em;
   transition: var(--transition-interactive);
 }
 
 a:hover {
-  color: var(--color-accent-primary-hover);
+  color: var(--color-text-primary);
 }
 
 button,
@@ -91,7 +91,7 @@ textarea {
 
 ::selection {
   background-color: var(--color-accent-primary);
-  color: var(--color-on-accent);
+  color: var(--color-on-accent-primary);
 }
 
 .visually-hidden {

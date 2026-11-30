@@ -26,9 +26,12 @@ TalkBack) or switch device has been run against the app.
 - Large text and icons / non-text UI: at least **3:1**.
 - Check measured, rendered token pairs, not assumptions.
 - Borders of inputs, ghost buttons, and progress steps use `--color-border-control` (3:1 or more on
-  every surface). `--color-border-subtle` measured 1.27–1.57:1, so it is for decoration only.
-- Dot (amber/brass) vs. Dash (muted teal) must be verified distinguishable under protanopia and
-  deuteranopia simulation.
+  every surface). `--color-border-subtle` is under 3:1 on purpose, so it is for decoration only.
+- Dot (electric violet `#5324f8`) vs. Dash (soft lavender `#b69cd0`) keys must be verified
+  distinguishable (CIE76 ΔE ≥ 30) under protanopia, deuteranopia, and tritanopia simulation, at
+  rest, hover, and press.
+- Electric violet is a fill only: it is 2.6:1 on obsidian, so text, icons, and borders on dark
+  surfaces use `--color-accent-primary-text`. A stylesheet test enforces this.
 
 ## Never color alone
 

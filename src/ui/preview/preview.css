@@ -51,7 +51,7 @@
 
 .btn--dot {
   background-color: var(--color-accent-primary);
-  color: var(--color-on-accent);
+  color: var(--color-on-accent-primary);
 }
 
 .btn--dot:hover {
@@ -64,7 +64,7 @@
 
 .btn--dash {
   background-color: var(--color-accent-secondary);
-  color: var(--color-on-accent);
+  color: var(--color-on-accent-secondary);
 }
 
 .btn--dash:hover {

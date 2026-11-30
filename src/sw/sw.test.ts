@@ -240,7 +240,7 @@ describe('web app manifest and page head', () => {
 
   it('uses the design base colour for the theme and background, in step with the page', () => {
     const base = /--color-bg-base:\s*(#[0-9a-f]{6})/i.exec(tokensCss)?.[1]?.toLowerCase();
-    expect(base).toBe('#1a1512');
+    expect(base).toBe('#141218');
     expect(manifest.theme_color.toLowerCase()).toBe(base);
     expect(manifest.background_color.toLowerCase()).toBe(base);
     expect(indexHtml).toContain(`<meta name="theme-color" content="${base}"`);

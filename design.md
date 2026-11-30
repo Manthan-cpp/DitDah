@@ -6,7 +6,7 @@
 
 ## 0. Design intent
 
-This is a serious assistive-communication tool wearing a Halloween hackathon's clothes, not the other way around. The visual identity should feel like **a telegraph office reimagined for 2026** — dark, warm, deliberate — rather than generic horror-kitsch. The "Resurrection" theme is expressed through the telegraph/Morse heritage itself (vintage instrument aesthetics, a sense of something old brought back with care), not through cobwebs or jump-scares. A judge opening this should immediately feel "this is a real product," never "this is a prototype."
+This is a serious assistive-communication tool wearing a Halloween hackathon's clothes, not the other way around. The visual identity should feel like **a telegraph signal reimagined for 2026**: dark obsidian, one electric-violet signal colour, soft lavender, and crisp white. Deliberate and high-contrast rather than generic horror-kitsch. The "Resurrection" theme is expressed through the telegraph/Morse heritage itself (vintage instrument aesthetics, a sense of something old brought back with care), not through cobwebs or jump-scares. A judge opening this should immediately feel "this is a real product," never "this is a prototype."
 
 **Non-negotiable constraint that shapes every decision below:** a meaningful fraction of the people this tool is for cannot see well, cannot hear, or cannot move precisely. Every visual flourish must degrade gracefully for them — this is not a tension with good design, it _is_ good design here.
 
@@ -20,15 +20,15 @@ Implement all of the following as CSS custom properties on `:root`, with a `pref
 
 | Token                      | Role                                          | Value guidance                                                                                                                                                                                                                                                           |
 | -------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--color-bg-base`          | Page background                               | Near-black, warm undertone (not pure `#000`) — e.g. a deep charcoal-brown, evoking old telegraph-office wood and brass rather than cold sci-fi black                                                                                                                     |
+| `--color-bg-base`          | Page background                               | Obsidian near-black `#141218` (not pure `#000`), with two lighter obsidian layers for surfaces |
 | `--color-bg-surface`       | Cards, panels                                 | One step lighter than base, enough to read as a distinct layer without a hard edge                                                                                                                                                                                       |
 | `--color-bg-elevated`      | Modals, the calibration overlay               | Another step lighter, used sparingly                                                                                                                                                                                                                                     |
-| `--color-accent-primary`   | Primary action, the Dot button, active states | A warm amber/brass tone — literally the color of an old telegraph key's brass fittings lit by lamplight. This is the signature color of the whole app.                                                                                                                   |
-| `--color-accent-secondary` | The Dash button, secondary emphasis           | A muted teal or deep green, chosen for **maximum perceptual distinction from the amber primary** under common color-vision deficiencies — this pairing must be checked, not assumed, since Dot vs. Dash is the single most safety-critical visual distinction in the app |
-| `--color-text-primary`     | Body text                                     | Warm off-white, high contrast against `--color-bg-base`                                                                                                                                                                                                                  |
+| `--color-accent-primary`   | Primary action, the Dot button, active states | Electric violet `#5324f8`, the signature colour. A fill only: it takes white text, and it is too dark (2.6:1) to be text or a boundary on obsidian, where `--color-accent-primary-text` (a lighter violet) is used instead |
+| `--color-accent-secondary` | The Dash button, secondary emphasis           | Soft lavender `#b69cd0`, taking obsidian text. It differs from the violet mainly in lightness, which survives every colour-vision deficiency. **This pairing must be checked, not assumed**, since Dot vs. Dash is the single most safety-critical visual distinction in the app |
+| `--color-text-primary`     | Body text                                     | Crisp white `#ffffff` |
 | `--color-text-muted`       | Secondary text, captions                      | Mid-gray, still meeting the contrast floor in §1.4                                                                                                                                                                                                                       |
 | `--color-success`          | Correct decode, confirmed calibration step    | Desaturated green, never the _only_ signal of success (always paired with an icon/shape, per §1.4)                                                                                                                                                                       |
-| `--color-warning`          | Low-confidence decode, ambiguous timing       | Muted amber-orange, distinct from `--color-accent-primary`                                                                                                                                                                                                               |
+| `--color-warning`          | Low-confidence decode, ambiguous timing       | Soft gold, distinct from both violets |
 | `--color-danger`           | Errors, failed connection                     | Muted red, desaturated enough to not read as alarming/horror-themed by accident                                                                                                                                                                                          |
 
 ### 1.2 Typography
@@ -41,7 +41,7 @@ Implement all of the following as CSS custom properties on `:root`, with a `pref
 ### 1.3 Spacing, radius, elevation
 
 - An 8px-based spacing scale (`--space-1` through `--space-8` or similar), used everywhere — no ad hoc margins.
-- Radius: soft but not fully rounded — a small, consistent radius (e.g. 8–12px) on cards and buttons evokes worn brass/wood edges rather than a sharp modern-SaaS look or a cartoonish fully-pill shape. Avoid pill-shaped buttons and glowing neon borders — both read as generic "AI product" visual cliché and work against the deliberate, grounded feel this project needs.
+- Radius: soft but not fully rounded — a small, consistent radius (e.g. 8–12px) on cards and buttons reads as deliberate rather than a sharp modern-SaaS look or a cartoonish fully-pill shape. Avoid pill-shaped buttons and glowing neon borders — both read as generic "AI product" visual cliché and work against the deliberate, grounded feel this project needs.
 - Elevation expressed through subtle layered background tones (§1.1) and soft shadow, not harsh drop shadows.
 
 ### 1.4 Accessibility floors (apply everywhere, verified in plan.md Phase 17)
@@ -130,8 +130,8 @@ Mobile-first, genuinely — not "desktop design with a squeeze." Given the reali
 
 ## 4. Component-specific direction (for Phase 1–2's test components and later screens)
 
-- **Buttons:** flat-ish, warm-toned, soft radius (§1.3), clear pressed state with the motion from §2.3. The Dot and Dash buttons specifically are the largest, most visually prominent interactive elements in the entire app — everything else is secondary to them.
-- **Cards/panels:** subtle elevation via background-tone layering (§1.1), not heavy shadows or borders — the telegraph-era warmth comes from color and type choices, not skeuomorphic texture.
+- **Buttons:** flat-ish, violet or lavender fills, soft radius (§1.3), clear pressed state with the motion from §2.3. The Dot and Dash buttons specifically are the largest, most visually prominent interactive elements in the entire app — everything else is secondary to them.
+- **Cards/panels:** subtle elevation via background-tone layering (§1.1), not heavy shadows or borders — the character comes from colour and type choices, not skeuomorphic texture.
 - **Icons:** simple, geometric, never relying on color alone to convey meaning (§1.4) — pair every status icon with a shape distinction (filled vs. outline, check vs. cross) as well as color.
 - **Empty/loading/error states:** each gets its own considered design, not a generic spinner or blank screen — per plan.md Phase 1's acceptance criteria, these are explicitly in scope from the start, not an afterthought.
 - **The debug/accuracy-table view (Phase 9's output, surfaced for demo/judge purposes):** can be more information-dense and less precious than the main user-facing screens — this is a technical appendix, not the product's primary face, and should read visually as "evidence," using the `lg` breakpoint's multi-column layout from §3.1.
@@ -145,30 +145,42 @@ stylesheet ever disagree, the stylesheet wins and this table is stale. Fix the t
 
 ### 5.1 Colour
 
+Palette: obsidian `#141218`, soft lavender `#b69cd0`, electric violet `#5324f8`, crisp white
+`#ffffff`. Every other value is a tint or shade of one of them, except the three status colours.
+A test checks that no non-status token has an amber, brown, or teal hue.
+
 | Token | Value | Contrast on base / surface / elevated |
 |---|---|---|
-| `--color-bg-base` | `#1a1512` | — |
-| `--color-bg-surface` | `#241d18` | — |
-| `--color-bg-elevated` | `#30271f` | — |
-| `--color-text-primary` | `#f3ebe0` | 15.3 / 14.1 / 12.4 |
-| `--color-text-muted` | `#b5a998` | 7.8 / 7.2 / 6.3 |
-| `--color-accent-primary` (Dot) | `#e3a64a` | 8.5 / 7.8 / 6.8 |
-| `--color-accent-secondary` (Dash) | `#4aa8a0` | 6.4 / 5.9 / 5.2 |
-| `--color-success` | `#86b47c` | 7.6 / 7.0 / 6.2 |
-| `--color-warning` | `#e2834a` | 6.5 / 6.0 / 5.3 |
-| `--color-danger` | `#e0736a` | 5.9 / 5.4 / 4.8 |
-| `--color-focus-ring` | `#f6d79a` | 13.0 / 12.0 / 10.5 |
+| `--color-bg-base` | `#141218` | — |
+| `--color-bg-surface` | `#1c1923` | — |
+| `--color-bg-elevated` | `#262230` | — |
+| `--color-border-subtle` (decoration only) | `#3a3448` | 1.6 / 1.5 / 1.3 |
+| `--color-border-control` | `#8274a3` | 4.4 / 4.1 / 3.7 |
+| `--color-text-primary` | `#ffffff` | 18.6 / 17.3 / 15.5 |
+| `--color-text-muted` | `#bcb3cc` | 9.3 / 8.6 / 7.7 |
+| `--color-accent-primary` (Dot fill) | `#5324f8` | 2.6 / 2.5 / 2.2 (fill only) |
+| `--color-accent-primary-text` (violet on dark) | `#a48cff` | 6.9 / 6.4 / 5.7 |
+| `--color-accent-secondary` (Dash fill, lavender text) | `#b69cd0` | 7.7 / 7.1 / 6.4 |
+| `--color-success` | `#5cd6a0` | 10.3 / 9.6 / 8.6 |
+| `--color-warning` | `#ffc566` | 11.9 / 11.1 / 9.9 |
+| `--color-danger` | `#ff8a9e` | 8.3 / 7.7 / 6.9 |
+| `--color-focus-ring` | `#ffffff` | 18.6 / 17.3 / 15.5 |
 
-- Every text and accent colour clears 4.5:1 on all three surfaces, so any of them can be used as
-  body text, not only as large text or icons.
-- Button labels use `--color-on-accent` (`#1a1512`): 8.5:1 on the Dot amber, 6.4:1 on the Dash
-  teal, and at least 4.7:1 on every hover and pressed variant.
-- **Dot vs. Dash distinguishability** (CIE76 ΔE after Machado et al. 2009 simulation at full
-  severity; above 20 reads as clearly different colours): typical vision 73.8, protanopia 55.1,
-  deuteranopia 63.8, tritanopia 77.9. The pair separates mainly on the yellow–blue axis, which
-  survives red–green deficiencies. Dot and Dash also always carry a glyph (`·` / `−`) and a word.
-- Warning orange vs. Dot amber: ΔE 22.0 with typical vision. They converge under red–green CVD, so
-  warning states always carry an icon (as §1.4 already requires).
+- Every text, status, and on-dark accent colour clears 4.5:1 on all three surfaces.
+- **Electric violet is a fill, never text or a border on obsidian.** A stylesheet test fails if
+  `--color-accent-primary` (or its hover or press) is used for `color`, a border, an outline, or
+  `accent-color`. Text, icons, nav underlines, message bars, and the Dot key edge on dark surfaces
+  use `--color-accent-primary-text`.
+- Labels on fills: white on violet 7.1:1 (hover 5.4, press 9.3); obsidian on lavender 7.7:1
+  (hover 9.9, press 5.9).
+- **Dot vs. Dash keys** (CIE76 ΔE after Machado et al. 2009 simulation at full severity; the test
+  requires 30 or more for rest, hover, and press): rest 94.1 typical, protanopia 71.6, deuteranopia
+  81.0, tritanopia 41.1; hover 88.2 / 67.9 / 76.7 / 43.6; press 75.9 / 57.2 / 66.5 / 37.7. Tritanopia
+  is the closest because the pair shares a blue-violet hue; the 2.9:1 lightness difference carries
+  it. Dot and Dash also always carry a glyph (`·` / `−`) and a word.
+- The on-dark text accents (light violet and lavender) are closer: ΔE 34.8 typical, 14.8 under
+  tritanopia. They are used only beside a glyph, label, or bar width that carries the meaning.
+- Warning gold vs. the violets: ΔE 168 and 113. Warning states still always carry an icon.
 - These numbers are asserted by `src/ui/styles/tokens.test.ts`, so a token change that breaks them
   fails `npm test`.
 
@@ -188,7 +200,8 @@ stylesheet ever disagree, the stylesheet wins and this table is stale. Fix the t
 
 - Spacing `--space-1`…`--space-8`: 8, 16, 24, 32, 40, 48, 64, 80 px.
 - Radius: 8 / 10 / 12 px (`--radius-sm` / `md` / `lg`). No pills.
-- Shadows `--shadow-1`, `--shadow-2` are warm-tinted and are never animated, because box-shadow
+- Shadows `--shadow-1`, `--shadow-2` are obsidian-tinted, and `--shadow-accent` is a soft violet
+  glow under violet fills. None is ever animated, because box-shadow
   transitions repaint and are not compositor-only.
 - Targets: `--target-min` 48px; Dot/Dash `--target-morse-min-height` 88px with a 12px gap.
 
@@ -228,8 +241,8 @@ stylesheet ever disagree, the stylesheet wins and this table is stale. Fix the t
 ### 5.6 Talk screen additions
 
 - **Uncertain word:** dashed underline + a boxed "?" + hidden text "(uncertain)". Never colour alone.
-- **Messages:** your side has a thick left bar in the Dot amber and the label "You"; the partner's
-  has a thin teal bar and the label "Partner replied". The bar weight and the label carry the
+- **Messages:** your side has a thick left bar in light violet and the label "You"; the partner's
+  has a thin lavender bar and the label "Partner replied". The bar weight and the label carry the
   difference, not the colour. New messages and words use the fade-and-rise primitive.
 - **Vibration pulse (refines section 2.5):** the pulse has **no CSS transition**. A transition
   would lag the vibration and break the exact match this preview exists to show. On = filled with

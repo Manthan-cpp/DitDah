@@ -7,8 +7,8 @@
   "scope": "/",
   "display": "standalone",
   "lang": "en",
-  "theme_color": "#1a1512",
-  "background_color": "#1a1512",
+  "theme_color": "#141218",
+  "background_color": "#141218",
   "categories": ["accessibility", "utilities"],
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

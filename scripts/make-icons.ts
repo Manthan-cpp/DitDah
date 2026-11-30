@@ -1,6 +1,6 @@
 /**
- * Draws the app icons: a dot and a dash in the ITU 1:3 proportion, in the Dot amber and Dash teal
- * on the warm base colour, with colours read from the design tokens. Writes PNGs (192, 512, a
+ * Draws the app icons: a crisp white dot and dash in the ITU 1:3 proportion on electric violet
+ * (7:1 contrast), with colours read from the design tokens. Writes PNGs (192, 512, a
  * full-bleed maskable 512, and the 180 px Apple touch icon) and an SVG into public/icons/.
  * Run with `npm run build:icons`. Deterministic, and no image library is needed.
  */
@@ -18,9 +18,9 @@ const rgb = (hex: string): [number, number, number] => [
   Number.parseInt(hex.slice(3, 5), 16),
   Number.parseInt(hex.slice(5, 7), 16),
 ];
-const BG = token('color-bg-base');
-const DOT = token('color-accent-primary');
-const DASH = token('color-accent-secondary');
+const BG = token('color-accent-primary');
+const DOT = token('color-on-accent-primary');
+const DASH = token('color-on-accent-primary');
 
 // Geometry in a unit square. Dot = 1 unit, dash = 3 units, gap = 0.5 unit (all in `d`).
 const d = 0.17;

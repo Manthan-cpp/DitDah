@@ -33,7 +33,7 @@ const manifest = JSON.parse(read('manifest.webmanifest')) as {
 };
 need(manifest.display === 'standalone', 'manifest display is not standalone');
 need(
-  manifest.theme_color === '#1a1512' && manifest.background_color === '#1a1512',
+  manifest.theme_color === '#141218' && manifest.background_color === '#141218',
   'manifest colours are not the base colour',
 );
 
