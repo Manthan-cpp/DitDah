@@ -275,16 +275,17 @@ _End of design.md. Implemented starting in plan.md Phase 1, enforced throughout 
   text shadow (`--hero-text-shadow`), which gives each glyph a dark edge when a bright shard passes
   behind it. On Home the header floats, transparent, over the hero (`.app[data-route="landing"]`);
   every other screen keeps the solid header. The hero fills the viewport (`100dvh`).
-- **Layout (matched to the reference hero):** plain obsidian backdrop with no glow, so the
-  shards sit on black. Header one row from 600 px, about 64 px tall, brand at the left edge and
-  tabs at the right. The copy shares the brand's left edge (`--page-edge`: 24 px phones, 36 px from
-  600 px) and sits about 28 px above the bottom. Title: body sans-serif, semibold,
-  `clamp(2.25rem, 4vw, 3.5rem)`, letter-spacing -0.03em, line-height 1.1, 20 px above the
-  subtitle. Subtitle: muted lavender-grey, `clamp(1.0625rem, 0.95rem + 0.3vw, 1.1875rem)`,
-  line-height 1.65, 31rem wide, 32 px above the buttons.
-- **Buttons:** 48 px tall (the touch floor), 20 px side padding, 10 px radius, 12 px apart, 16 px
-  medium text. Transmit: solid white, obsidian text, a small chevron (hidden from screen readers).
-  Receive: glass, a 5% white fill, a 22% white hairline border, semibold white text, and
+- **Layout:** plain obsidian backdrop with no glow, so the shards sit on black. Header one row
+  from 600 px, about 64 px tall. The brand and the tabs are inset from the corners by
+  `--page-edge` (28 px on phones; `clamp(2.75rem, 5vw, 5.5rem)` from 600 px, 72 px at 1440), and the
+  hero copy starts at that same left edge. The copy sits well above the bottom (48 px on phones,
+  `clamp(3rem, 11vh, 8rem)` from 600 px). Title: body sans-serif, semibold,
+  `clamp(2.5rem, 4.6vw, 4.25rem)`, letter-spacing -0.03em, line-height 1.1, 24 px above the
+  subtitle. Subtitle: muted lavender-grey, `clamp(1.125rem, 1rem + 0.35vw, 1.3125rem)`,
+  line-height 1.65, 34rem wide, 40 px above the buttons. Brand text grows from 1.25rem to 1.5625rem.
+- **Buttons:** 52 px tall, 24 px side padding, 10 px radius, 12 px apart, 17 px medium text.
+  Transmit: solid white, obsidian text, a small chevron (hidden from screen readers). Receive:
+  glass, a 5% white fill, a 22% white hairline border, semibold white text, and
   `backdrop-filter: blur(14px) saturate(140%)`. No gradients or glows.
 - **Stage:** `.hero > .hero__stage` keeps the shard layer absolute and full size; the shards'
   own stylesheet (`.aero-shards { position: relative }`, loaded later) once collapsed it to 0 px.

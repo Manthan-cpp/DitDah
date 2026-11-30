@@ -40,7 +40,7 @@
  * title start at exactly the same left edge. Safe-area insets are added on notched screens.
  */
 :root {
-  --page-edge: var(--space-3);
+  --page-edge: 1.75rem;
   --page-edge-left: max(var(--page-edge), env(safe-area-inset-left));
   --page-edge-right: max(var(--page-edge), env(safe-area-inset-right));
 }
@@ -71,7 +71,7 @@
   min-height: var(--target-min);
   color: var(--color-text-primary);
   font-family: var(--font-display);
-  font-size: var(--font-size-md);
+  font-size: clamp(1.25rem, 1.1rem + 0.45vw, 1.5625rem);
   font-weight: var(--font-weight-bold);
   text-decoration: none;
 }
@@ -264,7 +264,7 @@
   z-index: 2;
   width: 100%;
   max-width: 44rem;
-  padding: var(--space-6) var(--page-edge-right) max(var(--space-3), env(safe-area-inset-bottom))
+  padding: var(--space-6) var(--page-edge-right) max(var(--space-6), env(safe-area-inset-bottom))
     var(--page-edge-left);
 }
 
@@ -273,10 +273,10 @@
 }
 
 .hero__title {
-  margin: 0 0 1.25rem;
+  margin: 0 0 var(--space-3);
   color: var(--color-text-primary);
   font-family: var(--font-body);
-  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  font-size: clamp(2.5rem, 4.6vw, 4.25rem);
   font-weight: var(--font-weight-semibold);
   letter-spacing: -0.03em;
   line-height: 1.1;
@@ -284,12 +284,12 @@
 }
 
 .hero .lede {
-  max-width: 31rem;
+  max-width: 34rem;
   margin: 0;
   color: var(--color-text-muted);
   text-shadow: var(--hero-text-shadow);
   font-family: var(--font-body);
-  font-size: clamp(1.0625rem, 0.95rem + 0.3vw, 1.1875rem);
+  font-size: clamp(1.125rem, 1rem + 0.35vw, 1.3125rem);
   line-height: 1.65;
 }
 
@@ -304,17 +304,17 @@
   display: flex;
   flex-wrap: nowrap;
   gap: 0.75rem;
-  margin: var(--space-4) 0 0;
+  margin: var(--space-5) 0 0;
 }
 
 .hero .cta-row .btn {
   gap: 0.375rem;
   width: auto;
-  min-height: var(--target-min);
+  min-height: max(var(--target-min), 3.25rem);
   padding-block: 0;
-  padding-inline: 1.25rem;
+  padding-inline: 1.5rem;
   border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
+  font-size: 1.0625rem;
   font-weight: var(--font-weight-medium);
   box-shadow: none;
 }
@@ -699,7 +699,7 @@
 /* sm: more breathing room and a larger display heading. */
 @media (min-width: 600px) {
   :root {
-    --page-edge: 2.25rem;
+    --page-edge: clamp(2.75rem, 5vw, 5.5rem);
   }
 
   /* The tabs fit beside the brand from here up, so the header is one row, as in the hero layout. */
@@ -723,7 +723,7 @@
   }
 
   .hero__content {
-    padding-bottom: max(1.75rem, env(safe-area-inset-bottom));
+    padding-bottom: max(clamp(var(--space-6), 11vh, 8rem), env(safe-area-inset-bottom));
   }
 
   .cta-row {
