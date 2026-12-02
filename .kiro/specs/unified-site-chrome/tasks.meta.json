@@ -1,0 +1,220 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Move the floating header treatment into the base rules in `shell.css`": [
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796198721528
+      },
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796198750970
+      },
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796198890890
+      }
+    ],
+    "1.2 Revise the stale solid-header test in `src/ui/a11y-styles.test.ts`": [
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796198721720
+      },
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796198906147
+      },
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796198996483
+      }
+    ],
+    "1.3 Add stylesheet assertions for the floating header on all routes in `a11y-styles.test.ts`": [
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796198721831
+      },
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796199010351
+      },
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796199095786
+      }
+    ],
+    "2.1 Update `.view` padding and add the inner-route header column in `shell.css`": [
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796198721936
+      },
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796198906738
+      },
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796198995534
+      }
+    ],
+    "2.2 Add stylesheet assertions for header clearance and the inner-route header column": [
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796198722082
+      },
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796199109041
+      },
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796199233154
+      }
+    ],
+    "3. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796198722250
+      },
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796199233650
+      },
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796199348878
+      }
+    ],
+    "4.1 Add the Page_Heading_Style rule in `shell.css`": [
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796198722358
+      },
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796199364677
+      },
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796199447580
+      }
+    ],
+    "4.2 Add stylesheet assertions for view heading typography": [
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796198722469
+      },
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796199461995
+      },
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796199544529
+      }
+    ],
+    "5.1 Update `.kiro/steering/structure.md`": [
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796198722669
+      },
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796199462478
+      },
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796199545257
+      }
+    ],
+    "5.2 Review the comments in `shell.css`": [
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796198722756
+      },
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796199560434
+      },
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796199648838
+      }
+    ],
+    "6. Final checkpoint - Run the full toolchain": [
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796198722851
+      },
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796199649671
+      },
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796199819018
+      }
+    ],
+    "1. Float the header on every route and fix the grid": [
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796199095924
+      }
+    ],
+    "2. Clear the header and align the inner-route header column": [
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796199233395
+      }
+    ],
+    "4. Sans-serif view headings": [
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796199544814
+      }
+    ],
+    "5. Update documentation in code and steering": [
+      {
+        "executionId": "e8f3852f-51e8-4db5-a133-b5b77abe8c51",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796199649266
+      }
+    ]
+  }
+}

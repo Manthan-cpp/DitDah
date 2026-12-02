@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!**/*.md", "!**/lm-model.json"]
+    "includes": ["**", "!**/*.md", "!**/lm-model.json", "!**/.kiro/**/*.meta.json"]
   },
   "formatter": {
     "enabled": true,

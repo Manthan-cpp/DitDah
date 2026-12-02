@@ -99,20 +99,165 @@ describe('Home hero layout', () => {
     expect(glass).toMatch(/background-color:\s*var\(--color-hero-ghost-fill\)/);
   });
 
-  it('floats a transparent header over the hero on Home only', () => {
+  it('floats a transparent header on Home, matching every other route', () => {
     const home = ruleBody(shell(), '.app[data-route="landing"] .site-header') ?? '';
     expect(home).toMatch(/position:\s*absolute/);
     expect(home).toMatch(/background:\s*transparent/);
     expect(home).toMatch(/border-bottom:\s*none/);
-    expect(ruleBody(shell(), '.site-header')).toMatch(
-      /background-color:\s*var\(--color-bg-surface\)/,
-    );
   });
 
   it('fades between the static and live backdrop with opacity only', () => {
     for (const sel of ['.hero__stage', '.hero__markers']) {
       expect(ruleBody(shell(), sel)).toMatch(/transition:\s*opacity var\(--duration-slow\)/);
     }
+  });
+});
+
+describe('site chrome on every route', () => {
+  const shell = (): string => css('shell.css');
+
+  it('floats the base header transparently, with no border and no surface fill', () => {
+    const header = ruleBody(shell(), '.site-header') ?? '';
+    expect(header).toMatch(/position:\s*absolute/);
+    expect(header).toMatch(/background:\s*transparent/);
+    expect(header).toMatch(/border-bottom:\s*none/);
+    expect(header).not.toMatch(/--color-bg-surface/);
+  });
+
+  it('keeps the safe-area top padding and the 48 px header row', () => {
+    expect(ruleBody(shell(), '.site-header')).toMatch(
+      /padding-top:\s*max\(var\(--space-1\), env\(safe-area-inset-top\)\)/,
+    );
+    expect(ruleBody(shell(), '.site-header__inner')).toMatch(
+      /min-height:\s*calc\(var\(--target-min\) \+ var\(--space-2\)\)/,
+    );
+  });
+
+  it('keeps the header clear while the menu is open', () => {
+    const open = ruleBody(shell(), '.app[data-menu="open"] .site-header') ?? '';
+    expect(open).toMatch(/background:\s*transparent/);
+    expect(open).toMatch(/border-bottom:\s*none/);
+    expect(open).not.toMatch(/--color-bg-surface/);
+  });
+
+  it('gives the app a single grid track that fills the viewport', () => {
+    const app = ruleBody(shell(), '.app') ?? '';
+    expect(app).toMatch(/position:\s*relative/);
+    expect(app).toMatch(/grid-template-rows:\s*1fr;/);
+    expect(app).toMatch(/min-height:\s*100dvh/);
+  });
+
+  it.each(['.brand', '.sm-toggle'])('%s carries the legibility shadow on every route', (sel) => {
+    const body = ruleBody(shell(), sel) ?? ruleBody(css('staggered-menu.css'), sel) ?? '';
+    expect(body).toMatch(/text-shadow:\s*var\(--hero-text-shadow\)/);
+  });
+
+  it('no longer describes a solid header on inner routes', () => {
+    const raw = Object.entries(sheets).find(([p]) => p.endsWith('shell.css'))?.[1] ?? '';
+    expect(raw).not.toBe('');
+    expect(raw).not.toMatch(/keeps the solid header/);
+  });
+});
+
+/** The body of the first `@media <query>` block, read by matching braces (rules nest inside). */
+function mediaBlock(source: string, query: string): string {
+  const start = source.indexOf(`@media ${query}`);
+  if (start < 0) throw new Error(`@media ${query} not found`);
+  const open = source.indexOf('{', start);
+  let depth = 0;
+  for (let i = open; i < source.length; i++) {
+    if (source[i] === '{') depth++;
+    else if (source[i] === '}' && --depth === 0) return source.slice(open + 1, i);
+  }
+  throw new Error(`@media ${query} is not closed`);
+}
+
+/** The value of one declaration in a rule body, with whitespace collapsed. */
+const decl = (body: string, prop: string): string =>
+  (new RegExp(`(?:^|[;{\\s])${prop}:\\s*([^;]+);`).exec(body)?.[1] ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+describe('content clears the header, and the inner-route header follows the view column', () => {
+  const shell = (): string => css('shell.css');
+  const INNER = '.app:not([data-route="landing"]) .site-header__inner';
+
+  it('defines --header-height as the header row min-height plus the header top padding', () => {
+    expect(decl(ruleBody(shell(), ':root') ?? '', '--header-height')).toBe(
+      'calc( var(--target-min) + var(--space-2) + max(var(--space-1), env(safe-area-inset-top)) )',
+    );
+  });
+
+  it('pads the top of every inner-route view by the header height plus --space-3', () => {
+    expect(decl(ruleBody(shell(), '.view') ?? '', 'padding')).toMatch(
+      /^calc\(var\(--header-height\) \+ var\(--space-3\)\) /,
+    );
+  });
+
+  it('leaves the Home view padding at 0 on top, with a selector that outranks .view', () => {
+    expect(decl(ruleBody(shell(), '.view.view--landing') ?? '', 'padding')).toBe(
+      '0 0 calc(var(--space-6) + env(safe-area-inset-bottom))',
+    );
+  });
+
+  it('gives the inner-route header row the 72rem view column and its base side padding', () => {
+    const inner = ruleBody(shell(), INNER) ?? '';
+    const view = decl(ruleBody(shell(), '.view') ?? '', 'padding');
+    expect(decl(inner, 'max-width')).toBe('72rem');
+    expect(decl(inner, 'margin')).toBe('0 auto');
+    expect(decl(ruleBody(shell(), '.view') ?? '', 'max-width')).toBe('72rem');
+    for (const side of ['right', 'left']) {
+      const value = decl(inner, `padding-${side}`);
+      expect(value).toBe(`max(var(--space-2), env(safe-area-inset-${side}))`);
+      expect(view).toContain(value);
+    }
+  });
+
+  it('bumps the inner-route header side padding with .view at 600px', () => {
+    const sm = mediaBlock(shell(), '(min-width: 600px)');
+    const inner = ruleBody(sm, INNER) ?? '';
+    const view = ruleBody(sm, '.view') ?? '';
+    for (const side of ['right', 'left']) {
+      const value = decl(inner, `padding-${side}`);
+      expect(value).toBe(`max(var(--space-3), env(safe-area-inset-${side}))`);
+      expect(decl(view, `padding-${side}`)).toBe(value);
+    }
+  });
+
+  it('keeps the base header row edge to edge for Home', () => {
+    const inner = ruleBody(shell(), '.site-header__inner') ?? '';
+    expect(decl(inner, 'max-width')).toBe('none');
+    expect(decl(inner, 'padding')).toBe('0 var(--page-edge-right) 0 var(--page-edge-left)');
+  });
+
+  it('keeps the keys dock sticky at the bottom with safe-area padding', () => {
+    const dock = ruleBody(shell(), '.keys-dock') ?? '';
+    expect(decl(dock, 'position')).toBe('sticky');
+    expect(decl(dock, 'bottom')).toBe('0');
+    expect(decl(dock, 'padding')).toMatch(/env\(safe-area-inset-bottom\)/);
+  });
+});
+
+describe('view headings use the Home sans-serif heading style', () => {
+  const shell = (): string => css('shell.css');
+
+  it.each(['.view h1', '.view h2'])('%s uses --font-body, semibold, -0.03em', (sel) => {
+    const body = ruleBody(shell(), sel);
+    expect(body, `${sel} not found in shell.css`).not.toBeNull();
+    expect(decl(body ?? '', 'font-family')).toBe('var(--font-body)');
+    expect(decl(body ?? '', 'font-weight')).toBe('var(--font-weight-semibold)');
+    expect(decl(body ?? '', 'letter-spacing')).toBe('-0.03em');
+  });
+
+  it('leaves the font size to the base heading scale', () => {
+    // No override here keeps the base h1/h2 sizes, which are at or above the 16 px floor.
+    expect(ruleBody(shell(), '.view h1') ?? '').not.toMatch(/font-size/);
+  });
+
+  it('keeps the keyboard focus ring on the view h1', () => {
+    expect(decl(ruleBody(shell(), '.view h1:focus-visible') ?? '', 'outline-color')).toBe(
+      'var(--color-focus-ring)',
+    );
   });
 });
 

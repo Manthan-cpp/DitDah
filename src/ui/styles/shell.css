@@ -4,9 +4,14 @@
  * Fixed and docked regions pad for device safe areas (notches, home indicators).
  */
 
+/*
+ * The header floats (position: absolute), so the grid has a single track and main fills the
+ * full height. Without this, main would take an auto row and leave the 1fr row empty.
+ */
 .app {
+  position: relative;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: 1fr;
   min-height: 100dvh;
 }
 
@@ -43,22 +48,35 @@
   --page-edge: 1.75rem;
   --page-edge-left: max(var(--page-edge), env(safe-area-inset-left));
   --page-edge-right: max(var(--page-edge), env(safe-area-inset-right));
+  /* Height of the floating header: the inner row's min-height plus the header's top padding. */
+  --header-height: calc(
+    var(--target-min) +
+    var(--space-2) +
+    max(var(--space-1), env(safe-area-inset-top))
+  );
 }
 
-/* Header and navigation: brand at the far left, tabs at the far right, edge to edge. */
+/*
+ * Header and navigation: brand at the far left, menu toggle at the far right. The header floats
+ * transparently over the page on every route. z-index 50 keeps the brand and the toggle above
+ * the open menu overlay (.sm-root, z-index 40), as on Home.
+ */
 .site-header {
-  position: relative;
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
   z-index: 50;
-  border-bottom: 1px solid var(--color-border-subtle);
-  background-color: var(--color-bg-surface);
+  border-bottom: none;
+  background: transparent;
   padding-top: max(var(--space-1), env(safe-area-inset-top));
   transition: var(--transition-interactive);
 }
 
-/* While the menu is open the header goes clear, so the panel shows from the very top. */
+/* While the menu is open the header stays clear, so the panel shows from the very top. */
 .app[data-menu="open"] .site-header {
-  border-bottom-color: transparent;
-  background-color: transparent;
+  border-bottom: none;
+  background: transparent;
 }
 
 .site-header__inner {
@@ -73,6 +91,19 @@
   padding: 0 var(--page-edge-right) 0 var(--page-edge-left);
 }
 
+/*
+ * Inner routes: the header row follows the 72rem .view column (same max width and side padding),
+ * so the brand lines up with the page heading on Talk, Settings, and About. Transmit, Receive, and
+ * Calibrate centre a narrower column inside .view, so their h1 sits indented at wide widths.
+ * Home keeps the edge-to-edge row above, on --page-edge.
+ */
+.app:not([data-route="landing"]) .site-header__inner {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding-right: max(var(--space-2), env(safe-area-inset-right));
+  padding-left: max(var(--space-2), env(safe-area-inset-left));
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -83,6 +114,12 @@
   font-size: clamp(1.25rem, 1.1rem + 0.45vw, 1.5625rem);
   font-weight: var(--font-weight-bold);
   text-decoration: none;
+  text-shadow: var(--hero-text-shadow);
+}
+
+/* The toggle's layout lives in staggered-menu.css; its legibility shadow matches the brand's. */
+.sm-toggle {
+  text-shadow: var(--hero-text-shadow);
 }
 
 .brand:hover {
@@ -110,9 +147,23 @@
   min-width: 0;
   max-width: 72rem;
   margin: 0 auto;
-  padding: var(--space-3) max(var(--space-2), env(safe-area-inset-right))
+  /* Top padding clears the floating header; .view.view--landing (two classes) overrides it. */
+  padding: calc(var(--header-height) + var(--space-3))
+    max(var(--space-2), env(safe-area-inset-right))
     calc(var(--space-6) + env(safe-area-inset-bottom))
     max(var(--space-2), env(safe-area-inset-left));
+}
+
+/*
+ * Page heading style, Home's look on every route: sans-serif, semibold, tight tracking. Sizes stay
+ * with the base h1/h2 rule. Eyebrows, the brand, Morse glyphs, decoded text, and code-like values
+ * are class-selected and keep --font-display (monospace).
+ */
+.view h1,
+.view h2 {
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.03em;
 }
 
 .view h1:focus {
@@ -321,8 +372,8 @@
 }
 
 /*
- * Home only: the header floats over the hero, transparent, so the shards run to the top edge.
- * Every other screen keeps the solid header.
+ * The header floats transparently on every route (see the base .site-header rule). On Home this
+ * lets the shards run to the top edge; the block repeats the base values so Home stays explicit.
  */
 .app[data-route="landing"] .site-header {
   position: absolute;
@@ -332,11 +383,6 @@
   z-index: 50;
   border-bottom: none;
   background: transparent;
-}
-
-.app[data-route="landing"] .sm-toggle,
-.app[data-route="landing"] .brand {
-  text-shadow: var(--hero-text-shadow);
 }
 
 .honesty-note,
@@ -677,6 +723,11 @@
 
   .site-header__inner {
     padding-top: 0;
+  }
+
+  .app:not([data-route="landing"]) .site-header__inner {
+    padding-right: max(var(--space-3), env(safe-area-inset-right));
+    padding-left: max(var(--space-3), env(safe-area-inset-left));
   }
 
   .hero__content {

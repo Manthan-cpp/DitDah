@@ -95,6 +95,19 @@ ui  ─────────────────▶  core
   `#/…` paths show Home and announce "Page not found". Plain anchors like `#main` are not routes.
 - The skip link is handled in `shell.ts` (it focuses the current view's `<h1>`), because its
   `#main` href would otherwise look like a navigation.
+- **Site header:** the header floats transparently over the page on every route (absolutely
+  positioned, no background or border; the brand and "Menu" toggle carry `--hero-text-shadow`).
+  Inner-route `.view` top padding is `--header-height` plus `--space-3`, so content starts below
+  it. On inner routes `.site-header__inner` follows the 72rem `.view` column and its side padding;
+  on Home it runs edge to edge on `--page-edge`, in line with the hero copy. Styles are in
+  `src/ui/styles/shell.css`.
+- **View headings:** `.view h1` and `.view h2` use Home's sans-serif heading style
+  (`--font-body`, semibold, -0.03em letter spacing). `--font-display` (monospace) stays on
+  eyebrows, the brand, Morse glyphs, decoded text, and code-like values.
+- **Narrow reading columns:** Transmit and Receive (`.convo`, 48rem) and Calibrate
+  (`.calibrate`, 40rem) centre a narrower column inside `.view`. The header aligns to the `.view`
+  column, so at wide widths their `h1` sits indented from the brand. On Talk, Settings, and
+  About the `h1` lines up with the brand.
 - Talk has one page heading plus two panes: "Your messages" (history, decoded words, suggestions,
   reply vibration, keys) and "Partner view" (spoken banner, history, reply box). From 900px both
   show side by side (single-device split screen). Below that only your side shows.
