@@ -302,8 +302,8 @@ _End of design.md. Implemented starting in plan.md Phase 1, enforced throughout 
 - **Colours:** obsidian text on white, electric violet for the current page (with an underline),
   hover, numbers, and "More" (7:1 on white; `--color-menu-accent`). The focus ring on the sheet is
   obsidian.
-- **Motion:** CSS transitions on menu tokens in `motion.css` (original GSAP timings). Reduced
-  motion: no slides, rises, tilts, or spin; the panel cross-fades and the label swaps.
+- **Motion:** the original GSAP timeline (`staggered-menu.ts`). Reduced motion: no slides, rises,
+  tilts, or spin; the panel cross-fades in 0.2 s and the label swaps at once.
 - **Keyboard and screen readers:** the toggle is "Open menu" / "Close menu" with `aria-expanded`;
   the closed panel is `inert`. Opening focuses the first link; Escape closes and returns focus;
   choosing a link or pressing outside closes.
@@ -316,3 +316,15 @@ _End of design.md. Implemented starting in plan.md Phase 1, enforced throughout 
   scroll-driven video sequence (no frame scrubbing yet).
 - Reduced motion (system or app setting): no requestAnimationFrame smoothing, the frame snaps to
   the scroll position, and the media zoom and the title's lift are dropped.
+
+### 5.10 Smooth scrolling and GSAP
+
+- **Lenis** smooths wheel scrolling on Home, Settings, Calibrate, and About. Transmit, Receive,
+  and Talk keep native scrolling so the keys and the reply box never lag. Touch, keyboard, and
+  focus scrolling stay native everywhere. Lenis is stepped by the GSAP ticker and feeds
+  ScrollTrigger, so scroll-linked animation follows the smoothed position.
+- **GSAP**: the menu timeline, the hero copy rising in (opacity and 24 px, 0.08 s apart, cleared
+  afterwards), and ScrollTrigger driving the Home scroll section.
+- **Reduced motion** (system or app setting, checked live): Lenis is destroyed and scrolling is
+  native, the hero entrance is skipped, the menu only cross-fades, and the scroll section snaps.
+

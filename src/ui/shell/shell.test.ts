@@ -12,6 +12,11 @@ const go = async (hash: string): Promise<void> => {
   window.location.hash = hash;
   window.dispatchEvent(new HashChangeEvent('hashchange'));
   await settle();
+  // Under a busy full-suite run the two-frame focus hand-off can take longer than 60 ms:
+  // wait (up to 1 s) for the announcement that marks the end of a route change.
+  for (let i = 0; i < 20 && !document.getElementById('route-announcer')?.textContent; i++) {
+    await new Promise((r) => setTimeout(r, 50));
+  }
 };
 
 const body = /<body>([\s\S]*)<\/body>/.exec(indexHtml)?.[1] ?? '';

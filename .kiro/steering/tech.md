@@ -24,7 +24,10 @@ inclusion: always
 | LLM | Google Gemini (free tier), phrase suggestions only | Through the relay or the user's own key, never a bundled key |
 
 Add a runtime dependency only when a phase genuinely needs it; prefer small, dependency-free
-modules. Runtime dependencies: `vgpu` and `@vgpu/wgsl` (0.6.0, MIT), used only by the Home hero's
+modules. Runtime dependencies: `lenis` (MIT, smooth wheel scrolling) and `gsap` with ScrollTrigger
+(GSAP "Standard no charge" licence: the menu timeline, the Home hero entrance, and the Home
+scroll section), both in the main bundle and switched off under reduced motion; and `vgpu` and
+`@vgpu/wgsl` (0.6.0, MIT), used only by the Home hero's
 WebGPU shards and only through a dynamic import, so they are never in the initial bundle.
 `npm audit` reports a high-severity advisory in `@modelcontextprotocol/server`, a dependency of
 `vgpu` for its own tooling; that code is not in any browser chunk (checked in the build output).

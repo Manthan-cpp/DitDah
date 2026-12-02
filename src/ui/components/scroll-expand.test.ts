@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ScrollTrigger } from '../motion/gsap';
 import { mountScrollExpand } from './scroll-expand';
 
 let stop = (): void => {};
@@ -18,6 +19,7 @@ function setup(reduced: boolean) {
     src: '/media/scroll-expand-frame.svg',
     title: 'Build to scale',
     useWindowScroll: true,
+    scrollEngine: 'native',
     reducedMotion: () => reduced,
   });
   const track = host.querySelector('.scroll-expand__track') as HTMLElement;
@@ -57,6 +59,26 @@ describe('mountScrollExpand', () => {
     expect(s.media.style.transform).toBe('none');
     expect(s.title.style.transform).toBe('none');
     expect(s.title.style.opacity).toBe('0');
+  });
+
+  it('by default follows a ScrollTrigger on the track, and kills it on cleanup', () => {
+    document.body.innerHTML = '<div id="host"></div>';
+    const host = document.getElementById('host') as HTMLElement;
+    const create = vi.spyOn(ScrollTrigger, 'create');
+    const off = mountScrollExpand(host, {
+      src: '/x.svg',
+      title: 'Build to scale',
+      useWindowScroll: true,
+    });
+    expect(create).toHaveBeenCalledTimes(1);
+    const trigger = create.mock.results[0]?.value as ScrollTrigger;
+    expect(create.mock.calls[0]?.[0]).toMatchObject({
+      trigger: host.querySelector('.scroll-expand__track'),
+      start: 'top top',
+    });
+    const kill = vi.spyOn(trigger, 'kill');
+    off();
+    expect(kill).toHaveBeenCalled();
   });
 
   it('cleanup removes the section and stops listening', () => {

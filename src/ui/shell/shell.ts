@@ -1,6 +1,7 @@
 import { createSessionStore } from '../../adapters/storage/session-store';
 import { createEventBus, type InputEvent } from '../../core/input';
 import { mountStaggeredMenu } from '../components/staggered-menu';
+import { mountSmoothScroll } from '../motion/smooth-scroll';
 import { type RouteChange, startHashRouter } from '../router/hash-router';
 import { documentTitle, NAV_ORDER, ROUTES, type RouteId, routeHash } from '../router/routes';
 import { type MountContext, VIEWS } from '../views';
@@ -59,6 +60,8 @@ export function mountShell(
     app && menuToggle instanceof win.HTMLButtonElement && menuRoot && menuPanel
       ? mountStaggeredMenu({ host: app, toggle: menuToggle, root: menuRoot, panel: menuPanel })
       : null;
+  // Lenis smooth scrolling, off on the conversation screens and under reduced motion.
+  const smooth = mountSmoothScroll(win);
 
   let current: { id: RouteId; el: HTMLElement; cleanup: () => void } | null = null;
 
@@ -78,6 +81,7 @@ export function mountShell(
     next.innerHTML = view.render();
 
     menu?.close();
+    smooth.setRoute(id);
     if (current) retire(current, win);
     main.append(next);
     current = { id, el: next, cleanup: once(view.mount?.(next, ctx)) };
@@ -95,7 +99,7 @@ export function mountShell(
       win.requestAnimationFrame(() => {
         next.toggleAttribute('data-shown', true);
         if (initial && !notFound) return;
-        win.scrollTo({ top: 0 });
+        smooth.scrollToTop();
         focusHeading(next);
         announcer.textContent = notFound
           ? `Page not found. Showing ${ROUTES[id].title}.`
@@ -108,6 +112,7 @@ export function mountShell(
   return () => {
     stopRouter();
     menu?.destroy();
+    smooth.destroy();
     current?.cleanup();
   };
 }

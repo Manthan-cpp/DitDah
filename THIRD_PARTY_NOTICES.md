@@ -39,8 +39,7 @@ redistribute it as a component.
 
 `src/ui/components/staggered-menu.ts` and `src/ui/components/staggered-menu.css` are a port of the
 React Bits "StaggeredMenu" component (TypeScript + CSS variant), the site navigation. It is
-rebuilt as plain DOM and CSS transitions: no React and no GSAP (the original animates with
-GSAP). The layout, colour layers, staggered timings, numbering, and text roll follow the
+rebuilt as plain DOM with no React, animated with GSAP like the original. The layout, colour layers, staggered timings, numbering, and text roll follow the
 original; the differences are listed at the top of `staggered-menu.ts`. Same source and the same
 licence as AeroShards above (MIT + Commons Clause, copyright (c) 2026 David Haz).
 
@@ -51,6 +50,18 @@ React Bits "ScrollExpand" component (TypeScript + CSS variant) to a plain DOM mo
 the Home hero. The expansion maths is unchanged; the differences are listed at the top of
 `scroll-expand.ts`. Same source and licence as AeroShards above (MIT + Commons Clause,
 copyright (c) 2026 David Haz).
+
+## Lenis
+
+Smooth (inertial) wheel scrolling, `lenis` on npm. MIT licence, darkroom.engineering.
+https://github.com/darkroomengineering/lenis
+
+## GSAP
+
+Animation (the staggered menu timeline, the Home hero entrance) and ScrollTrigger (the Home
+scroll section), `gsap` on npm. Used under the GSAP "Standard 'no charge' license"
+(https://gsap.com/standard-license), which allows use in this app. GSAP is installed from npm
+and is not copied into this repository.
 
 ## vgpu and @vgpu/wgsl
 

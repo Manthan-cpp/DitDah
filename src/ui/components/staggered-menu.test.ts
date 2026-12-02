@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import indexHtml from '../../../index.html?raw';
 import { createSessionStore } from '../../adapters/storage/session-store';
 import { createEventBus, type InputEvent } from '../../core/input';
+import { gsap } from '../motion/gsap';
 import { mountShell } from '../shell/shell';
 import motionCss from '../styles/motion.css?raw';
 import menuCss from './staggered-menu.css?raw';
@@ -136,25 +137,39 @@ describe('staggered menu', () => {
   });
 });
 
-describe('staggered menu motion', () => {
-  it('animates only transform, opacity, colour, and visibility, all from motion tokens', () => {
-    const clean = menuCss.replace(/\/\*[\s\S]*?\*\//g, '');
-    for (const m of clean.matchAll(/transition:\s*([^;]+);/g)) {
-      const d = (m[1] ?? '').replace(/var\([^)]*\)/g, '');
-      expect(d).not.toMatch(/\d+m?s\b|cubic-bezier/);
-      expect(d).not.toMatch(/\b(width|height|top|left|right|margin|padding)\b/);
-    }
+describe('staggered menu motion (GSAP)', () => {
+  afterEach(() => {
+    delete document.documentElement.dataset.motion;
   });
 
-  it('reduced motion (system or app setting) turns the slides, rises, and spins off', () => {
-    for (const token of [
-      'motion-menu-offset: 0%',
-      'motion-menu-item-rise: 0%',
-      'motion-menu-item-tilt: 0deg',
-      'motion-menu-icon-turn: 0deg',
-      'motion-menu-more-rise: 0px',
-    ]) {
-      expect(motionCss.match(new RegExp(`--${token};`, 'g')), token).toHaveLength(2);
+  it('closed, the layers and panel rest off to the right and are hidden', async () => {
+    await openApp();
+    expect(gsap.getProperty(panel(), 'xPercent')).toBe(100);
+    expect(document.getElementById('site-menu')?.hasAttribute('data-visible')).toBe(false);
+  });
+
+  it('opening shows them and starts the slide from the right', async () => {
+    await openApp();
+    toggle().click();
+    expect(document.getElementById('site-menu')?.hasAttribute('data-visible')).toBe(true);
+    expect(Number(gsap.getProperty(panel(), 'xPercent'))).toBeGreaterThan(0);
+  });
+
+  it('under reduced motion it does not slide: the panel is in place at once and only fades', async () => {
+    document.documentElement.dataset.motion = 'reduce';
+    await openApp();
+    toggle().click();
+    expect(gsap.getProperty(panel(), 'xPercent')).toBe(0);
+    for (const label of panel().querySelectorAll('.sm-item-label')) {
+      expect(gsap.getProperty(label, 'yPercent')).toBe(0);
+      expect(gsap.getProperty(label, 'rotate')).toBe(0);
     }
+    expect(gsap.getProperty(document.querySelector('.sm-icon') as Element, 'rotate')).toBe(0);
+  });
+
+  it('the stylesheet carries no menu animation of its own', () => {
+    const clean = menuCss.replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(clean).not.toMatch(/--motion-menu-(offset|item|more)|--duration-menu-/);
+    expect(motionCss).not.toMatch(/--duration-menu-|--ease-menu-/);
   });
 });

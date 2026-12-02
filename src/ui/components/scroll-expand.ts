@@ -14,7 +14,11 @@
  * - Reduced motion (the system setting or the app's `<html data-motion="reduce">`) is checked on
  *   every scroll: there is no requestAnimationFrame smoothing, the frame snaps to the scroll
  *   position, and the media zoom and the title's lift and scale are dropped (opacity only).
+ * - With window scroll, progress comes from a GSAP ScrollTrigger on the track, so it follows the
+ *   Lenis-smoothed page position (see src/ui/motion/smooth-scroll.ts) and needs no smoothing of
+ *   its own. `scrollEngine: 'native'` keeps the original scroll listener and rAF smoothing.
  */
+import { ScrollTrigger } from '../motion/gsap';
 import './scroll-expand.css';
 
 export interface ScrollExpandOptions {
@@ -37,6 +41,8 @@ export interface ScrollExpandOptions {
   overlayScrim?: number;
   useWindowScroll?: boolean;
   enabled?: boolean;
+  /** Where window-scroll progress comes from. Default 'scrolltrigger'. */
+  scrollEngine?: 'scrolltrigger' | 'native';
   /** Overrides the reduced-motion check (tests). */
   reducedMotion?: () => boolean;
 }
@@ -219,10 +225,32 @@ export function mountScrollExpand(
   target = readProgress();
   snap();
 
+  // ScrollTrigger path: progress is the trigger's own, already following the (smoothed) scroll.
+  const trigger =
+    c.useWindowScroll && options.scrollEngine !== 'native'
+      ? ScrollTrigger.create({
+          trigger: track,
+          start: 'top top',
+          end: () => `+=${Math.max(1, stageH * Math.max(0.01, c.scrollDistance))}`,
+          invalidateOnRefresh: true,
+          onRefresh: (self) => {
+            target = c.enabled ? self.progress : 1;
+            snap();
+          },
+          onUpdate: (self) => {
+            target = c.enabled ? self.progress : 1;
+            snap();
+          },
+        })
+      : null;
   const scroller: Window | HTMLElement = c.useWindowScroll ? win : root;
-  scroller.addEventListener('scroll', onScroll, { passive: true });
-  win.addEventListener('resize', onResize);
-  const sizes = typeof ResizeObserver === 'function' ? new ResizeObserver(onResize) : null;
+  if (!trigger) scroller.addEventListener('scroll', onScroll, { passive: true });
+  const onResizeAll = (): void => {
+    onResize();
+    trigger?.refresh();
+  };
+  win.addEventListener('resize', onResizeAll);
+  const sizes = typeof ResizeObserver === 'function' ? new ResizeObserver(onResizeAll) : null;
   sizes?.observe(root);
   // Turning reduced motion on mid-animation stops the smoothing at once.
   const onMotionChange = (): void => {
@@ -238,8 +266,9 @@ export function mountScrollExpand(
 
   return () => {
     if (raf) win.cancelAnimationFrame(raf);
+    trigger?.kill();
     scroller.removeEventListener('scroll', onScroll);
-    win.removeEventListener('resize', onResize);
+    win.removeEventListener('resize', onResizeAll);
     sizes?.disconnect();
     reducedQuery?.removeEventListener?.('change', onMotionChange);
     motionObserver.disconnect();

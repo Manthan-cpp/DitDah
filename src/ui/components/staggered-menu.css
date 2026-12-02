@@ -1,11 +1,10 @@
 /*
  * Staggered menu: the site navigation. Ported from React Bits StaggeredMenu (TypeScript + CSS
- * variant) to plain CSS transitions on the design tokens, so it follows the motion rules and
- * reduced motion like everything else (see staggered-menu.ts and THIRD_PARTY_NOTICES.md).
+ * variant). Layout and colours live here; the motion is the original GSAP timeline in
+ * staggered-menu.ts (which also handles reduced motion). See THIRD_PARTY_NOTICES.md.
  *
- * Closed, the panel and its two coloured layers sit off-screen to the right and the panel is
- * inert. Open (data-open on .sm-root): the layers sweep in one after another, then the white
- * panel, then each label rises into place, then the numbers and the More links.
+ * Closed, the layers and the white panel rest off to the right, hidden, and the panel is inert.
+ * The module sets data-visible on .sm-root while anything is on screen.
  */
 
 /* Toggle in the header: "Menu" / "Close" text roll and a plus that turns into a cross. */
@@ -42,7 +41,6 @@
   display: flex;
   flex-direction: column;
   line-height: 1;
-  transition: transform var(--duration-menu-label) var(--ease-menu-out);
 }
 
 .sm-toggle-line {
@@ -59,7 +57,6 @@
   justify-content: center;
   width: 14px;
   height: 14px;
-  transition: transform var(--duration-menu-icon) var(--ease-menu-out);
 }
 
 /* Centred with auto margins, so the only transform is the turn (a motion token). */
@@ -82,14 +79,6 @@
 .app[data-menu="open"][data-route] .sm-toggle {
   color: var(--color-on-menu);
   text-shadow: none;
-}
-
-.app[data-menu="open"] .sm-toggle-textInner {
-  transform: translateY(var(--motion-menu-label-roll));
-}
-
-.app[data-menu="open"] .sm-icon {
-  transform: rotate(var(--motion-menu-icon-turn));
 }
 
 /* Overlay frame: fixed to the viewport, never in the way when closed. */
@@ -117,11 +106,6 @@
 .sm-prelayer {
   position: absolute;
   inset: 0;
-  transform: translateX(var(--motion-menu-offset));
-  opacity: 0;
-  transition:
-    transform var(--duration-menu-close) var(--ease-menu-in),
-    opacity var(--duration-menu-close) var(--ease-menu-in);
 }
 
 .sm-prelayer--lavender {
@@ -140,36 +124,16 @@
   overflow-y: auto;
   background-color: var(--color-menu-surface);
   color: var(--color-on-menu);
-  transform: translateX(var(--motion-menu-offset));
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    transform var(--duration-menu-close) var(--ease-menu-in),
-    opacity var(--duration-menu-close) var(--ease-menu-in),
-    visibility var(--duration-menu-close) step-end;
 }
 
 .sm-root[data-open] .sm-panel {
-  transform: none;
-  opacity: 1;
-  visibility: visible;
   pointer-events: auto;
-  transition:
-    transform var(--duration-menu-panel) var(--ease-menu-out) var(--duration-menu-panel-delay),
-    opacity var(--duration-menu-panel) var(--ease-menu-out) var(--duration-menu-panel-delay),
-    visibility var(--duration-menu-panel) step-start var(--duration-menu-panel-delay);
 }
 
-.sm-root[data-open] .sm-prelayer {
-  transform: none;
-  opacity: 1;
-  transition:
-    transform var(--duration-menu-layer) var(--ease-menu-out),
-    opacity var(--duration-menu-layer) var(--ease-menu-out);
-}
-
-.sm-root[data-open] .sm-prelayer--violet {
-  transition-delay: var(--duration-menu-step-layer);
+/* Off screen and closed: hidden from sight and from assistive tech. */
+.sm-root:not([data-visible]) .sm-prelayers,
+.sm-root:not([data-visible]) .sm-panel {
+  visibility: hidden;
 }
 
 /* Focus on the white sheet: an obsidian ring (the app's white ring would vanish here). */
@@ -224,15 +188,7 @@
 
 .sm-item-label {
   display: inline-block;
-  transform: translateY(var(--motion-menu-item-rise)) rotate(var(--motion-menu-item-tilt));
   transform-origin: 50% 100%;
-  transition: transform var(--duration-instant) var(--ease-standard) var(--duration-menu-close);
-}
-
-.sm-root[data-open] .sm-item-label {
-  transform: none;
-  transition: transform var(--duration-menu-item) var(--ease-menu-out)
-    calc(var(--duration-menu-items-delay) + var(--i, 0) * var(--duration-menu-step-item));
 }
 
 /* The label is inline-block, so the underline goes on it (decoration does not reach inside). */
@@ -253,16 +209,10 @@
   font-size: 1.125rem;
   font-weight: var(--font-weight-regular);
   letter-spacing: 0;
-  opacity: 0;
+  /* Faded in by the GSAP timeline through this property. */
+  opacity: var(--sm-num-opacity, 0);
   pointer-events: none;
   user-select: none;
-  transition: opacity var(--duration-fast) var(--ease-standard);
-}
-
-.sm-root[data-open] .sm-item::after {
-  opacity: 1;
-  transition: opacity var(--duration-slow) var(--ease-standard)
-    calc(var(--duration-menu-numbers-delay) + var(--i, 0) * var(--duration-menu-step-number));
 }
 
 /* Secondary links at the foot of the panel. */
@@ -280,8 +230,6 @@
   font-family: var(--font-body);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
-  opacity: 0;
-  transition: opacity var(--duration-fast) var(--ease-standard);
 }
 
 .sm-more-list {
@@ -301,32 +249,11 @@
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-medium);
   text-decoration: none;
-  transform: translateY(var(--motion-menu-more-rise));
-  opacity: 0;
-  transition:
-    transform var(--duration-fast) var(--ease-standard),
-    opacity var(--duration-fast) var(--ease-standard),
-    color var(--duration-fast) var(--ease-standard);
+  transition: color var(--duration-fast) var(--ease-standard);
 }
 
 .sm-more-link:hover {
   color: var(--color-menu-accent);
-}
-
-.sm-root[data-open] .sm-more-title {
-  opacity: 1;
-  transition: opacity var(--duration-slow) var(--ease-standard) var(--duration-menu-more-delay);
-}
-
-.sm-root[data-open] .sm-more-link {
-  transform: none;
-  opacity: 1;
-  transition:
-    transform var(--duration-slow) var(--ease-menu-out)
-    calc(var(--duration-menu-more-delay) + var(--i, 0) * var(--duration-menu-step-number)),
-    opacity var(--duration-slow) var(--ease-menu-out)
-    calc(var(--duration-menu-more-delay) + var(--i, 0) * var(--duration-menu-step-number)),
-    color var(--duration-fast) var(--ease-standard);
 }
 
 /* Up to 1024 px the panel covers the whole width, so the brand turns obsidian on the white. */

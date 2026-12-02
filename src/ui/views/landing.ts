@@ -1,5 +1,7 @@
 import { mountHeroBackdrop } from '../components/hero-backdrop';
 import { mountScrollExpand } from '../components/scroll-expand';
+import { gsap } from '../motion/gsap';
+import { motionReduced } from '../motion/reduced';
 import type { MountContext } from './types';
 
 /** Faint survey-style `+` markers for the static backdrop (decoration only). */
@@ -45,6 +47,24 @@ export function mountLanding(root: HTMLElement, _ctx: MountContext): () => void 
   const hero = root.querySelector<HTMLElement>('.hero');
   const stage = root.querySelector<HTMLElement>('[data-slot="hero-stage"]');
   if (hero && stage) cleanups.push(mountHeroBackdrop(hero, stage));
+  // The hero copy rises in, one line after another. Skipped under reduced motion, and cleared
+  // afterwards so the buttons' own hover and press transforms take over.
+  const copy = [...root.querySelectorAll<HTMLElement>('.hero__content > *')];
+  if (copy.length && !motionReduced(root.ownerDocument)) {
+    const entrance = gsap.from(copy, {
+      opacity: 0,
+      y: 24,
+      duration: 0.9,
+      ease: 'power3.out',
+      stagger: 0.08,
+      delay: 0.15,
+      clearProps: 'opacity,transform',
+    });
+    cleanups.push(() => {
+      entrance.kill();
+      gsap.set(copy, { clearProps: 'opacity,transform' });
+    });
+  }
   const scroll = root.querySelector<HTMLElement>('[data-slot="scroll-expand"]');
   if (scroll) {
     cleanups.push(
