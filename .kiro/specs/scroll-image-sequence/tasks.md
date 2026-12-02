@@ -2,8 +2,9 @@
 
 ## Overview
 
-The ScrollExpand `frames` support is already written. These tasks wire it into Home, keep the
-sequence out of the precache, add tests, update docs, and ship. Shell is Windows PowerShell 5.1;
+Tasks 1–6 wired the ScrollExpand `frames` support into Home, kept the sequence out of the
+precache, added tests, updated docs, and shipped (ee09540). Tasks 7–10 make the sequence wait
+until the media fills the screen, scrubbing only during a longer hold on Home. Shell is Windows PowerShell 5.1;
 Vitest always runs with `--run`.
 
 ## Tasks
@@ -53,7 +54,7 @@ Vitest always runs with `--run`.
     (`scroll-expand.ts`, `public/sequence/`) and note the sequence is runtime-cached, not precached
   - _Requirements: 4.3_
 
-- [-] 6. Verify and ship
+- [x] 6. Verify and ship
   - Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run verify:pwa`
     (optionally `npm run perf:report`); confirm the initial bundle is under 150 KB gzipped
   - `git add` the changed source, tests, docs, the deleted SVG, and `public/sequence/` by name
@@ -61,10 +62,51 @@ Vitest always runs with `--run`.
     phase numbers) and push to `main`
   - _Requirements: 3.2, 4.1, 4.2, 4.4_
 
+- [x] 7. Start the sequence only after full expansion
+  - In `src/ui/components/scroll-expand.ts`, compute hold progress
+    `q = holdSpan > 0 ? clamp((pAll*pinSpan - scrollSpan) / holdSpan, 0, 1) : (p >= 1 ? 1 : 0)`
+    with `holdSpan = max(0, holdDistance)`, and set the wanted frame to `1 + round(q*(count-1))`
+    (replacing `1 + round(clamp(pAll,0,1)*(count-1))`)
+  - Keep frame 1 at rest, during expansion, and under reduced motion; keep preloading at mount
+    when motion is allowed; leave title/overlay behaviour and component defaults unchanged
+  - Update the file's header comment to describe hold-phase scrubbing
+  - In `src/ui/views/landing.ts`, pass `holdDistance: 2.5` to `mountScrollExpand`
+  - _Requirements: 1.3, 1.4, 5.1, 5.2, 5.3, 5.5, 5.6, 5.7, 5.8_
+
+- [x] 8. Update the sequence tests for hold-phase mapping
+  - In `src/ui/components/scroll-expand.test.ts` (innerHeight 800, `smoothing: 0`,
+    `scrollEngine: 'native'`, default hold 0.35: track 2040 px, pin span 1240 px, expansion ends
+    at 960 px), replace the whole-pin mapping expectations with: frame 1 at scroll 0, 480, and
+    959; first change only after 960; mid-hold frame `1 + round(((s - 960) / 280) * 299)`;
+    frame 300 at 1240 and beyond
+  - Add a seeded fast-check test (seed reported, 100 runs) for Property 2 (p < 1 implies frame 1)
+    and Property 3 (monotonic frames, frame 300 at pin end)
+  - Keep the reduced-motion, missing-frame, and cleanup tests passing, moving their scroll
+    positions into the hold phase where needed
+  - Update `src/ui/views/landing.test.ts` if it asserts track height or options
+    (`holdDistance: 2.5`)
+  - _Requirements: 1.3, 1.4, 2.1, 2.3, 5.1, 5.2, 5.3, 5.4, 5.5_
+
+- [x] 9. Update docs for the hold-phase scrub
+  - `design.md` §5.9: the scrub starts after the section fills the screen, with about 2.5 screen
+    heights of scrubbing
+  - `.kiro/steering/structure.md`: update the Home scroll section row if it describes the mapping
+  - README test count `(NNN tests)` from the `npm test` output
+  - _Requirements: 4.3_
+
+- [-] 10. Verify and ship the hold-phase change
+  - Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run verify:pwa`,
+    and `npm run perf:report`; confirm the initial bundle is under 150 KB gzipped
+  - Stage the changed files by name
+  - Commit "Start the scroll sequence after the section fills the screen" (no phase numbers) and
+    push to `main`
+  - _Requirements: 3.2, 4.1, 4.2_
+
 ## Notes
 
 - No optional tasks; every task is required.
-- The component code in `scroll-expand.ts` is already written; task 3 may surface fixes there.
+- Tasks 1–6 shipped in commit ee09540. Tasks 7–10 change the frame mapping so the sequence waits
+  for full expansion (Requirement 5).
 
 ## Task Dependency Graph
 
@@ -75,7 +117,11 @@ Vitest always runs with `--run`.
     { "id": 1, "tasks": ["3"] },
     { "id": 2, "tasks": ["4"] },
     { "id": 3, "tasks": ["5"] },
-    { "id": 4, "tasks": ["6"] }
+    { "id": 4, "tasks": ["6"] },
+    { "id": 5, "tasks": ["7"] },
+    { "id": 6, "tasks": ["8"] },
+    { "id": 7, "tasks": ["9"] },
+    { "id": 8, "tasks": ["10"] }
   ]
 }
 ```

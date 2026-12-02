@@ -79,6 +79,8 @@ export function mountLanding(root: HTMLElement, _ctx: MountContext): () => void 
         alt: '',
         title: 'Build to scale',
         useWindowScroll: true,
+        // About 2.5 screen heights of scrubbing after the media fills the screen.
+        holdDistance: 2.5,
         frames: { count: SCROLL_FRAME_COUNT, url: scrollFrameUrl },
       }),
     );

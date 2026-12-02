@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import fc from 'fast-check';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ScrollTrigger } from '../motion/gsap';
 import { mountScrollExpand } from './scroll-expand';
@@ -89,6 +90,8 @@ describe('mountScrollExpand', () => {
   });
 });
 
+const SEED = 20261201;
+
 const frameUrl = (i: number): string => `/sequence/ezgif-frame-${String(i).padStart(3, '0')}.jpg`;
 
 /** Lets queued promise chains (the preload workers) run to completion. */
@@ -96,7 +99,8 @@ const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 
 
 /**
  * Mounts with a 300-frame sequence. innerHeight 800 gives a 2040 px track and a 1240 px pin
- * span, so pAll = -top / 1240. Smoothing 0 snaps, so each scroll applies at once.
+ * span: expansion ends at 960 px and the 280 px hold scrubs the frames. Smoothing 0 snaps, so
+ * each scroll applies at once.
  */
 function setupFrames(load: (url: string) => Promise<unknown>, concurrency?: number) {
   document.body.innerHTML = '<div id="host"></div>';
@@ -130,15 +134,26 @@ describe('mountScrollExpand image sequence', () => {
     expect(s.shown()).toBe(frameUrl(1));
   });
 
-  it('maps progress through the pinned section to frame 1 + round(pAll x 299)', async () => {
+  it('holds frame 1 through the expansion, which ends at 960 px', async () => {
     const load = vi.fn(() => Promise.resolve());
     const s = setupFrames(load);
     await flush();
     expect(load).toHaveBeenCalledTimes(299); // frames 2..300
-    s.scrollTo(-310); // pAll 0.25 -> 1 + round(74.75) = 76
+    for (const top of [0, -480, -959, -960]) {
+      s.scrollTo(top);
+      expect(s.shown()).toBe(frameUrl(1));
+    }
+    s.scrollTo(-961); // first step into the hold: 1 + round(299 / 280) = 2
+    expect(s.shown()).toBe(frameUrl(2));
+  });
+
+  it('maps the hold (960 to 1240 px) to frame 1 + round(((s - 960) / 280) x 299)', async () => {
+    const s = setupFrames(() => Promise.resolve());
+    await flush();
+    s.scrollTo(-1030); // 1 + round(0.25 x 299) = 76
     expect(s.shown()).toBe(frameUrl(76));
-    s.scrollTo(-960); // pAll 0.774..., expansion fully open but the hold still scrubs
-    expect(s.shown()).toBe(frameUrl(1 + Math.round((960 / 1240) * 299)));
+    s.scrollTo(-1200); // 1 + round((240 / 280) x 299) = 257
+    expect(s.shown()).toBe(frameUrl(257));
   });
 
   it('shows the highest ready frame at or below the wanted one', async () => {
@@ -148,7 +163,7 @@ describe('mountScrollExpand image sequence', () => {
       return n <= 50 ? Promise.resolve() : Promise.reject(new Error('missing'));
     });
     await flush();
-    s.scrollTo(-310); // wants 76
+    s.scrollTo(-1030); // wants 76
     expect(s.shown()).toBe(frameUrl(50));
   });
 
@@ -167,7 +182,7 @@ describe('mountScrollExpand image sequence', () => {
     const s = setupFrames(load);
     await flush();
     expect(load).not.toHaveBeenCalled();
-    s.scrollTo(-620);
+    s.scrollTo(-1100); // inside the hold, where motion would scrub
     expect(s.shown()).toBe(frameUrl(1));
     delete document.documentElement.dataset.motion;
     await flush(); // the MutationObserver callback
@@ -190,5 +205,47 @@ describe('mountScrollExpand image sequence', () => {
     release();
     await flush();
     expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  // Feature: scroll-image-sequence, Property 2: Frame 1 until full expansion
+  // Feature: scroll-image-sequence, Property 3: Frames are monotonic and end on the last frame
+  // **Validates: Requirements 1.3, 1.4, 5.1, 5.2, 5.3, 5.4**
+  it(`Properties 2 and 3: frame 1 before 960 px, then monotonic up to frame 300 (seed ${SEED})`, async () => {
+    const frameNo = (url: string | null): number => Number(/(\d{3})\.jpg$/.exec(url ?? '')?.[1]);
+    await fc.assert(
+      fc.asyncProperty(
+        fc.array(fc.integer({ min: 0, max: 2000 }), { minLength: 1, maxLength: 30 }),
+        async (raw) => {
+          const positions = [...raw].sort((a, b) => a - b);
+          const s = setupFrames(() => Promise.resolve());
+          try {
+            await flush();
+            let last = 1;
+            for (const top of positions) {
+              s.scrollTo(-top);
+              const n = frameNo(s.shown());
+              expect(n).toBeGreaterThanOrEqual(last);
+              last = n;
+              if (top < 960) {
+                expect(n).toBe(1);
+              } else if (top >= 1240) {
+                expect(n).toBe(300);
+              } else {
+                const x = ((top - 960) / 280) * 299;
+                // At an exact .5 the float rounding may go either way.
+                const tie = Math.abs(x - Math.floor(x) - 0.5) < 1e-9;
+                const want = 1 + Math.round(x);
+                if (tie) expect([want - 1, want]).toContain(n);
+                else expect(n).toBe(want);
+              }
+            }
+          } finally {
+            stop();
+            stop = () => {};
+          }
+        },
+      ),
+      { seed: SEED, numRuns: 100 },
+    );
   });
 });

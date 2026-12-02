@@ -96,6 +96,74 @@
         "executionId": "6d961cc6-7e52-40f2-9be8-419c540cfdd1",
         "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
         "timestamp": 1796238515832
+      },
+      {
+        "executionId": "6d961cc6-7e52-40f2-9be8-419c540cfdd1",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796238689197
+      }
+    ],
+    "7. Start the sequence only after full expansion": [
+      {
+        "executionId": "5cadd7f4-7fb6-4fea-b8ca-b8a7d1ffcee5",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796240964453
+      },
+      {
+        "executionId": "5cadd7f4-7fb6-4fea-b8ca-b8a7d1ffcee5",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796240981293
+      },
+      {
+        "executionId": "5cadd7f4-7fb6-4fea-b8ca-b8a7d1ffcee5",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796241154469
+      }
+    ],
+    "8. Update the sequence tests for hold-phase mapping": [
+      {
+        "executionId": "5cadd7f4-7fb6-4fea-b8ca-b8a7d1ffcee5",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796240964897
+      },
+      {
+        "executionId": "5cadd7f4-7fb6-4fea-b8ca-b8a7d1ffcee5",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796241160061
+      },
+      {
+        "executionId": "5cadd7f4-7fb6-4fea-b8ca-b8a7d1ffcee5",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796241361793
+      }
+    ],
+    "9. Update docs for the hold-phase scrub": [
+      {
+        "executionId": "5cadd7f4-7fb6-4fea-b8ca-b8a7d1ffcee5",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796240965060
+      },
+      {
+        "executionId": "5cadd7f4-7fb6-4fea-b8ca-b8a7d1ffcee5",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796241367834
+      },
+      {
+        "executionId": "5cadd7f4-7fb6-4fea-b8ca-b8a7d1ffcee5",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796241503443
+      }
+    ],
+    "10. Verify and ship the hold-phase change": [
+      {
+        "executionId": "5cadd7f4-7fb6-4fea-b8ca-b8a7d1ffcee5",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796240965230
+      },
+      {
+        "executionId": "5cadd7f4-7fb6-4fea-b8ca-b8a7d1ffcee5",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796241508897
       }
     ]
   }

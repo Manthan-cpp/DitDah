@@ -8,6 +8,11 @@ The Home page's scroll section (ScrollExpand) scrubs a 300-frame JPG sequence
 (`frames` option in `src/ui/components/scroll-expand.ts`) is written but not yet wired into Home,
 tested, excluded from the service worker precache, documented, or committed.
 
+Update (after commit ee09540): the first version advanced frames across the whole pin, so the
+sequence played while the media was still expanding. Requirement 5 changes this: frame 1 stays
+on screen until the media fills the screen, and the sequence scrubs only during the hold phase
+that follows.
+
 ## Glossary
 
 - **ScrollExpand**: the component in `src/ui/components/scroll-expand.ts` that pins the Home
@@ -16,6 +21,11 @@ tested, excluded from the service worker precache, documented, or committed.
 - **Frame_Sequence**: the 300 JPG files under `public/sequence/`, numbered 001 to 300.
 - **Pinned_Progress**: progress `pAll` in [0, 1] through the whole pinned section (expansion
   plus hold, `pinSpan = scrollDistance + holdDistance`).
+- **Expansion_Progress**: progress `p = clamp(pAll × pinSpan / scrollSpan, 0, 1)` of the media
+  growing to full screen; `p = 1` means the media fills the screen.
+- **Hold_Progress**: progress `q` in [0, 1] through the hold phase that follows full expansion,
+  `q = clamp((pAll × pinSpan − scrollSpan) / holdSpan, 0, 1)` with `holdSpan = max(0, holdDistance)`;
+  when `holdSpan` is 0, `q` is 1 once `p` reaches 1 and 0 before that.
 - **Ready_Frame**: a frame whose image has loaded and decoded; frame 1 is ready from the start.
 - **Reduced_Motion**: `prefers-reduced-motion: reduce` or `<html data-motion="reduce">`.
 - **Precache_List**: the URL list produced by `precacheUrls` in `src/sw/precache.ts` and stamped
@@ -33,8 +43,10 @@ scroll, so that the section shows motion tied to my scrolling.
 1. THE Landing_View SHALL pass `frames: { count: 300, url }` to ScrollExpand, where `url(i)`
    returns `/sequence/ezgif-frame-NNN.jpg` with `i` zero-padded to three digits.
 2. THE Landing_View SHALL set the media's initial `src` to `/sequence/ezgif-frame-001.jpg`.
-3. WHILE Pinned_Progress is `p`, THE ScrollExpand SHALL show the highest Ready_Frame at or below
-   frame `1 + round(p × 299)`.
+3. WHILE Hold_Progress is `q`, THE ScrollExpand SHALL show the highest Ready_Frame at or below
+   frame `1 + round(q × 299)`. (Updated: this criterion first mapped frames across the whole pin
+   with `1 + round(pAll × 299)`, which advanced frames during expansion. Requirement 5 supersedes
+   that mapping.)
 4. WHEN Pinned_Progress reaches 1, THE ScrollExpand SHALL show frame 300 and stay on frame 300
    for further scrolling.
 5. WHERE the `frames` option is absent, THE ScrollExpand SHALL show the image given by `src`.
@@ -74,3 +86,27 @@ repository reflects the real system.
    module map) SHALL describe the image sequence.
 4. WHEN the change is committed, THE commit SHALL include `public/sequence/` and describe the
    change without phase numbers.
+
+### Requirement 5: Sequence waits for full expansion
+
+**User Story:** As a visitor, I want the section to fill the screen before the sequence starts
+playing, so that the expanding image is a still first frame and the motion begins only once it
+takes over the screen.
+
+#### Acceptance Criteria
+
+1. WHILE Expansion_Progress is below 1, THE ScrollExpand SHALL show frame 1.
+2. WHEN Expansion_Progress reaches 1 and the user keeps scrolling, THE ScrollExpand SHALL advance
+   the shown frame according to Hold_Progress, so that the first frame change happens only after
+   Expansion_Progress reaches 1.
+3. WHEN the user scrolls to the end of the pinned section, THE ScrollExpand SHALL show frame 300.
+4. THE ScrollExpand SHALL show a frame index that does not decrease as the scroll position
+   increases.
+5. THE Landing_View SHALL pass `holdDistance: 2.5` to ScrollExpand, giving about 2.5 screen
+   heights of scrubbing after full expansion.
+6. WHERE the `frames` option is absent, THE ScrollExpand SHALL keep its default `holdDistance`
+   of 0.35 screen heights.
+7. WHILE the hold phase runs, THE ScrollExpand SHALL keep the title and overlay behaviour it had
+   before this change.
+8. WHEN ScrollExpand mounts and Reduced_Motion is off, THE ScrollExpand SHALL start preloading the
+   Frame_Sequence in the background during expansion.

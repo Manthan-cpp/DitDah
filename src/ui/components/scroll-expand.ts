@@ -18,9 +18,10 @@
  *   Lenis-smoothed page position (see src/ui/motion/smooth-scroll.ts) and needs no smoothing of
  *   its own. `scrollEngine: 'native'` keeps the original scroll listener and rAF smoothing.
  * - Optional image sequence (`frames`): frame 1 shows at rest, and every frame is preloaded in
- *   the background, `concurrency` at a time (default 6). Progress through the whole pinned
- *   section (expansion plus hold) picks frame `1 + round(progress × (count − 1))`, stopping on the
- *   last one with no loop. The image shows the nearest loaded frame at or below that one, so it
+ *   the background, `concurrency` at a time (default 6), starting at mount so frames load during
+ *   expansion. Frame 1 stays on screen while the media expands; the sequence scrubs only in the
+ *   hold that follows full bleed, where hold progress q (0 to 1 over `holdDistance` screen
+ *   heights) picks frame `1 + round(q × (count − 1))`, stopping on the last one with no loop. The image shows the nearest loaded frame at or below that one, so it
  *   never flickers to blank. Under reduced motion frame 1 stays and nothing is preloaded;
  *   preloading starts once motion is allowed again. Cleanup stops the preload and clears the
  *   handlers and sources of images still loading.
@@ -152,7 +153,8 @@ export function mountScrollExpand(
   container.append(root);
 
   const scrollSpan = Math.max(0.01, c.scrollDistance);
-  const pinSpan = scrollSpan + Math.max(0, c.holdDistance);
+  const holdSpan = Math.max(0, c.holdDistance);
+  const pinSpan = scrollSpan + holdSpan;
 
   // ----- Image sequence: which frames are ready, and which one is on screen.
   const seq = options.frames && media instanceof HTMLImageElement ? options.frames : null;
@@ -209,12 +211,13 @@ export function mountScrollExpand(
 
   const apply = (pAll: number): void => {
     const still = reduced();
-    if (seq) {
-      showFrame(
-        still ? 1 : Math.min(frameCount, 1 + Math.round(clamp(pAll, 0, 1) * (frameCount - 1))),
-      );
-    }
     const p = clamp((pAll * pinSpan) / scrollSpan, 0, 1);
+    if (seq) {
+      // Frames scrub only in the hold, after the media fills the screen.
+      const q =
+        holdSpan > 0 ? clamp((pAll * pinSpan - scrollSpan) / holdSpan, 0, 1) : p >= 1 ? 1 : 0;
+      showFrame(still ? 1 : Math.min(frameCount, 1 + Math.round(q * (frameCount - 1))));
+    }
     const e = smoothstep(0, 1, p);
     const w = c.startWidth + (100 - c.startWidth) * e;
     const h = c.startHeight + (100 - c.startHeight) * e;

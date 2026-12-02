@@ -311,9 +311,11 @@ _End of design.md. Implemented starting in plan.md Phase 1, enforced throughout 
 ### 5.9 Home scroll section
 
 - Below the hero, a React Bits ScrollExpand port (`src/ui/components/scroll-expand.ts`) opens a
-  rounded frame to full bleed as the page scrolls, with only the title "Build to scale". The frame
-  scrubs a 300-frame JPG sequence (`public/sequence/ezgif-frame-001.jpg` to `-300.jpg`) with
-  scroll position, ending on the last frame with no loop. Frames preload in the background after
+  rounded frame to full bleed as the page scrolls, with only the title "Build to scale". Frame 1
+  stays on screen for the whole expansion. Once the section fills the screen it stays pinned for
+  about 2.5 more screen heights of scrolling (`holdDistance: 2.5` on Home), and over that hold
+  the frame scrubs a 300-frame JPG sequence (`public/sequence/ezgif-frame-001.jpg` to
+  `-300.jpg`) with scroll position, ending on frame 300 with no loop. Frames preload in the background after
   the page loads; until a frame arrives, the nearest earlier loaded frame stays on screen.
 - Reduced motion (system or app setting): no requestAnimationFrame smoothing, the frame snaps to
   the scroll position, and the media zoom and the title's lift are dropped. The image stays on
