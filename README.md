@@ -124,8 +124,8 @@ synthetic input):
   three timings per decode, after a warm-up; the first decode in a fresh process, before
   warm-up, is reported separately. An earlier committed table showed a 15.142 ms worst case. That
   was a machine pause, not a slow decode, as `docs/performance.md` explains.
-- Production bundle, initial load: **41.35 KB gzipped** (JavaScript 35.04 KB, CSS 5.48 KB, HTML
-  0.83 KB), with the language model inside the JavaScript. The budget is 150 KB. The WebGPU hero
+- Production bundle, initial load: **94.53 KB gzipped**, with the language model inside the
+  JavaScript (about 52 KB of it is GSAP, ScrollTrigger, and Lenis for the motion). The budget is 150 KB. The WebGPU hero
   (about 80 KB gzipped, with vgpu) is a separate chunk fetched only on Home when it can run, and
   is not precached.
 - Not measured: frame rate, touch latency, and battery on real phones.
@@ -225,7 +225,7 @@ profile are never mirrored.
 |---|---|
 | `npm run lint` / `npm run lint:fix` | Biome check (lint, format, import order) |
 | `npm run typecheck` | Core (no DOM types), relay (Workers types), build tools, then the app |
-| `npm test` | Vitest, one run (847 tests) |
+| `npm test` | Vitest, one run (850 tests) |
 | `npm run build` | Typecheck, then production build to `dist/` with the service worker |
 | `npm run preview` | Serve `dist/` locally; the service worker registers here |
 | `npm run eval:accuracy` | Regenerate `docs/accuracy-table.md` (exits non-zero if beam search is over its 10 ms budget) |
