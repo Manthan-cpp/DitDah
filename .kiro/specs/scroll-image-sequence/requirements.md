@@ -13,6 +13,11 @@ sequence played while the media was still expanding. Requirement 5 changes this:
 on screen until the media fills the screen, and the sequence scrubs only during the hold phase
 that follows.
 
+Update (after commit fac1466): on Home the scrub starts the moment the media fills the screen and
+runs 300 frames over about 2.5 screen heights (about 6.7 px per frame on an 800 px screen), which
+is too fast for an average scrolling pace. Requirement 6 adds a short pause on frame 1 after full
+expansion and spreads the scrub over 6 screen heights on Home.
+
 ## Glossary
 
 - **ScrollExpand**: the component in `src/ui/components/scroll-expand.ts` that pins the Home
@@ -25,7 +30,15 @@ that follows.
   growing to full screen; `p = 1` means the media fills the screen.
 - **Hold_Progress**: progress `q` in [0, 1] through the hold phase that follows full expansion,
   `q = clamp((pAll × pinSpan − scrollSpan) / holdSpan, 0, 1)` with `holdSpan = max(0, holdDistance)`;
-  when `holdSpan` is 0, `q` is 1 once `p` reaches 1 and 0 before that.
+  when `holdSpan` is 0, `q` is 1 once `p` reaches 1 and 0 before that. Requirement 6 refines this
+  with Scrub_Delay: `q = scrubSpan > 0 ? clamp((pAll × pinSpan − scrollSpan − delay) / scrubSpan, 0, 1)
+  : (pAll × pinSpan ≥ scrollSpan + delay ? 1 : 0)`, with `scrubSpan = holdSpan − delay`. With a
+  Scrub_Delay of 0 this equals the earlier definition.
+- **Scrub_Delay**: the optional `frames.delay` value, in screen heights (default 0), clamped to
+  [0, holdSpan]. After full expansion, frame 1 stays on screen for this distance before the
+  sequence starts to scrub.
+- **Scrub_Span**: `holdSpan − delay`, the scroll distance in screen heights over which the
+  sequence runs from frame 1 to frame 300.
 - **Ready_Frame**: a frame whose image has loaded and decoded; frame 1 is ready from the start.
 - **Reduced_Motion**: `prefers-reduced-motion: reduce` or `<html data-motion="reduce">`.
 - **Precache_List**: the URL list produced by `precacheUrls` in `src/sw/precache.ts` and stamped
@@ -110,3 +123,31 @@ takes over the screen.
    before this change.
 8. WHEN ScrollExpand mounts and Reduced_Motion is off, THE ScrollExpand SHALL start preloading the
    Frame_Sequence in the background during expansion.
+
+### Requirement 6: Pause and pace
+
+**User Story:** As a visitor scrolling at an average pace, I want a short pause after the section
+fills the screen and a slower sequence, so that I see the full-screen still before the motion
+starts and the frames do not rush past.
+
+#### Acceptance Criteria
+
+1. THE ScrollExpand SHALL accept an optional `frames.delay` value in screen heights, with a
+   default of 0.
+2. THE ScrollExpand SHALL clamp Scrub_Delay to the range [0, holdSpan].
+3. WHILE the scroll position within the pin is below the expansion end plus Scrub_Delay, THE
+   ScrollExpand SHALL show frame 1.
+4. WHEN the scroll position within the pin passes the expansion end plus Scrub_Delay, THE
+   ScrollExpand SHALL advance the shown frame according to Hold_Progress over Scrub_Span, so that
+   the first frame change happens only after the expansion end plus Scrub_Delay.
+5. WHERE Scrub_Span is 0, THE ScrollExpand SHALL show frame 300 once the scroll position within the
+   pin reaches the expansion end plus Scrub_Delay, and frame 1 before that.
+6. WHERE Scrub_Delay is 0, THE ScrollExpand SHALL show the same frame for every scroll position as
+   the Requirement 5 mapping.
+7. THE Landing_View SHALL pass `holdDistance: 6.5` and `frames.delay: 0.5` to ScrollExpand, giving
+   half a screen height of pause on frame 1 and 6 screen heights of scrubbing (4800 px, 16 px per
+   frame, on an 800 px screen).
+8. THE ScrollExpand SHALL keep frame 1 at rest, during expansion, during Scrub_Delay, and under
+   Reduced_Motion; start preloading at mount when Reduced_Motion is off; stay on frame 300 after
+   the pin end; and keep the title and overlay behaviour and the component defaults for callers
+   without `frames`.

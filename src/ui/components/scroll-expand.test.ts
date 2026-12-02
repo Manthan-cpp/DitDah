@@ -102,7 +102,11 @@ const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 
  * span: expansion ends at 960 px and the 280 px hold scrubs the frames. Smoothing 0 snaps, so
  * each scroll applies at once.
  */
-function setupFrames(load: (url: string) => Promise<unknown>, concurrency?: number) {
+function setupFrames(
+  load: (url: string) => Promise<unknown>,
+  concurrency?: number,
+  pace: { holdDistance?: number; delay?: number } = {},
+) {
   document.body.innerHTML = '<div id="host"></div>';
   const host = document.getElementById('host') as HTMLElement;
   Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
@@ -113,7 +117,14 @@ function setupFrames(load: (url: string) => Promise<unknown>, concurrency?: numb
     useWindowScroll: true,
     scrollEngine: 'native',
     smoothing: 0,
-    frames: { count: 300, url: frameUrl, load, ...(concurrency ? { concurrency } : {}) },
+    ...(pace.holdDistance !== undefined ? { holdDistance: pace.holdDistance } : {}),
+    frames: {
+      count: 300,
+      url: frameUrl,
+      load,
+      ...(concurrency ? { concurrency } : {}),
+      ...(pace.delay !== undefined ? { delay: pace.delay } : {}),
+    },
   });
   const track = host.querySelector('.scroll-expand__track') as HTMLElement;
   const img = host.querySelector('.scroll-expand__media') as HTMLImageElement;
@@ -243,6 +254,155 @@ describe('mountScrollExpand image sequence', () => {
             stop();
             stop = () => {};
           }
+        },
+      ),
+      { seed: SEED, numRuns: 100 },
+    );
+  });
+});
+
+const frameNo = (url: string | null): number => Number(/(\d{3})\.jpg$/.exec(url ?? '')?.[1]);
+
+/** Accepts `want`, or `want - 1` when x sits on an exact .5 (float rounding may go either way). */
+function expectRounded(n: number, x: number): void {
+  const want = 1 + Math.round(x);
+  const tie = Math.abs(x - Math.floor(x) - 0.5) < 1e-6;
+  if (tie) expect([want - 1, want]).toContain(n);
+  else expect(n).toBe(want);
+}
+
+describe('mountScrollExpand image sequence with a delay', () => {
+  // holdDistance 1.35, delay 0.35 at innerHeight 800: track 2840 px, pin span 2040 px, expansion
+  // ends at 960 px, the delay at 1240 px, and the 800 px scrub runs to 2040 px.
+  const pace = { holdDistance: 1.35, delay: 0.35 };
+
+  it('keeps frame 1 through the expansion and the delay', async () => {
+    const s = setupFrames(() => Promise.resolve(), undefined, pace);
+    expect(s.track.style.height).toBe('2840px');
+    await flush();
+    for (const top of [0, -480, -960, -1100, -1240]) {
+      s.scrollTo(top);
+      expect(s.shown()).toBe(frameUrl(1));
+    }
+    s.scrollTo(-1242); // 1 + round((2 / 800) x 299) = 2
+    expect(s.shown()).toBe(frameUrl(2));
+  });
+
+  it('maps the scrub (1240 to 2040 px) to frame 1 + round(((s - 1240) / 800) x 299)', async () => {
+    const s = setupFrames(() => Promise.resolve(), undefined, pace);
+    await flush();
+    s.scrollTo(-1440); // 1 + round(0.25 x 299) = 76
+    expect(s.shown()).toBe(frameUrl(76));
+    s.scrollTo(-1840); // 1 + round(0.75 x 299) = 225
+    expect(s.shown()).toBe(frameUrl(225));
+  });
+
+  it('ends on frame 300 at 2040 px and stays there', async () => {
+    const s = setupFrames(() => Promise.resolve(), undefined, pace);
+    await flush();
+    s.scrollTo(-2040);
+    expect(s.shown()).toBe(frameUrl(300));
+    s.scrollTo(-4000);
+    expect(s.shown()).toBe(frameUrl(300));
+  });
+
+  it('clamps a delay longer than the hold: frame 1 until the pin end, then frame 300', async () => {
+    const s = setupFrames(() => Promise.resolve(), undefined, { holdDistance: 1.35, delay: 5 });
+    expect(s.track.style.height).toBe('2840px'); // the delay does not change the track
+    await flush();
+    for (const top of [-960, -1500, -2039]) {
+      s.scrollTo(top);
+      expect(s.shown()).toBe(frameUrl(1));
+    }
+    s.scrollTo(-2040);
+    expect(s.shown()).toBe(frameUrl(300));
+  });
+
+  // Feature: scroll-image-sequence, Property 2: Frame 1 until full expansion plus delay
+  // Feature: scroll-image-sequence, Property 3: Frames are monotonic and end on the last frame
+  // **Validates: Requirements 1.3, 1.4, 5.3, 5.4, 6.2, 6.3, 6.4, 6.5, 6.8**
+  it(`Properties 2 and 3: frame 1 until expansion + clamped delay, then the delayed mapping (seed ${SEED})`, async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.integer({ min: 0, max: 400 }), // holdDistance x 100
+        fc.integer({ min: -100, max: 600 }), // delay x 100: negative and above-hold values too
+        fc.array(fc.integer({ min: 0, max: 4500 }), { minLength: 1, maxLength: 30 }),
+        async (hold100, delay100, raw) => {
+          const holdDistance = hold100 / 100;
+          const delay = delay100 / 100;
+          const positions = [...raw].sort((a, b) => a - b);
+          // Expected geometry in px at innerHeight 800.
+          const delayPx = Math.min(Math.max(delay, 0), holdDistance) * 800;
+          const scrubStart = 960 + delayPx;
+          const pinEnd = 960 + holdDistance * 800;
+          const scrubPx = pinEnd - scrubStart;
+          const s = setupFrames(() => Promise.resolve(), undefined, { holdDistance, delay });
+          try {
+            await flush();
+            let last = 1;
+            for (const top of positions) {
+              s.scrollTo(-top);
+              const n = frameNo(s.shown());
+              expect(n).toBeGreaterThanOrEqual(last);
+              last = n;
+              const nearEdge = (edge: number): boolean => Math.abs(top - edge) < 1e-6;
+              if (scrubPx <= 1e-9) {
+                // No scrub left: frame 1, then a jump to frame 300 at the pin end.
+                if (nearEdge(pinEnd)) expect([1, 300]).toContain(n);
+                else expect(n).toBe(top < pinEnd ? 1 : 300);
+              } else if (top <= scrubStart) {
+                expect(n).toBe(1);
+              } else if (top >= pinEnd) {
+                expect(n).toBe(300);
+              } else {
+                expectRounded(n, ((top - scrubStart) / scrubPx) * 299);
+              }
+            }
+          } finally {
+            stop();
+            stop = () => {};
+          }
+        },
+      ),
+      { seed: SEED, numRuns: 100 },
+    );
+  });
+
+  // Feature: scroll-image-sequence, Property 4: Zero delay keeps the hold-phase mapping
+  // **Validates: Requirements 6.1, 6.6**
+  it(`Property 4: delay 0 shows the same frames as no delay, the hold-phase mapping (seed ${SEED})`, async () => {
+    const run = async (holdDistance: number, delay: number | undefined, positions: number[]) => {
+      const s = setupFrames(() => Promise.resolve(), undefined, {
+        holdDistance,
+        ...(delay !== undefined ? { delay } : {}),
+      });
+      try {
+        await flush();
+        return positions.map((top) => {
+          s.scrollTo(-top);
+          return frameNo(s.shown());
+        });
+      } finally {
+        stop();
+        stop = () => {};
+      }
+    };
+    await fc.assert(
+      fc.asyncProperty(
+        fc.integer({ min: 1, max: 400 }), // holdDistance x 100
+        fc.array(fc.integer({ min: 0, max: 4500 }), { minLength: 1, maxLength: 20 }),
+        async (hold100, positions) => {
+          const holdDistance = hold100 / 100;
+          const withZero = await run(holdDistance, 0, positions);
+          const without = await run(holdDistance, undefined, positions);
+          expect(withZero).toEqual(without);
+          const holdPx = holdDistance * 800;
+          positions.forEach((top, i) => {
+            const n = withZero[i] as number;
+            if (top <= 960) expect(n).toBe(1);
+            else if (top >= 960 + holdPx) expect(n).toBe(300);
+            else expectRounded(n, ((top - 960) / holdPx) * 299);
+          });
         },
       ),
       { seed: SEED, numRuns: 100 },

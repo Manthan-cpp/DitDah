@@ -164,6 +164,74 @@
         "executionId": "5cadd7f4-7fb6-4fea-b8ca-b8a7d1ffcee5",
         "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
         "timestamp": 1796241508897
+      },
+      {
+        "executionId": "5cadd7f4-7fb6-4fea-b8ca-b8a7d1ffcee5",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796241758358
+      }
+    ],
+    "11. Add a pause before the scrub and slow Home's pace": [
+      {
+        "executionId": "700af701-98d9-4d36-b67d-dc03398a0650",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796242069283
+      },
+      {
+        "executionId": "700af701-98d9-4d36-b67d-dc03398a0650",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796242075183
+      },
+      {
+        "executionId": "700af701-98d9-4d36-b67d-dc03398a0650",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796242225908
+      }
+    ],
+    "12. Test the delayed mapping": [
+      {
+        "executionId": "700af701-98d9-4d36-b67d-dc03398a0650",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796242069392
+      },
+      {
+        "executionId": "700af701-98d9-4d36-b67d-dc03398a0650",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796242232305
+      },
+      {
+        "executionId": "700af701-98d9-4d36-b67d-dc03398a0650",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796242390711
+      }
+    ],
+    "13. Update docs for the pause and pace": [
+      {
+        "executionId": "700af701-98d9-4d36-b67d-dc03398a0650",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796242069519
+      },
+      {
+        "executionId": "700af701-98d9-4d36-b67d-dc03398a0650",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796242396125
+      },
+      {
+        "executionId": "700af701-98d9-4d36-b67d-dc03398a0650",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796242491802
+      }
+    ],
+    "14. Verify and ship the pause and pace change": [
+      {
+        "executionId": "700af701-98d9-4d36-b67d-dc03398a0650",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796242069634
+      },
+      {
+        "executionId": "700af701-98d9-4d36-b67d-dc03398a0650",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796242496966
       }
     ]
   }

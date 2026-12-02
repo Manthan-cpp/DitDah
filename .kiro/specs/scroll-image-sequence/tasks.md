@@ -4,8 +4,9 @@
 
 Tasks 1–6 wired the ScrollExpand `frames` support into Home, kept the sequence out of the
 precache, added tests, updated docs, and shipped (ee09540). Tasks 7–10 make the sequence wait
-until the media fills the screen, scrubbing only during a longer hold on Home. Shell is Windows PowerShell 5.1;
-Vitest always runs with `--run`.
+until the media fills the screen, scrubbing only during a longer hold on Home (shipped in
+fac1466). Tasks 11–14 add a `frames.delay` pause on frame 1 after full expansion and slow the
+scrub on Home (Requirement 6). Shell is Windows PowerShell 5.1; Vitest always runs with `--run`.
 
 ## Tasks
 
@@ -94,7 +95,7 @@ Vitest always runs with `--run`.
   - README test count `(NNN tests)` from the `npm test` output
   - _Requirements: 4.3_
 
-- [-] 10. Verify and ship the hold-phase change
+- [x] 10. Verify and ship the hold-phase change
   - Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run verify:pwa`,
     and `npm run perf:report`; confirm the initial bundle is under 150 KB gzipped
   - Stage the changed files by name
@@ -102,11 +103,60 @@ Vitest always runs with `--run`.
     push to `main`
   - _Requirements: 3.2, 4.1, 4.2_
 
+- [x] 11. Add a pause before the scrub and slow Home's pace
+  - In `src/ui/components/scroll-expand.ts`, add `delay?: number` (screen heights, default 0) to
+    the `frames` option type with a doc comment
+  - Clamp it: `delay = clamp(finite(frames.delay) ? frames.delay : 0, 0, holdSpan)`; compute
+    `scrubSpan = holdSpan - delay` and
+    `q = scrubSpan > 0 ? clamp((pAll*pinSpan - scrollSpan - delay) / scrubSpan, 0, 1) : (pAll*pinSpan >= scrollSpan + delay ? 1 : 0)`;
+    keep `wanted = 1 + round(q*(count-1))`
+  - Leave track height, ScrollTrigger end, expansion, title/overlay, preloading at mount, reduced
+    motion, no-loop behaviour, and component defaults unchanged
+  - Update the file's header comment to describe the pause then scrub
+  - In `src/ui/views/landing.ts`, pass `holdDistance: 6.5` and `frames: { count: 300, url, delay: 0.5 }`
+  - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8_
+
+- [x] 12. Test the delayed mapping
+  - In `src/ui/components/scroll-expand.test.ts`, keep every existing test (default hold 0.35, no
+    delay) passing unchanged
+  - Add examples with innerHeight 800, `smoothing: 0`, `scrollEngine: 'native'`,
+    `holdDistance: 1.35`, `frames.delay: 0.35` (track 2840 px, pin span 2040 px, expansion ends at
+    960 px, delay ends at 1240 px, scrub 800 px): frame 1 at 960 and 1240; frame 2 just after
+    1240; mid-scrub frame `1 + round(((s - 1240) / 800) * 299)`; frame 300 at 2040 and beyond
+  - Add a clamp example: `delay` above the hold (e.g. 5 with `holdDistance: 1.35`) gives frame 1
+    below 2040 px and frame 300 at 2040 px
+  - Extend the seeded fast-check test (seed reported, 100 runs) to draw random `holdDistance` and
+    `delay` values (including negative and above-hold delays) and check Property 2 (frame 1 below
+    expansion end + clamped delay), Property 3 (monotonic, delayed formula, frame 300 at pin end),
+    and Property 4 (`delay: 0` equals no delay)
+  - Update `src/ui/views/landing.test.ts` if it asserts track height or options
+    (`holdDistance: 6.5`, `frames.delay: 0.5`)
+  - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8_
+
+- [x] 13. Update docs for the pause and pace
+  - Root `design.md` §5.9: half a screen height of pause on frame 1 after the section fills the
+    screen, then about 6 screen heights of scrubbing
+  - `.kiro/steering/structure.md`: update the Home scroll section row (`holdDistance: 6.5`,
+    `frames.delay: 0.5`, pause then scrub)
+  - README test count `(NNN tests)` from the `npm test` output
+  - _Requirements: 4.3_
+
+- [-] 14. Verify and ship the pause and pace change
+  - Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run verify:pwa`,
+    and `npm run perf:report`; confirm the initial bundle is under 150 KB gzipped
+  - Stage the changed files by name. Do NOT stage `public/sequence/`: its 300 locally modified
+    frames are waiting on a user decision
+  - Commit "Pause before the scroll sequence and slow its pace" (no phase numbers, no leading
+    space) using a commit message file (`git commit -F`) or PowerShell-safe quoting, then push to
+    `main`
+  - _Requirements: 4.1, 4.2_
+
 ## Notes
 
 - No optional tasks; every task is required.
 - Tasks 1–6 shipped in commit ee09540. Tasks 7–10 change the frame mapping so the sequence waits
-  for full expansion (Requirement 5).
+  for full expansion (Requirement 5) and shipped in fac1466. Tasks 11–14 add the pause and slower
+  pace (Requirement 6).
 
 ## Task Dependency Graph
 
@@ -121,7 +171,11 @@ Vitest always runs with `--run`.
     { "id": 5, "tasks": ["7"] },
     { "id": 6, "tasks": ["8"] },
     { "id": 7, "tasks": ["9"] },
-    { "id": 8, "tasks": ["10"] }
+    { "id": 8, "tasks": ["10"] },
+    { "id": 9, "tasks": ["11"] },
+    { "id": 10, "tasks": ["12"] },
+    { "id": 11, "tasks": ["13"] },
+    { "id": 12, "tasks": ["14"] }
   ]
 }
 ```
