@@ -17,15 +17,32 @@ export function isOnDemand(relativePath: string): boolean {
   return ON_DEMAND.test(relativePath.replace(/\\/g, '/'));
 }
 
+/**
+ * Static files left out of the install download: the Home scroll section's 300-frame image
+ * sequence (about 12.5 MB). The worker caches each frame cache-first at runtime the first time
+ * it loads; without the frames the section shows frame 1 or the nearest loaded frame.
+ * Kept apart from `isOnDemand`, which verify:pwa also checks against the entry script.
+ */
+const RUNTIME_ONLY = /(^|\/)sequence\//;
+
+function isRuntimeOnly(relativePath: string): boolean {
+  return RUNTIME_ONLY.test(relativePath.replace(/\\/g, '/'));
+}
+
 /** The URL a built file is served at. The page itself is served at "/". */
 export function swUrlFor(relativePath: string): string {
   const p = relativePath.replace(/\\/g, '/').replace(/^\.?\//, '');
   return p === 'index.html' ? '/' : `/${p}`;
 }
 
-/** Files worth keeping offline: everything built, except the worker, host config, and on-demand chunks. */
+/**
+ * Files worth keeping offline: everything built, except the worker, host config, on-demand
+ * chunks, and the runtime-cached image sequence.
+ */
 export function precacheUrls(relativePaths: readonly string[]): string[] {
-  const urls = relativePaths.filter((p) => !SKIP.test(p) && !isOnDemand(p)).map(swUrlFor);
+  const urls = relativePaths
+    .filter((p) => !SKIP.test(p) && !isOnDemand(p) && !isRuntimeOnly(p))
+    .map(swUrlFor);
   // Never keep API paths, and keep the page first so it is stored before anything else.
   return [...new Set(urls)]
     .filter((u) => !u.startsWith('/api/'))

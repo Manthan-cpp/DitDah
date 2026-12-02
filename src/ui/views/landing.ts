@@ -36,10 +36,16 @@ export const landingView = (): string => `
 `;
 
 /**
- * Placeholder for the first frame of the upcoming scroll-driven video sequence. Only the frame
- * opens up for now; frame-by-frame scrubbing comes later.
+ * First frame of the scroll-scrubbed image sequence (`public/sequence/`, 300 frames). It shows
+ * at rest and under reduced motion; ScrollExpand swaps in later frames as the section scrolls.
  */
-export const SCROLL_FRAME_SRC = '/media/scroll-expand-frame.svg';
+export const SCROLL_FRAME_SRC = '/sequence/ezgif-frame-001.jpg';
+
+const SCROLL_FRAME_COUNT = 300;
+
+/** URL of sequence frame `index` (1-based, zero-padded to three digits). */
+const scrollFrameUrl = (index: number): string =>
+  `/sequence/ezgif-frame-${String(index).padStart(3, '0')}.jpg`;
 
 /** Home: the hero's backdrop (static, or WebGPU shards when allowed) and the scroll section. */
 export function mountLanding(root: HTMLElement, _ctx: MountContext): () => void {
@@ -73,6 +79,7 @@ export function mountLanding(root: HTMLElement, _ctx: MountContext): () => void 
         alt: '',
         title: 'Build to scale',
         useWindowScroll: true,
+        frames: { count: SCROLL_FRAME_COUNT, url: scrollFrameUrl },
       }),
     );
   }

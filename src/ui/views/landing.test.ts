@@ -83,7 +83,7 @@ describe('Home hero', () => {
     expect(section.textContent?.replace(/\s+/g, ' ').trim()).toBe('Build to scale');
     expect(section.querySelector('.scroll-expand__hint, .scroll-expand__overlay')).toBeNull();
     const img = section.querySelector('img.scroll-expand__media') as HTMLImageElement;
-    expect(img.getAttribute('src')).toBe('/media/scroll-expand-frame.svg');
+    expect(img.getAttribute('src')).toBe('/sequence/ezgif-frame-001.jpg');
     expect(img.getAttribute('alt')).toBe('');
   });
 

@@ -82,6 +82,7 @@ ui  ─────────────────▶  core
 | 18 | Build helpers: icon generator, PWA verifier, `tsconfig.tools.json`, `vite.config.ts` | `scripts/make-icons.ts`, `scripts/verify-pwa.ts` |
 | — | Transmit (Morse → English: keys, decoding, suggestions, speech) and Receive (English → Morse: reply, live Morse preview, vibration) built from shared conversation parts; Talk uses the same parts | `src/ui/views/conversation.ts`, `src/ui/views/transmit.ts`, `src/ui/views/receive.ts`, `src/ui/components/morse-preview.ts` |
 | — | Home hero: static backdrop (glow, `+` markers) plus WebGPU AeroShards loaded on demand only with WebGPU and without reduced motion; bottom-left copy on its own scrim | `src/ui/components/hero-backdrop.ts`, `src/ui/components/aero-shards.ts` (third-party, see `THIRD_PARTY_NOTICES.md`), `src/ui/views/landing.ts` |
+| — | Home scroll section: React Bits ScrollExpand port that opens a frame to full bleed and scrubs a 300-frame JPG sequence with scroll (frame 1 at rest and under reduced motion, no loop); title "Build to scale" | `src/ui/components/scroll-expand.ts` (third-party, see `THIRD_PARTY_NOTICES.md`), `src/ui/components/scroll-expand.css`, `public/sequence/`, `src/ui/views/landing.ts` |
 | — | Site navigation: staggered slide-in menu (React Bits StaggeredMenu port, GSAP timeline as in the original); a "Menu" toggle in the header, the panel inert while closed | `src/ui/components/staggered-menu.ts`, `src/ui/components/staggered-menu.css`, `index.html` |
 | — | Motion: Lenis smooth scrolling synced to GSAP ScrollTrigger (native scroll on Transmit, Receive, Talk, and under reduced motion); shared reduced-motion check; GSAP registration | `src/ui/motion/smooth-scroll.ts`, `src/ui/motion/reduced.ts`, `src/ui/motion/gsap.ts` |
 | 19 | Decoder warm-up (pure; app runs it when idle), LM lookup memo, performance report | `src/core/decoder/warmup.ts`, `src/core/decoder/char-lm.ts`, `scripts/perf-report.ts`, `docs/performance.md` |
@@ -143,6 +144,10 @@ ui  ─────────────────▶  core
   (`isOnDemand` in `src/sw/precache.ts`). The worker caches it the first time it loads; until then,
   and on devices without WebGPU, the hero keeps its static backdrop. `verify:pwa` checks it stays
   out of the precache list and out of the entry script.
+- **Image sequence:** the Home scroll section's 300 frames in `public/sequence/` (about 12.5 MB)
+  are left out of the precache list (`RUNTIME_ONLY` in `src/sw/precache.ts`, separate from
+  `isOnDemand`). The worker caches each frame cache-first the first time it loads; offline before
+  that, the section shows frame 1 or the nearest loaded frame.
 - **PWA files:** `public/manifest.webmanifest`, `public/icons/`, and `public/_headers` are copied
   into `dist/`; `scripts/vite-pwa-plugin.ts` writes `dist/sw.js`. `npm run verify:pwa` checks the
   result after a build. At the time of writing no live deployment exists; deploying is a separate

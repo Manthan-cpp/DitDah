@@ -16,7 +16,7 @@ function setup(reduced: boolean) {
   Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
   const raf = vi.spyOn(window, 'requestAnimationFrame');
   stop = mountScrollExpand(host, {
-    src: '/media/scroll-expand-frame.svg',
+    src: '/sequence/ezgif-frame-001.jpg',
     title: 'Build to scale',
     useWindowScroll: true,
     scrollEngine: 'native',
@@ -86,5 +86,109 @@ describe('mountScrollExpand', () => {
     stop();
     stop = () => {};
     expect(s.host.querySelector('.scroll-expand')).toBeNull();
+  });
+});
+
+const frameUrl = (i: number): string => `/sequence/ezgif-frame-${String(i).padStart(3, '0')}.jpg`;
+
+/** Lets queued promise chains (the preload workers) run to completion. */
+const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+
+/**
+ * Mounts with a 300-frame sequence. innerHeight 800 gives a 2040 px track and a 1240 px pin
+ * span, so pAll = -top / 1240. Smoothing 0 snaps, so each scroll applies at once.
+ */
+function setupFrames(load: (url: string) => Promise<unknown>, concurrency?: number) {
+  document.body.innerHTML = '<div id="host"></div>';
+  const host = document.getElementById('host') as HTMLElement;
+  Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+  stop = mountScrollExpand(host, {
+    src: frameUrl(1),
+    alt: '',
+    title: 'Build to scale',
+    useWindowScroll: true,
+    scrollEngine: 'native',
+    smoothing: 0,
+    frames: { count: 300, url: frameUrl, load, ...(concurrency ? { concurrency } : {}) },
+  });
+  const track = host.querySelector('.scroll-expand__track') as HTMLElement;
+  const img = host.querySelector('.scroll-expand__media') as HTMLImageElement;
+  const scrollTo = (top: number): void => {
+    vi.spyOn(track, 'getBoundingClientRect').mockReturnValue({ top } as DOMRect);
+    window.dispatchEvent(new Event('scroll'));
+  };
+  return { track, img, scrollTo, shown: () => img.getAttribute('src') };
+}
+
+describe('mountScrollExpand image sequence', () => {
+  it('shows frame 1 at rest, even once every frame has loaded', async () => {
+    const s = setupFrames(() => Promise.resolve());
+    expect(s.track.style.height).toBe('2040px');
+    expect(s.shown()).toBe(frameUrl(1));
+    await flush();
+    s.scrollTo(0);
+    expect(s.shown()).toBe(frameUrl(1));
+  });
+
+  it('maps progress through the pinned section to frame 1 + round(pAll x 299)', async () => {
+    const load = vi.fn(() => Promise.resolve());
+    const s = setupFrames(load);
+    await flush();
+    expect(load).toHaveBeenCalledTimes(299); // frames 2..300
+    s.scrollTo(-310); // pAll 0.25 -> 1 + round(74.75) = 76
+    expect(s.shown()).toBe(frameUrl(76));
+    s.scrollTo(-960); // pAll 0.774..., expansion fully open but the hold still scrubs
+    expect(s.shown()).toBe(frameUrl(1 + Math.round((960 / 1240) * 299)));
+  });
+
+  it('shows the highest ready frame at or below the wanted one', async () => {
+    // Only frames up to 50 load; the rest fail.
+    const s = setupFrames((url) => {
+      const n = Number(/(\d{3})\.jpg$/.exec(url)?.[1]);
+      return n <= 50 ? Promise.resolve() : Promise.reject(new Error('missing'));
+    });
+    await flush();
+    s.scrollTo(-310); // wants 76
+    expect(s.shown()).toBe(frameUrl(50));
+  });
+
+  it('stops on the last frame at the end and stays there', async () => {
+    const s = setupFrames(() => Promise.resolve());
+    await flush();
+    s.scrollTo(-1240);
+    expect(s.shown()).toBe(frameUrl(300));
+    s.scrollTo(-3000);
+    expect(s.shown()).toBe(frameUrl(300));
+  });
+
+  it('loads nothing under reduced motion, and starts preloading once it is removed', async () => {
+    document.documentElement.dataset.motion = 'reduce';
+    const load = vi.fn(() => Promise.resolve());
+    const s = setupFrames(load);
+    await flush();
+    expect(load).not.toHaveBeenCalled();
+    s.scrollTo(-620);
+    expect(s.shown()).toBe(frameUrl(1));
+    delete document.documentElement.dataset.motion;
+    await flush(); // the MutationObserver callback
+    await flush(); // the preload workers
+    expect(load).toHaveBeenCalled();
+  });
+
+  it('starts no new loads after cleanup', async () => {
+    let release = (): void => {};
+    const load = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        }),
+    );
+    setupFrames(load, 1);
+    expect(load).toHaveBeenCalledTimes(1);
+    stop();
+    stop = () => {};
+    release();
+    await flush();
+    expect(load).toHaveBeenCalledTimes(1);
   });
 });

@@ -17,6 +17,13 @@
  * - With window scroll, progress comes from a GSAP ScrollTrigger on the track, so it follows the
  *   Lenis-smoothed page position (see src/ui/motion/smooth-scroll.ts) and needs no smoothing of
  *   its own. `scrollEngine: 'native'` keeps the original scroll listener and rAF smoothing.
+ * - Optional image sequence (`frames`): frame 1 shows at rest, and every frame is preloaded in
+ *   the background, `concurrency` at a time (default 6). Progress through the whole pinned
+ *   section (expansion plus hold) picks frame `1 + round(progress × (count − 1))`, stopping on the
+ *   last one with no loop. The image shows the nearest loaded frame at or below that one, so it
+ *   never flickers to blank. Under reduced motion frame 1 stays and nothing is preloaded;
+ *   preloading starts once motion is allowed again. Cleanup stops the preload and clears the
+ *   handlers and sources of images still loading.
  */
 import { ScrollTrigger } from '../motion/gsap';
 import './scroll-expand.css';
@@ -41,6 +48,18 @@ export interface ScrollExpandOptions {
   overlayScrim?: number;
   useWindowScroll?: boolean;
   enabled?: boolean;
+  /**
+   * An image sequence scrubbed by scroll, frame `index` from 1 to `count`. Replaces `src` for
+   * images; `src` is still used when this is absent.
+   */
+  frames?: {
+    count: number;
+    url: (index: number) => string;
+    /** How many frames to fetch at once while preloading. Default 6. */
+    concurrency?: number;
+    /** Loads one frame (tests replace it). Default: an in-memory Image, decoded. */
+    load?: (url: string) => Promise<unknown>;
+  };
   /** Where window-scroll progress comes from. Default 'scrolltrigger'. */
   scrollEngine?: 'scrolltrigger' | 'native';
   /** Overrides the reduced-motion check (tests). */
@@ -100,7 +119,7 @@ export function mountScrollExpand(
     media = video;
   } else {
     const img = doc.createElement('img');
-    img.src = options.src;
+    img.src = options.frames ? options.frames.url(1) : options.src;
     img.alt = options.alt ?? '';
     img.draggable = false;
     img.decoding = 'async';
@@ -132,8 +151,70 @@ export function mountScrollExpand(
   root.append(track);
   container.append(root);
 
-  const apply = (p: number): void => {
+  const scrollSpan = Math.max(0.01, c.scrollDistance);
+  const pinSpan = scrollSpan + Math.max(0, c.holdDistance);
+
+  // ----- Image sequence: which frames are ready, and which one is on screen.
+  const seq = options.frames && media instanceof HTMLImageElement ? options.frames : null;
+  const frameCount = seq ? Math.max(1, Math.floor(seq.count)) : 0;
+  const ready = new Set<number>(seq ? [1] : []);
+  const held: HTMLImageElement[] = [];
+  let shown = 1;
+  let preloading = false;
+  let stopped = false;
+  const loadFrame =
+    seq?.load ??
+    ((url: string): Promise<unknown> =>
+      new Promise((resolve, reject) => {
+        const im = new Image();
+        im.decoding = 'async';
+        held.push(im); // keep a reference so the decoded frame stays in memory
+        im.onload = () => {
+          (im.decode?.() ?? Promise.resolve()).then(resolve, resolve);
+        };
+        im.onerror = reject;
+        im.src = url;
+      }));
+  const preload = (): void => {
+    if (!seq || preloading || stopped) return;
+    preloading = true;
+    let next = 2;
+    const worker = async (): Promise<void> => {
+      while (!stopped && next <= frameCount) {
+        const index = next++;
+        try {
+          await loadFrame(seq.url(index));
+          if (stopped) return;
+          ready.add(index);
+          // If the scroll is already waiting for this frame, show it now.
+          showFrame(wantedFrame);
+        } catch {
+          // A missing frame is skipped; its neighbours still play.
+        }
+      }
+    };
+    for (let i = 0; i < Math.max(1, seq.concurrency ?? 6); i++) void worker();
+  };
+  let wantedFrame = 1;
+  const showFrame = (index: number): void => {
+    if (!seq) return;
+    wantedFrame = index;
+    // Nearest ready frame at or below the one wanted, so the image never goes blank.
+    let pick = index;
+    while (pick > 1 && !ready.has(pick)) pick--;
+    if (pick === shown) return;
+    shown = pick;
+    (media as HTMLImageElement).src = seq.url(pick);
+  };
+
+  const apply = (pAll: number): void => {
     const still = reduced();
+    if (seq) {
+      showFrame(
+        still ? 1 : Math.min(frameCount, 1 + Math.round(clamp(pAll, 0, 1) * (frameCount - 1))),
+      );
+    }
+    const p = clamp((pAll * pinSpan) / scrollSpan, 0, 1);
     const e = smoothstep(0, 1, p);
     const w = c.startWidth + (100 - c.startWidth) * e;
     const h = c.startHeight + (100 - c.startHeight) * e;
@@ -179,7 +260,7 @@ export function mountScrollExpand(
 
   const readProgress = (): number => {
     if (!c.enabled) return 1;
-    const span = stageH * Math.max(0.01, c.scrollDistance);
+    const span = stageH * pinSpan;
     if (span <= 0) return 0;
     if (c.useWindowScroll) return clamp(-track.getBoundingClientRect().top / span, 0, 1);
     return clamp(root.scrollTop / span, 0, 1);
@@ -231,7 +312,7 @@ export function mountScrollExpand(
       ? ScrollTrigger.create({
           trigger: track,
           start: 'top top',
-          end: () => `+=${Math.max(1, stageH * Math.max(0.01, c.scrollDistance))}`,
+          end: () => `+=${Math.max(1, stageH * pinSpan)}`,
           invalidateOnRefresh: true,
           onRefresh: (self) => {
             target = c.enabled ? self.progress : 1;
@@ -254,9 +335,11 @@ export function mountScrollExpand(
   sizes?.observe(root);
   // Turning reduced motion on mid-animation stops the smoothing at once.
   const onMotionChange = (): void => {
+    if (!reduced()) preload();
     target = readProgress();
     snap();
   };
+  if (!reduced()) preload();
   reducedQuery?.addEventListener?.('change', onMotionChange);
   const motionObserver = new MutationObserver(onMotionChange);
   motionObserver.observe(doc.documentElement, {
@@ -266,6 +349,14 @@ export function mountScrollExpand(
 
   return () => {
     if (raf) win.cancelAnimationFrame(raf);
+    stopped = true;
+    for (const im of held) {
+      im.onload = null;
+      im.onerror = null;
+      im.removeAttribute('src');
+    }
+    held.length = 0;
+    ready.clear();
     trigger?.kill();
     scroller.removeEventListener('scroll', onScroll);
     win.removeEventListener('resize', onResizeAll);

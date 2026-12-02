@@ -1,3 +1,4 @@
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import indexHtml from '../../index.html?raw';
 import manifestText from '../../public/manifest.webmanifest?raw';
@@ -5,6 +6,7 @@ import tokensCss from '../ui/styles/tokens.css?raw';
 import { isOnDemand, precacheUrls, renderServiceWorker, swUrlFor } from './precache';
 import template from './sw.template.js?raw';
 
+const SEED = 20261128;
 const VERSION = 'abc123def456';
 const FILES = [
   'index.html',
@@ -49,6 +51,38 @@ describe('precache list', () => {
 
   it('is stable and has no duplicates', () => {
     expect(precacheUrls([...FILES, ...FILES])).toEqual(precacheUrls(FILES));
+  });
+
+  it('leaves the Home scroll image sequence out, without marking it on-demand', () => {
+    const files = [...FILES, 'sequence/ezgif-frame-001.jpg', 'sequence\\ezgif-frame-300.jpg'];
+    expect(precacheUrls(files)).toEqual(precacheUrls(FILES));
+    expect(isOnDemand('sequence/ezgif-frame-001.jpg')).toBe(false);
+  });
+
+  // Feature: scroll-image-sequence, Property 1: Sequence paths never enter the precache list
+  // **Validates: Requirements 3.1**
+  it(`Property 1: sequence paths never enter the list, other paths are unaffected (seed ${SEED})`, () => {
+    const segment = fc.constantFrom('assets', 'icons', 'media', 'sequence', 'api', 'x');
+    const file = fc.constantFrom(
+      'index.html',
+      'ezgif-frame-001.jpg',
+      'index-AAA.js',
+      'a.css',
+      'sw.js',
+      'b.js.map',
+    );
+    const path = fc
+      .tuple(fc.array(segment, { maxLength: 3 }), file, fc.boolean())
+      .map(([dirs, f, back]) => [...dirs, f].join(back ? '\\' : '/'));
+    const isSequence = (p: string) => /(^|\/)sequence\//.test(p.replace(/\\/g, '/'));
+    fc.assert(
+      fc.property(fc.array(path, { maxLength: 20 }), (paths) => {
+        const urls = precacheUrls(paths);
+        for (const u of urls) expect(u.startsWith('/sequence/')).toBe(false);
+        expect(urls).toEqual(precacheUrls(paths.filter((p) => !isSequence(p))));
+      }),
+      { seed: SEED, numRuns: 100 },
+    );
   });
 
   it('renders a worker with the version and list stamped in, and refuses a broken template', () => {

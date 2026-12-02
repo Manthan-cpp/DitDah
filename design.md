@@ -312,10 +312,14 @@ _End of design.md. Implemented starting in plan.md Phase 1, enforced throughout 
 
 - Below the hero, a React Bits ScrollExpand port (`src/ui/components/scroll-expand.ts`) opens a
   rounded frame to full bleed as the page scrolls, with only the title "Build to scale". The frame
-  shows `public/media/scroll-expand-frame.svg`, a placeholder for the first frame of a planned
-  scroll-driven video sequence (no frame scrubbing yet).
+  scrubs a 300-frame JPG sequence (`public/sequence/ezgif-frame-001.jpg` to `-300.jpg`) with
+  scroll position, ending on the last frame with no loop. Frames preload in the background after
+  the page loads; until a frame arrives, the nearest earlier loaded frame stays on screen.
 - Reduced motion (system or app setting): no requestAnimationFrame smoothing, the frame snaps to
-  the scroll position, and the media zoom and the title's lift are dropped.
+  the scroll position, and the media zoom and the title's lift are dropped. The image stays on
+  frame 1 and no other frames are fetched.
+- The frames (about 12.5 MB) are not in the service worker's precache list. The worker caches
+  each one cache-first the first time it loads.
 
 ### 5.10 Smooth scrolling and GSAP
 

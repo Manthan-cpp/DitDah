@@ -1,0 +1,102 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Wire the sequence into the Home view": [
+      {
+        "executionId": "6d961cc6-7e52-40f2-9be8-419c540cfdd1",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796237999253
+      },
+      {
+        "executionId": "6d961cc6-7e52-40f2-9be8-419c540cfdd1",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796238007795
+      },
+      {
+        "executionId": "6d961cc6-7e52-40f2-9be8-419c540cfdd1",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796238150515
+      }
+    ],
+    "2. Keep the sequence out of the precache list": [
+      {
+        "executionId": "6d961cc6-7e52-40f2-9be8-419c540cfdd1",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796237999465
+      },
+      {
+        "executionId": "6d961cc6-7e52-40f2-9be8-419c540cfdd1",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796238008047
+      },
+      {
+        "executionId": "6d961cc6-7e52-40f2-9be8-419c540cfdd1",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796238150843
+      }
+    ],
+    "3. Test the image sequence in ScrollExpand": [
+      {
+        "executionId": "6d961cc6-7e52-40f2-9be8-419c540cfdd1",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796237999566
+      },
+      {
+        "executionId": "6d961cc6-7e52-40f2-9be8-419c540cfdd1",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796238156126
+      },
+      {
+        "executionId": "6d961cc6-7e52-40f2-9be8-419c540cfdd1",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796238245096
+      }
+    ],
+    "4. Checkpoint": [
+      {
+        "executionId": "6d961cc6-7e52-40f2-9be8-419c540cfdd1",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796237999652
+      },
+      {
+        "executionId": "6d961cc6-7e52-40f2-9be8-419c540cfdd1",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796238250261
+      },
+      {
+        "executionId": "6d961cc6-7e52-40f2-9be8-419c540cfdd1",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796238425474
+      }
+    ],
+    "5. Update docs": [
+      {
+        "executionId": "6d961cc6-7e52-40f2-9be8-419c540cfdd1",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796237999747
+      },
+      {
+        "executionId": "6d961cc6-7e52-40f2-9be8-419c540cfdd1",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796238429820
+      },
+      {
+        "executionId": "6d961cc6-7e52-40f2-9be8-419c540cfdd1",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796238511028
+      }
+    ],
+    "6. Verify and ship": [
+      {
+        "executionId": "6d961cc6-7e52-40f2-9be8-419c540cfdd1",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796237999832
+      },
+      {
+        "executionId": "6d961cc6-7e52-40f2-9be8-419c540cfdd1",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796238515832
+      }
+    ]
+  }
+}
