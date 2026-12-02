@@ -1,0 +1,114 @@
+/*
+ * ScrollExpand frame. Ported with the component (see scroll-expand.ts for the licence). The
+ * frame size, media zoom, and fades are set inline from the scroll position, never by CSS
+ * transitions; reduced motion is handled in the module (it snaps, with no zoom or lift).
+ */
+.scroll-expand {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.scroll-expand--scroller {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.scroll-expand--scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.scroll-expand__track {
+  position: relative;
+  width: 100%;
+}
+
+.scroll-expand__stage {
+  --se-title-size: 4rem;
+  position: sticky;
+  top: 0;
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--color-bg-base);
+}
+
+.scroll-expand__frame {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(21% 29% 21% 29% round 24px);
+  will-change: clip-path;
+}
+
+.scroll-expand__media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center;
+  user-select: none;
+  will-change: transform;
+  -webkit-user-drag: none;
+}
+
+.scroll-expand__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-bg-base) 75%, transparent),
+    color-mix(in srgb, var(--color-bg-base) 10%, transparent) 45%,
+    color-mix(in srgb, var(--color-bg-base) 35%, transparent)
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scroll-expand__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6%;
+  text-align: center;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+.scroll-expand__title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0 6%;
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  /* The module sets --se-title-size from the stage width; this keeps it in a readable range. */
+  font-size: clamp(2.5rem, var(--se-title-size), 5.25rem);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-align: center;
+  text-shadow: var(--hero-text-shadow);
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+.scroll-expand__hint {
+  position: absolute;
+  right: 0;
+  bottom: var(--space-3);
+  left: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  letter-spacing: 0.02em;
+  text-align: center;
+  pointer-events: none;
+  will-change: opacity, transform;
+}

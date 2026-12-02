@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <title>DitDah frame placeholder</title>
+  <defs>
+    <radialGradient id="v" cx="70%" cy="35%" r="65%">
+      <stop offset="0" stop-color="#5324f8" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#5324f8" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#5324f8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="l" cx="28%" cy="72%" r="55%">
+      <stop offset="0" stop-color="#b69cd0" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#b69cd0" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="p" width="80" height="80" patternUnits="userSpaceOnUse">
+      <path d="M40 34v12M34 40h12" stroke="#b69cd0" stroke-opacity="0.28" stroke-width="1.5" stroke-linecap="round"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="900" fill="#141218"/>
+  <rect width="1600" height="900" fill="url(#v)"/>
+  <rect width="1600" height="900" fill="url(#l)"/>
+  <rect width="1600" height="900" fill="url(#p)"/>
+</svg>

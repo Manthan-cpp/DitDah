@@ -74,12 +74,24 @@ describe('Home hero', () => {
     expect(app.dataset.route).toBe('settings');
   });
 
-  it('leaves the space below the hero empty', async () => {
+  it('mounts the scroll section below the hero with only its title', async () => {
     await openHome();
-    const body = document.querySelector('.view--landing .landing__body') as HTMLElement;
-    expect(body).not.toBeNull();
-    expect(body.children).toHaveLength(0);
-    expect(body.textContent?.trim()).toBe('');
-    expect(document.querySelectorAll('.view--landing h2')).toHaveLength(0);
+    const section = document.querySelector('.view--landing .landing__scroll') as HTMLElement;
+    expect(section).not.toBeNull();
+    expect(document.querySelector('.hero .landing__scroll')).toBeNull();
+    expect(section.querySelector('.scroll-expand')).not.toBeNull();
+    expect(section.textContent?.replace(/\s+/g, ' ').trim()).toBe('Build to scale');
+    expect(section.querySelector('.scroll-expand__hint, .scroll-expand__overlay')).toBeNull();
+    const img = section.querySelector('img.scroll-expand__media') as HTMLImageElement;
+    expect(img.getAttribute('src')).toBe('/media/scroll-expand-frame.svg');
+    expect(img.getAttribute('alt')).toBe('');
+  });
+
+  it('tears the scroll section down with the page', async () => {
+    await openHome();
+    window.location.hash = '#/settings';
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    await new Promise((r) => setTimeout(r, 700));
+    expect(document.querySelector('.scroll-expand')).toBeNull();
   });
 });

@@ -203,7 +203,7 @@
 
 /*
  * Landing. The hero is full-bleed and fills the viewport; the Home view drops its side padding
- * and max width. Below the hero, .landing__body is deliberately empty space. Layers, back to front:
+ * and max width. Below the hero, .landing__scroll holds the ScrollExpand section. Layers, back to front:
  * static backdrop (glow and + markers), the WebGPU stage (only when allowed, see
  * hero-backdrop.ts), then the copy, bottom-left. There is no scrim: the shards stay fully
  * visible, and the copy carries a soft obsidian text shadow for legibility instead.
@@ -213,9 +213,9 @@
   padding: 0 0 calc(var(--space-6) + env(safe-area-inset-bottom));
 }
 
-.landing__body {
-  /* Intentionally empty: quiet room under the hero before the page ends. */
-  min-height: 40vh;
+/* The scroll section below the hero: full width, its height set by the ScrollExpand module. */
+.landing__scroll {
+  width: 100%;
 }
 
 .hero {

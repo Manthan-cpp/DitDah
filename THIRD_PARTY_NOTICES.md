@@ -44,6 +44,14 @@ GSAP). The layout, colour layers, staggered timings, numbering, and text roll fo
 original; the differences are listed at the top of `staggered-menu.ts`. Same source and the same
 licence as AeroShards above (MIT + Commons Clause, copyright (c) 2026 David Haz).
 
+## ScrollExpand (React Bits)
+
+`src/ui/components/scroll-expand.ts` and `src/ui/components/scroll-expand.css` are a port of the
+React Bits "ScrollExpand" component (TypeScript + CSS variant) to a plain DOM module, used below
+the Home hero. The expansion maths is unchanged; the differences are listed at the top of
+`scroll-expand.ts`. Same source and licence as AeroShards above (MIT + Commons Clause,
+copyright (c) 2026 David Haz).
+
 ## vgpu and @vgpu/wgsl
 
 WebGPU helpers used by the Home hero, loaded on demand. MIT licence, Vercel Labs.

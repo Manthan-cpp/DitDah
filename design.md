@@ -308,3 +308,11 @@ _End of design.md. Implemented starting in plan.md Phase 1, enforced throughout 
   the closed panel is `inert`. Opening focuses the first link; Escape closes and returns focus;
   choosing a link or pressing outside closes.
 
+### 5.9 Home scroll section
+
+- Below the hero, a React Bits ScrollExpand port (`src/ui/components/scroll-expand.ts`) opens a
+  rounded frame to full bleed as the page scrolls, with only the title "Build to scale". The frame
+  shows `public/media/scroll-expand-frame.svg`, a placeholder for the first frame of a planned
+  scroll-driven video sequence (no frame scrubbing yet).
+- Reduced motion (system or app setting): no requestAnimationFrame smoothing, the frame snaps to
+  the scroll position, and the media zoom and the title's lift are dropped.

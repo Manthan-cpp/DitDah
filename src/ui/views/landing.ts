@@ -1,4 +1,5 @@
 import { mountHeroBackdrop } from '../components/hero-backdrop';
+import { mountScrollExpand } from '../components/scroll-expand';
 import type { MountContext } from './types';
 
 /** Faint survey-style `+` markers for the static backdrop (decoration only). */
@@ -29,13 +30,33 @@ export const landingView = (): string => `
     </div>
   </div>
 
-  <div class="landing__body" aria-hidden="true"></div>
+  <div class="landing__scroll" data-slot="scroll-expand"></div>
 `;
 
-/** Home: the hero's backdrop (static, or WebGPU shards when allowed). */
+/**
+ * Placeholder for the first frame of the upcoming scroll-driven video sequence. Only the frame
+ * opens up for now; frame-by-frame scrubbing comes later.
+ */
+export const SCROLL_FRAME_SRC = '/media/scroll-expand-frame.svg';
+
+/** Home: the hero's backdrop (static, or WebGPU shards when allowed) and the scroll section. */
 export function mountLanding(root: HTMLElement, _ctx: MountContext): () => void {
+  const cleanups: Array<() => void> = [];
   const hero = root.querySelector<HTMLElement>('.hero');
   const stage = root.querySelector<HTMLElement>('[data-slot="hero-stage"]');
-  if (!hero || !stage) return () => {};
-  return mountHeroBackdrop(hero, stage);
+  if (hero && stage) cleanups.push(mountHeroBackdrop(hero, stage));
+  const scroll = root.querySelector<HTMLElement>('[data-slot="scroll-expand"]');
+  if (scroll) {
+    cleanups.push(
+      mountScrollExpand(scroll, {
+        src: SCROLL_FRAME_SRC,
+        alt: '',
+        title: 'Build to scale',
+        useWindowScroll: true,
+      }),
+    );
+  }
+  return () => {
+    for (const fn of cleanups.splice(0).reverse()) fn();
+  };
 }
