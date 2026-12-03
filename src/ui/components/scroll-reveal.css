@@ -1,0 +1,20 @@
+/*
+ * ScrollReveal text. Ported with the component (see scroll-reveal.ts for the licence). Each
+ * piece's opacity, transform, and blur are set inline from the scroll position by GSAP, never by
+ * CSS transitions; under reduced motion the module shows every piece fully revealed.
+ */
+.scroll-reveal {
+  margin: 0;
+}
+
+.scroll-reveal-text {
+  display: block;
+  font-size: clamp(1.6rem, 4vw, 3rem);
+  line-height: 1.5;
+  font-weight: var(--font-weight-semibold);
+}
+
+.scroll-reveal-word,
+.scroll-reveal-piece {
+  display: inline-block;
+}
