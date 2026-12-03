@@ -1,57 +1,64 @@
-import type { AeroShardsOptions } from './aero-shards';
+import { motionReduced, watchReducedMotion } from '../motion/reduced';
+import type { GhostFibersOptions } from './ghost-fibers';
 
 /**
  * The Home hero's moving backdrop. The static backdrop (obsidian, a violet and lavender glow, and
- * faint `+` markers) is plain markup and CSS and always present. The WebGPU shards are an
- * enhancement on top: their module (with vgpu) is fetched with a dynamic import only here, and
- * only when all of these hold:
- *   - the browser has WebGPU (`'gpu' in navigator`),
- *   - the system does not ask for reduced motion,
- *   - the app's own "Always reduce motion" setting is off (`<html data-motion="reduce">`).
- * Other screens, and tests (happy-dom has no WebGPU), never load it. If WebGPU fails at any
- * point, the static backdrop simply stays.
+ * faint `+` markers) is plain markup and CSS and always present. The WebGL2 GhostFibers layer is
+ * an enhancement on top: its module is fetched with a dynamic import only here, and only when
+ * both of these hold:
+ *   - the browser has WebGL2 (`WebGL2RenderingContext`),
+ *   - motion is allowed (neither the system nor the app's "Always reduce motion" setting asks
+ *     for reduced motion; see `motionReduced`).
+ * Other screens, and tests without WebGL2, never load it. If WebGL2 fails at any point, the static
+ * backdrop simply stays.
  *
  * `data-backdrop` on the hero says which one is showing: `static`, `loading`, or `live`.
  */
 
 export interface HeroMotionEnv {
-  readonly hasGpu: boolean;
-  readonly systemReduced: boolean;
-  readonly appReduced: boolean;
+  readonly hasWebGL2: boolean;
+  readonly reduced: boolean;
 }
 
 export function heroMotionAllowed(env: HeroMotionEnv): boolean {
-  return env.hasGpu && !env.systemReduced && !env.appReduced;
+  return env.hasWebGL2 && !env.reduced;
+}
+
+export function hasWebGL2(win: Window): boolean {
+  return (
+    typeof (win as Window & { WebGL2RenderingContext?: unknown }).WebGL2RenderingContext ===
+    'function'
+  );
 }
 
 /**
- * Kept light so the hero never drops frames: a pixel ratio of 1 everywhere (the shards are soft
- * glass, so extra pixels add little), and fewer shards on phones, where the GPU budget is smaller.
+ * The hero's GhostFibers props. `glowColor` is the brand fill, read from the design tokens; if
+ * the token is empty it is left out and the component's own default applies.
  */
-export const MOBILE_MAX_WIDTH = 767;
-export function heroShardProfile(viewportWidth: number): { count: number; dpr: number } {
-  return viewportWidth <= MOBILE_MAX_WIDTH ? { count: 260, dpr: 1 } : { count: 520, dpr: 1 };
-}
-
-/** The palette's two accents, read from the design tokens so the shards follow them. */
-export function heroShardColors(doc: Document): { shardColor: string; accentColor: string } {
-  const css = doc.defaultView?.getComputedStyle(doc.documentElement);
-  const token = (name: string, fallback: string): string =>
-    css?.getPropertyValue(name).trim() || fallback;
+export function heroFiberOptions(doc: Document): GhostFibersOptions {
+  const glowColor = doc.defaultView
+    ?.getComputedStyle(doc.documentElement)
+    .getPropertyValue('--color-accent-primary')
+    .trim();
   return {
-    shardColor: token('--color-accent-secondary', '#b69cd0'),
-    accentColor: token('--color-accent-primary', '#5324f8'),
+    layers: 3,
+    twist: 1.2,
+    threads: 72,
+    fiberStyle: 'dots',
+    depthOfField: 0.85,
+    hoverEffect: 'focus',
+    intro: true,
+    mouseInteraction: true,
+    ...(glowColor ? { glowColor } : {}),
   };
 }
 
-type ShardsModule = { mountAeroShards: (el: HTMLElement, o: AeroShardsOptions) => () => void };
+type FibersModule = { mountGhostFibers: (el: HTMLElement, o: GhostFibersOptions) => () => void };
 
 export interface HeroBackdropOptions {
-  /** Loads the WebGPU module. Tests replace it; the default is the code-split dynamic import. */
-  load?: () => Promise<ShardsModule>;
+  /** Loads the WebGL2 module. Tests replace it; the default is the code-split dynamic import. */
+  load?: () => Promise<FibersModule>;
 }
-
-const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
 
 export function mountHeroBackdrop(
   hero: HTMLElement,
@@ -60,13 +67,8 @@ export function mountHeroBackdrop(
 ): () => void {
   const doc = hero.ownerDocument;
   const win = doc.defaultView as Window;
-  const load = options.load ?? (() => import('./aero-shards'));
-  const reducedQuery = win.matchMedia?.(REDUCED_QUERY) ?? null;
-  const env = (): HeroMotionEnv => ({
-    hasGpu: 'gpu' in win.navigator,
-    systemReduced: reducedQuery?.matches ?? false,
-    appReduced: doc.documentElement.dataset.motion === 'reduce',
-  });
+  const load = options.load ?? (() => import('./ghost-fibers'));
+  const env = (): HeroMotionEnv => ({ hasWebGL2: hasWebGL2(win), reduced: motionReduced(doc) });
 
   let disposed = false;
   let failed = false;
@@ -85,8 +87,7 @@ export function mountHeroBackdrop(
 
   const evaluate = (): void => {
     if (disposed) return;
-    const allowed = heroMotionAllowed(env());
-    if (!allowed) {
+    if (!heroMotionAllowed(env())) {
       halt();
       return;
     }
@@ -94,36 +95,30 @@ export function mountHeroBackdrop(
     starting = true;
     show('loading');
     load()
-      .then(({ mountAeroShards }) => {
+      .then(({ mountGhostFibers }) => {
         starting = false;
         // The page may have changed while the module downloaded.
         if (disposed || !heroMotionAllowed(env())) {
           if (!disposed) show('static');
           return;
         }
-        stop = mountAeroShards(stage, {
-          ...heroShardColors(doc),
-          ...heroShardProfile(win.innerWidth),
-          backgroundColor: 'transparent',
-          placement: 'full',
-          material: 'glass',
-          markers: 'plus',
-          // 0 skips the per-depth blur passes and the bloom chain, the two costliest stages.
-          depthOfField: 0,
-          glow: 0,
-          vignette: 0.3,
-          mouseInteraction: true,
-          pulseOnClick: true,
-          holdToGather: true,
-          reducedMotion: () => !heroMotionAllowed(env()),
-          onReady: () => {
-            if (!disposed && stop) show('live');
-          },
+        let errored = false;
+        const cleanup = mountGhostFibers(stage, {
+          ...heroFiberOptions(doc),
           onError: () => {
+            errored = true;
             failed = true;
             halt();
           },
         });
+        // `onError` can fire during the mount call itself (no WebGL2 context, failed link).
+        if (errored) {
+          cleanup();
+          if (!disposed) show('static');
+          return;
+        }
+        stop = cleanup;
+        show('live');
       })
       .catch(() => {
         // Offline before the module was ever cached, or a blocked request: keep the static look.
@@ -133,19 +128,12 @@ export function mountHeroBackdrop(
       });
   };
 
-  const onPreferenceChange = (): void => evaluate();
-  reducedQuery?.addEventListener?.('change', onPreferenceChange);
-  const motionObserver = new MutationObserver(onPreferenceChange);
-  motionObserver.observe(doc.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-motion'],
-  });
+  const unwatch = watchReducedMotion(doc, evaluate);
   evaluate();
 
   return () => {
     disposed = true;
-    reducedQuery?.removeEventListener?.('change', onPreferenceChange);
-    motionObserver.disconnect();
+    unwatch();
     stop?.();
     stop = null;
   };
