@@ -204,8 +204,8 @@
 /*
  * Landing. The hero is full-bleed and fills the viewport; the Home view drops its side padding
  * and max width. Below the hero, .landing__scroll holds the ScrollExpand section. Layers, back to front:
- * static backdrop (glow and + markers), the WebGPU stage (only when allowed, see
- * hero-backdrop.ts), then the copy, bottom-left. There is no scrim: the shards stay fully
+ * static backdrop (glow and + markers), the WebGL2 GhostFibers stage (only when allowed, see
+ * hero-backdrop.ts), then the copy, bottom-left. There is no scrim: the fibers stay fully
  * visible, and the copy carries a soft obsidian text shadow for legibility instead.
  */
 .view.view--landing {
@@ -213,13 +213,172 @@
   padding: 0 0 calc(var(--space-6) + env(safe-area-inset-bottom));
 }
 
+/*
+ * Page backdrop (page-backdrop.ts): a fixed ColorBends layer at z-index 0, appended to the Home
+ * view. .hero, .history, and .landing__scroll each sit above it at z-index 1. The hero stays
+ * opaque and hides the layer; the history and scroll sections are transparent so it shows
+ * through. The header (50) and the menu (40) stay above both.
+ */
+
 /* The scroll section below the hero: full width, its height set by the ScrollExpand module. */
 .landing__scroll {
+  position: relative;
+  z-index: 1;
   width: 100%;
+}
+
+/* ScrollExpand's stage is opaque by default; on Home the page backdrop shows around the frame. */
+.landing__scroll .scroll-expand__stage {
+  background-color: transparent;
+}
+
+/*
+ * Home's scroll title, smaller than ScrollExpand's default and kept to a short measure.
+ * ScrollExpand already fades it out by 88% of the expansion, so it is gone (opacity 0) before
+ * the sequence captions (sequence-captions.css) appear at full bleed.
+ */
+.landing__scroll .scroll-expand__title {
+  max-width: 26ch;
+  margin: 0 auto;
+  font-size: clamp(1.25rem, 0.8rem + 1.8vw, 2.5rem);
+  text-wrap: balance;
+}
+
+/*
+ * History section, between the hero and the scroll section: a 2.5-screen track with a sticky
+ * one-screen stage. The passage (scroll-reveal.ts) sits left, vertically centred, and the
+ * portrait right from 900px; below that the portrait sits behind the text, faint, so the large
+ * passage still fits one screen. All motion lives in landing.ts and scroll-reveal.ts (GSAP, none
+ * under reduced motion), so nothing here animates.
+ */
+.history {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 250vh;
+}
+
+.history__stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100vh;
+  padding: calc(var(--header-height) + var(--space-1)) var(--page-edge-right) var(--space-3)
+    var(--page-edge-left);
+  overflow: hidden;
+}
+
+/* The small-viewport height where supported (Biome rejects a duplicate `height` fallback). */
+@supports (height: 100svh) {
+  .history {
+    height: 250svh;
+  }
+
+  .history__stage {
+    height: 100svh;
+  }
+}
+
+.history__copy {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.history__eyebrow {
+  margin: 0 0 var(--space-1);
+  color: var(--color-accent-secondary);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 0.8rem + 0.8vw, 1.5rem);
+  letter-spacing: var(--letter-spacing-display);
+}
+
+/* Large type. The extra class beats .scroll-reveal-text from the component CSS. */
+.history .history__reveal {
+  color: var(--color-text-primary);
+  font-size: clamp(1.4rem, 1rem + 2.4vw, 1.9rem);
+  line-height: 1.3;
+}
+
+/* Below 900px: behind the passage, faint, decoration only. */
+.history__portrait {
+  grid-area: 1 / 1;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  opacity: 0.16;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+/* A slight vignette over the image; decoration only. */
+.history__portrait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 55%,
+    color-mix(in srgb, var(--color-bg-base) 55%, transparent) 100%
+  );
+}
+
+/* Zoomed 8% inside the frame, so the mouse parallax (GSAP x/y, at most 12px) never shows an
+   edge. The `scale` property composes with GSAP's `transform`, so they never overwrite each other. */
+.history__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-surface);
+  scale: 1.08;
+}
+
+@media (min-width: 900px) {
+  .history__stage {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--space-7);
+    padding-bottom: var(--space-5);
+  }
+
+  .history__portrait {
+    grid-area: 1 / 2;
+    opacity: 1;
+  }
+
+  .history .history__reveal {
+    font-size: clamp(1.75rem, min(1rem + 2vw, 4.6vh), 3.2rem);
+  }
+
+  /* Mirrored: the image on the left, the text on the right. */
+  .history--reverse .history__stage {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .history--reverse .history__portrait {
+    grid-area: 1 / 1;
+  }
+
+  .history--reverse .history__copy {
+    grid-area: 1 / 2;
+  }
 }
 
 .hero {
   position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -258,9 +417,10 @@
 }
 
 /*
- * The shards module adds .aero-shards to the stage, and its stylesheet (loaded later, on demand)
- * sets position: relative and height: 100%. Two classes outrank that one, whatever the load
- * order, so the stage stays a full-size layer and the canvas never collapses to 0 px.
+ * GhostFibers mounts its own .ghost-fibers-container inside the stage; its stylesheet (loaded
+ * later, on demand) makes that container position: relative at 100% of its parent. The stage
+ * must therefore stay a full-size absolute layer, or the canvas would collapse to 0 px. Two
+ * classes keep this rule ahead of any single-class rule, whatever the load order.
  */
 .hero > .hero__stage {
   position: absolute;
@@ -269,7 +429,7 @@
   height: 100%;
 }
 
-/* Live shards replace the static markers (they draw their own); the glow stays underneath. */
+/* Live fibers replace the static markers (they draw their own); the glow stays underneath. */
 .hero[data-backdrop="live"] .hero__stage {
   opacity: 1;
 }
@@ -355,7 +515,7 @@
   background-color: var(--color-hero-primary-hover);
 }
 
-/* Glass: nearly clear, with the shards blurred softly behind it. */
+/* Glass: nearly clear, with the fibers blurred softly behind it. */
 .hero .cta-row .btn--secondary,
 .hero .cta-row .btn--secondary:hover {
   border: 1px solid var(--color-hero-ghost-border);
@@ -373,7 +533,7 @@
 
 /*
  * The header floats transparently on every route (see the base .site-header rule). On Home this
- * lets the shards run to the top edge; the block repeats the base values so Home stays explicit.
+ * lets the fibers run to the top edge; the block repeats the base values so Home stays explicit.
  */
 .app[data-route="landing"] .site-header {
   position: absolute;
