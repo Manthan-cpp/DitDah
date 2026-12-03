@@ -19,6 +19,8 @@ export interface InputReadoutOptions {
   unitMs?: number;
   /** Called for every letter or word silence deadline, so the live decoder can flush on silence. */
   onSilenceCommit?: (commit: SilenceCommit) => void;
+  /** Optional idle prompt override (e.g. "Ready. Tap Dit or Dah."). */
+  idleStatus?: string;
 }
 
 export interface InputReadout {
@@ -113,7 +115,8 @@ export function mountInputReadout(
     currentEl.textContent = current.length ? glyphs(current.join('')) : 'none yet';
     groupsEl.textContent = groups.length ? groups.map(glyphs).join('   ') : 'none yet';
     fillEl.style.transform = `scaleX(${snap.wordProgress})`;
-    statusEl.textContent = STATUS[snap.phase];
+    statusEl.textContent =
+      snap.phase === 'idle' && options.idleStatus ? options.idleStatus : STATUS[snap.phase];
     container.dataset.phase = snap.phase;
   };
 

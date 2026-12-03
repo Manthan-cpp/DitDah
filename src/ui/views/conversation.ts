@@ -136,6 +136,7 @@ export interface TappingSlots {
   readonly readout: HTMLElement;
   readonly debug: HTMLElement;
   readonly keys: HTMLElement;
+  readonly keyLabels?: { dot: string; dash: string };
 }
 
 /**
@@ -260,6 +261,9 @@ export function mountTappingPart(kit: ConversationKit, slots: TappingSlots): voi
     now: services.now,
     bus: ctx.inputBus,
     unitMs: session.getState().profile.unitMs,
+    idleStatus: slots.keyLabels
+      ? `Ready. Tap ${slots.keyLabels.dot} or ${slots.keyLabels.dash}.`
+      : undefined,
     onSilenceCommit: (c) => {
       addWords(timed(() => stream.silence(c.kind)));
       suggest();
@@ -282,6 +286,7 @@ export function mountTappingPart(kit: ConversationKit, slots: TappingSlots): voi
     mountMorseKeys(slots.keys, {
       now: services.now,
       publish: (event) => ctx.inputBus.publish(event),
+      labels: slots.keyLabels,
       onPressStart: (_id, now) => readout.pressStarted(now),
       onPressEnd: (id, outcome, now) => {
         if (outcome.kind !== 'discarded') return;

@@ -10,6 +10,8 @@ export interface MorseKeysOptions {
   now?: Clock;
   /** Haptic tick on press start. Its result never affects the visual acknowledgment. */
   haptic?: () => boolean;
+  /** Optional custom button labels; defaults to DOT and DASH. */
+  labels?: { dot: string; dash: string };
 }
 
 const KEYS = [
@@ -28,6 +30,7 @@ export function mountMorseKeys(container: HTMLElement, options: MorseKeysOptions
     onPressEnd,
     now = monotonicNow,
     haptic = () => hapticTick(),
+    labels,
   } = options;
   const doc = container.ownerDocument;
 
@@ -42,7 +45,7 @@ export function mountMorseKeys(container: HTMLElement, options: MorseKeysOptions
     g.textContent = glyph;
     const l = doc.createElement('span');
     l.className = 'morse-key__label';
-    l.textContent = label;
+    l.textContent = labels ? labels[modifier] : label;
     button.append(g, l);
     container.append(button);
 
