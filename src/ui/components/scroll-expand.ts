@@ -27,6 +27,8 @@
  *   never flickers to blank. Under reduced motion frame 1 stays and nothing is preloaded;
  *   preloading starts once motion is allowed again. Cleanup stops the preload and clears the
  *   handlers and sources of images still loading.
+ * - Optional `frames.onFrame(wanted, expanded)`: reports the wanted frame and whether the media
+ *   is fully expanded, only when one of them changes (used by Home's sequence captions).
  */
 import { ScrollTrigger } from '../motion/gsap';
 import './scroll-expand.css';
@@ -68,6 +70,11 @@ export interface ScrollExpandOptions {
      * Default 0.
      */
     delay?: number;
+    /**
+     * Called with the wanted frame (1 to `count`) and whether the media is fully expanded
+     * (expansion progress p >= 1), only when either value changes.
+     */
+    onFrame?: (wanted: number, expanded: boolean) => void;
   };
   /** Where window-scroll progress comes from. Default 'scrolltrigger'. */
   scrollEngine?: 'scrolltrigger' | 'native';
@@ -214,6 +221,9 @@ export function mountScrollExpand(
     for (let i = 0; i < Math.max(1, seq.concurrency ?? 6); i++) void worker();
   };
   let wantedFrame = 1;
+  // Last values passed to `frames.onFrame`; 0 / null so the first apply always reports.
+  let reportedFrame = 0;
+  let reportedExpanded: boolean | null = null;
   const showFrame = (index: number): void => {
     if (!seq) return;
     wantedFrame = index;
@@ -237,7 +247,14 @@ export function mountScrollExpand(
           : s >= scrollSpan + delay
             ? 1
             : 0;
-      showFrame(still ? 1 : Math.min(frameCount, 1 + Math.round(q * (frameCount - 1))));
+      const wanted = still ? 1 : Math.min(frameCount, 1 + Math.round(q * (frameCount - 1)));
+      showFrame(wanted);
+      const expanded = p >= 1;
+      if (seq.onFrame && (wanted !== reportedFrame || expanded !== reportedExpanded)) {
+        reportedFrame = wanted;
+        reportedExpanded = expanded;
+        seq.onFrame(wanted, expanded);
+      }
     }
     const e = smoothstep(0, 1, p);
     const w = c.startWidth + (100 - c.startWidth) * e;

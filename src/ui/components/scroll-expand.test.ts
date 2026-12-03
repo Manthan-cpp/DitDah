@@ -409,3 +409,103 @@ describe('mountScrollExpand image sequence with a delay', () => {
     );
   });
 });
+
+/**
+ * Same geometry as `setupFrames` (expansion ends at 960 px, the hold scrubs to 1240 px), with
+ * `onFrame` recording every report.
+ */
+function setupOnFrame() {
+  document.body.innerHTML = '<div id="host"></div>';
+  const host = document.getElementById('host') as HTMLElement;
+  Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+  const calls: Array<[number, boolean]> = [];
+  stop = mountScrollExpand(host, {
+    src: frameUrl(1),
+    title: 'Build to scale',
+    useWindowScroll: true,
+    scrollEngine: 'native',
+    smoothing: 0,
+    frames: {
+      count: 300,
+      url: frameUrl,
+      load: () => Promise.resolve(),
+      onFrame: (wanted, expanded) => calls.push([wanted, expanded]),
+    },
+  });
+  const track = host.querySelector('.scroll-expand__track') as HTMLElement;
+  const img = host.querySelector('.scroll-expand__media') as HTMLImageElement;
+  const scrollTo = (top: number): void => {
+    vi.spyOn(track, 'getBoundingClientRect').mockReturnValue({ top } as DOMRect);
+    window.dispatchEvent(new Event('scroll'));
+  };
+  return { calls, scrollTo, shown: () => frameNo(img.getAttribute('src')) };
+}
+
+describe('mountScrollExpand frames.onFrame', () => {
+  it('reports frame 1, not expanded, at mount, then the expansion and the scrub', async () => {
+    const s = setupOnFrame();
+    await flush();
+    expect(s.calls).toEqual([[1, false]]);
+    s.scrollTo(-480); // still expanding, frame 1: no change
+    expect(s.calls).toHaveLength(1);
+    s.scrollTo(-961); // expanded, frame 2
+    s.scrollTo(-1030); // frame 76
+    s.scrollTo(-1030); // same position: no report
+    s.scrollTo(-1240); // frame 300
+    s.scrollTo(-100); // back up: frame 1, not expanded
+    expect(s.calls).toEqual([
+      [1, false],
+      [2, true],
+      [76, true],
+      [300, true],
+      [1, false],
+    ]);
+  });
+
+  it('reports the expanded change on its own while frame 1 holds', async () => {
+    const s = setupOnFrame();
+    await flush();
+    s.scrollTo(-960.2); // expanded; 1 + round((0.2 / 280) x 299) is still frame 1
+    expect(s.calls).toEqual([
+      [1, false],
+      [1, true],
+    ]);
+  });
+
+  // Feature: sequence-captions, Property 3: onFrame reports changes only
+  // **Validates: Requirements 2.1**
+  it(`Property 3: onFrame is called exactly when (wanted, expanded) changes (seed ${SEED})`, async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        // Any order (forward, backward, jumps); skip a hair around 960 px, where float
+        // rounding decides whether p reaches exactly 1.
+        fc.array(
+          fc.integer({ min: 0, max: 2000 }).filter((t) => Math.abs(t - 960) > 0.5),
+          { minLength: 1, maxLength: 30 },
+        ),
+        async (positions) => {
+          const s = setupOnFrame();
+          try {
+            await flush();
+            let prev: [number, boolean] = [1, false];
+            expect(s.calls).toEqual([prev]);
+            for (const top of positions) {
+              const before = s.calls.length;
+              s.scrollTo(-top);
+              // Every frame is ready, so the image shows exactly the wanted frame.
+              const now: [number, boolean] = [s.shown(), top > 960];
+              const changed = now[0] !== prev[0] || now[1] !== prev[1];
+              expect(s.calls.length - before).toBe(changed ? 1 : 0);
+              if (changed) expect(s.calls.at(-1)).toEqual(now);
+              prev = now;
+            }
+          } finally {
+            stop();
+            stop = () => {};
+          }
+        },
+      ),
+      { seed: SEED, numRuns: 100 },
+    );
+  });
+});
