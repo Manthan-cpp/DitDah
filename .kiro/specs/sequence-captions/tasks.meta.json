@@ -1,0 +1,155 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Port ScrambledText and tests": [
+      {
+        "executionId": "e0e74101-1258-42d4-82db-1ac162021203",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796306190104
+      },
+      {
+        "executionId": "e0e74101-1258-42d4-82db-1ac162021203",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796306198178
+      },
+      {
+        "executionId": "e0e74101-1258-42d4-82db-1ac162021203",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796306473422
+      }
+    ],
+    "2. ScrollExpand `onFrame` hook and tests": [
+      {
+        "executionId": "e0e74101-1258-42d4-82db-1ac162021203",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796306190241
+      },
+      {
+        "executionId": "e0e74101-1258-42d4-82db-1ac162021203",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796306198524
+      },
+      {
+        "executionId": "e0e74101-1258-42d4-82db-1ac162021203",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796306473796
+      }
+    ],
+    "3. Captions, title CSS, landing wiring and tests": [
+      {
+        "executionId": "e0e74101-1258-42d4-82db-1ac162021203",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796306190347
+      },
+      {
+        "executionId": "e0e74101-1258-42d4-82db-1ac162021203",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796306479517
+      },
+      {
+        "executionId": "e0e74101-1258-42d4-82db-1ac162021203",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796307158608
+      }
+    ],
+    "4. Checkpoint": [
+      {
+        "executionId": "e0e74101-1258-42d4-82db-1ac162021203",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796306190521
+      },
+      {
+        "executionId": "e0e74101-1258-42d4-82db-1ac162021203",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796307158926
+      },
+      {
+        "executionId": "e0e74101-1258-42d4-82db-1ac162021203",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796307977356
+      }
+    ],
+    "5. Docs": [
+      {
+        "executionId": "e0e74101-1258-42d4-82db-1ac162021203",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796306190601
+      },
+      {
+        "executionId": "e0e74101-1258-42d4-82db-1ac162021203",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796307977609
+      },
+      {
+        "executionId": "e0e74101-1258-42d4-82db-1ac162021203",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796308058719
+      }
+    ],
+    "6. Verify with screenshots and fixes, no commit": [
+      {
+        "executionId": "e0e74101-1258-42d4-82db-1ac162021203",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796306190686
+      },
+      {
+        "executionId": "e0e74101-1258-42d4-82db-1ac162021203",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796308058955
+      },
+      {
+        "executionId": "e0e74101-1258-42d4-82db-1ac162021203",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796308818095
+      }
+    ],
+    "7. Replace ScrambledText with plain word-reveal captions and new copy": [
+      {
+        "executionId": "b71f338f-5fd6-4825-8639-dec553774240",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796309449757
+      },
+      {
+        "executionId": "b71f338f-5fd6-4825-8639-dec553774240",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796309751005
+      }
+    ],
+    "8. Verify and screenshot (no commit)": [
+      {
+        "executionId": "b71f338f-5fd6-4825-8639-dec553774240",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796309751301
+      },
+      {
+        "executionId": "b71f338f-5fd6-4825-8639-dec553774240",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796310842262
+      }
+    ],
+    "9. Caption 1 spans the full width at the top": [
+      {
+        "executionId": "e1afd0b8-d538-457c-a715-7c669158a462",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796311399556
+      },
+      {
+        "executionId": "e1afd0b8-d538-457c-a715-7c669158a462",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796311705907
+      }
+    ],
+    "10. Caption 1 text fills the top band": [
+      {
+        "executionId": "e1afd0b8-d538-457c-a715-7c669158a462",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796311763940
+      },
+      {
+        "executionId": "e1afd0b8-d538-457c-a715-7c669158a462",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796312085983
+      }
+    ]
+  }
+}

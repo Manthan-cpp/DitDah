@@ -1,0 +1,179 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Port ScrollReveal to a plain-DOM module with tests": [
+      {
+        "executionId": "09f3f9bc-5bde-4dd5-9a2f-29ec490aff02",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796288738032
+      },
+      {
+        "executionId": "09f3f9bc-5bde-4dd5-9a2f-29ec490aff02",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796288743851
+      },
+      {
+        "executionId": "09f3f9bc-5bde-4dd5-9a2f-29ec490aff02",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796289045239
+      }
+    ],
+    "2. Add the Home history section and wire it in": [
+      {
+        "executionId": "09f3f9bc-5bde-4dd5-9a2f-29ec490aff02",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796288738177
+      },
+      {
+        "executionId": "09f3f9bc-5bde-4dd5-9a2f-29ec490aff02",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796289051828
+      },
+      {
+        "executionId": "09f3f9bc-5bde-4dd5-9a2f-29ec490aff02",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796289327329
+      }
+    ],
+    "3. Keep the portrait out of the precache and record licences": [
+      {
+        "executionId": "09f3f9bc-5bde-4dd5-9a2f-29ec490aff02",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796288738323
+      },
+      {
+        "executionId": "09f3f9bc-5bde-4dd5-9a2f-29ec490aff02",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796289052114
+      },
+      {
+        "executionId": "09f3f9bc-5bde-4dd5-9a2f-29ec490aff02",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796289327634
+      }
+    ],
+    "4. Checkpoint": [
+      {
+        "executionId": "09f3f9bc-5bde-4dd5-9a2f-29ec490aff02",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796288738408
+      },
+      {
+        "executionId": "09f3f9bc-5bde-4dd5-9a2f-29ec490aff02",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796289333272
+      },
+      {
+        "executionId": "09f3f9bc-5bde-4dd5-9a2f-29ec490aff02",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796289813954
+      }
+    ],
+    "5. Update docs": [
+      {
+        "executionId": "09f3f9bc-5bde-4dd5-9a2f-29ec490aff02",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796288738493
+      },
+      {
+        "executionId": "09f3f9bc-5bde-4dd5-9a2f-29ec490aff02",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796289819438
+      },
+      {
+        "executionId": "09f3f9bc-5bde-4dd5-9a2f-29ec490aff02",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796289958237
+      }
+    ],
+    "6. Verify and ship": [
+      {
+        "executionId": "09f3f9bc-5bde-4dd5-9a2f-29ec490aff02",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796288738581
+      },
+      {
+        "executionId": "09f3f9bc-5bde-4dd5-9a2f-29ec490aff02",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796289963941
+      },
+      {
+        "executionId": "e9709cb5-0f77-4f9a-89d0-3a291a32476c",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796291446172
+      }
+    ],
+    "7. Slide-up portrait, pinned stage, larger detailed copy": [
+      {
+        "executionId": "e9709cb5-0f77-4f9a-89d0-3a291a32476c",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796291446379
+      },
+      {
+        "executionId": "e9709cb5-0f77-4f9a-89d0-3a291a32476c",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796292144900
+      }
+    ],
+    "8. Shorter passage, delayed reveal, \"History\" eyebrow": [
+      {
+        "executionId": "472e0324-33b9-4efd-8759-d1a9b76f7c02",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796292976906
+      },
+      {
+        "executionId": "472e0324-33b9-4efd-8759-d1a9b76f7c02",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796293389928
+      }
+    ],
+    "9. Text rises in only after the portrait is in place": [
+      {
+        "executionId": "d4f2b5cf-2686-4c3c-b13a-e80e03d9f113",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796293643889
+      },
+      {
+        "executionId": "d4f2b5cf-2686-4c3c-b13a-e80e03d9f113",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796293972740
+      }
+    ],
+    "10. Second history chapter, mirrored": [
+      {
+        "executionId": "c15bbacd-911c-4121-93d6-8d0c1d29b269",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796294424940
+      },
+      {
+        "executionId": "c15bbacd-911c-4121-93d6-8d0c1d29b269",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796294928712
+      }
+    ],
+    "11. Third history section, \"Legacy\"": [
+      {
+        "executionId": "cde4e842-126b-4705-9f01-47622d2afd2c",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796295594932
+      },
+      {
+        "executionId": "cde4e842-126b-4705-9f01-47622d2afd2c",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796296223107
+      }
+    ],
+    "12. Vignette, zoom and mouse parallax on the history images": [
+      {
+        "executionId": "74e610d2-9cea-4d4a-83f1-1d66c47f1ac9",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796296556468
+      },
+      {
+        "executionId": "74e610d2-9cea-4d4a-83f1-1d66c47f1ac9",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796296869754
+      }
+    ]
+  }
+}
