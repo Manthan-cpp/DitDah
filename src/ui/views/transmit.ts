@@ -1,53 +1,73 @@
-import {
-  createConversationKit,
-  mountConversationTranscript,
-  mountDemoPart,
-  mountSpeechPart,
-  mountTappingPart,
-} from './conversation';
+import { MORSE_TABLE } from '../../core/codec/char-table';
+import '../styles/transmit.css';
+import { createConversationKit, mountDemoPart, mountTappingPart } from './conversation';
+import { bindSpeechEffects } from './talk-effects';
 import type { MountContext } from './types';
+
+const VOCAB_CHARS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), ...'123456789'.split('')] as const;
+
+const toGlyphs = (code: string): string => code.replaceAll('.', '·').replaceAll('-', '−');
+
+const toSpoken = (code: string): string =>
+  [...code].map((s) => (s === '.' ? 'dit' : 'dah')).join(' ');
+
+const renderVocabItems = (): string =>
+  VOCAB_CHARS.map((ch) => {
+    const code = MORSE_TABLE[ch] ?? '';
+    return `
+      <li class="vocab-item" aria-label="${ch}: ${toSpoken(code)}">
+        <span class="vocab-item__char">${ch}</span>
+        <span class="vocab-item__code" aria-hidden="true">${toGlyphs(code)}</span>
+      </li>`;
+  }).join('');
 
 export const transmitView = (): string => `
   <div class="convo convo--transmit">
-    <h1 class="convo__title" id="transmit-title" tabindex="-1">Transmit</h1>
-    <p class="convo__lede">Morse to English. Tap below; each word is decoded and spoken aloud.</p>
-    <div class="talk__demo" data-slot="demo"></div>
-    <div data-slot="banner"></div>
-    <section class="convo__section" aria-labelledby="transmit-history-title">
-      <h2 class="convo__subtitle" id="transmit-history-title">Conversation</h2>
-      <div data-slot="transcript"></div>
+    <h1 class="visually-hidden" id="transmit-title" tabindex="-1">Transmit</h1>
+
+    <section class="transmit__stage" aria-labelledby="transmit-stage-title">
+      <h2 class="visually-hidden" id="transmit-stage-title">Live captions</h2>
+      <div class="talk__demo" data-slot="demo"></div>
+      <div class="transmit__captions" data-slot="draft"></div>
+      <div class="transmit__meta">
+        <div data-slot="readout"></div>
+      </div>
+      <div class="transmit__extras">
+        <div data-slot="suggestions"></div>
+        <div data-slot="debug"></div>
+      </div>
     </section>
-    <div data-slot="draft"></div>
-    <div data-slot="suggestions"></div>
-    <div data-slot="readout"></div>
-    <div data-slot="debug"></div>
+
+    <section class="transmit__vocab" aria-labelledby="transmit-vocab-title">
+      <h2 class="transmit__vocab-title" id="transmit-vocab-title">Vocabulary (A–Z, 1–9)</h2>
+      <ol class="vocab-grid">
+        ${renderVocabItems()}
+      </ol>
+    </section>
+
     <div class="keys-dock" role="group" aria-label="Morse keys" data-slot="keys"></div>
   </div>
 `;
 
 /**
- * Transmit (Morse to English): keys, live decoding, phrase suggestions, and speech on this
- * device. Partner replies appear in the conversation; they are felt on the Receive screen.
+ * Transmit (Morse to English): glassmorphism caption stage at top, A–Z / 1–9 vocabulary below,
+ * and sticky Dit / Dah glass keys at the bottom.
  */
 export function mountTransmit(root: HTMLElement, ctx: MountContext): () => void {
   const kit = createConversationKit(root, ctx);
   const host = root.querySelector<HTMLElement>('.convo');
   // The blindfold test silences the tapping device; this screen is the tapping device.
   const muted = (): boolean => kit.session.getState().demo.blindfold;
-  mountSpeechPart(kit, kit.slot('banner'), muted);
-  mountConversationTranscript(kit, kit.slot('transcript'), {
-    live: true,
-    senderLabel: 'You',
-    partnerLabel: 'Partner replied',
-    emptyTitle: 'No messages yet',
-    emptyBody: 'Tap Morse below. Decoded words appear here and are spoken aloud.',
-  });
+  const speech = kit.services.createSpeech();
+  kit.own(() => speech.dispose());
+  kit.own(bindSpeechEffects(kit.session, speech, muted));
   mountTappingPart(kit, {
     draft: kit.slot('draft'),
     suggestions: kit.slot('suggestions'),
     readout: kit.slot('readout'),
     debug: kit.slot('debug'),
     keys: kit.slot('keys'),
+    keyLabels: { dot: 'Dit', dash: 'Dah' },
   });
   mountDemoPart(kit, host, kit.slot('demo'), muted, true);
   return () => kit.cleanup();

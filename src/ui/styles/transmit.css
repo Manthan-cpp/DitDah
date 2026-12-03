@@ -1,0 +1,246 @@
+/*
+ * Transmit screen: desktop-first glassmorphism layout (responsive for tablet & mobile).
+ * Top: huge borderless glassmorphism caption card for Dit/Dah text.
+ * Middle: A-Z and 1-9 Morse vocabulary.
+ * Bottom: sticky, borderless, non-shiny glassmorphism Dit and Dah keys.
+ * Uses design tokens only.
+ */
+
+.view:has(.convo--transmit) {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 78rem;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(var(--header-height) + var(--space-2))
+    max(var(--space-2), env(safe-area-inset-right)) 0 max(var(--space-2), env(safe-area-inset-left));
+}
+
+.convo--transmit {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+/* ---- Top: huge borderless glassmorphism caption card ---- */
+.transmit__stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: clamp(14rem, 34vh, 24rem);
+  padding: var(--space-3);
+  border: none;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-hero-ghost-fill);
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+}
+
+.transmit__captions {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.convo--transmit .draft {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.convo--transmit .draft__words {
+  flex: 1;
+  min-height: 4.5rem;
+  max-height: 14rem;
+  margin: 0 0 var(--space-1);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--color-text-primary);
+  font-size: clamp(1.375rem, 1.15rem + 0.9vw, 2rem);
+  line-height: 1.45;
+  scrollbar-width: thin;
+}
+
+.convo--transmit .draft__empty {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-muted);
+  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
+}
+
+.convo--transmit .draft__meta {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.convo--transmit [data-action="finish"] {
+  display: none;
+}
+
+.transmit__meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+}
+
+.convo--transmit .input-readout {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  border-radius: var(--radius-md);
+  background-color: var(--color-hero-ghost-fill);
+}
+
+.transmit__extras {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.convo--transmit .suggestions {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  border-radius: var(--radius-md);
+  background-color: var(--color-hero-ghost-fill);
+}
+
+.convo--transmit .suggestions__title,
+.convo--transmit .suggestions__status,
+.convo--transmit .suggestions__saved {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+/* ---- Middle: Vocabulary (A-Z, 1-9) ---- */
+.transmit__vocab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-hero-ghost-fill);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.transmit__vocab-title {
+  margin: 0;
+  color: var(--color-accent-secondary);
+  font-family: var(--font-display);
+  font-size: var(--font-size-sm);
+  letter-spacing: var(--letter-spacing-display);
+}
+
+.vocab-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vocab-item {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 0.35rem 0.6rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-hero-ghost-fill);
+  font-family: var(--font-display);
+  font-size: var(--font-size-sm);
+  line-height: 1.25;
+}
+
+.vocab-item__char {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.vocab-item__code {
+  color: var(--color-accent-primary-text);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+/* ---- Bottom: sticky borderless glassmorphism Dit and Dah keys ---- */
+.convo--transmit .keys-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  margin-top: auto;
+  padding: var(--space-2) 0 max(var(--space-2), env(safe-area-inset-bottom));
+  background: transparent;
+}
+
+.convo--transmit .morse-key {
+  border: none;
+  border-radius: var(--radius-lg);
+  background-image: none;
+  background-color: color-mix(in srgb, var(--color-bg-elevated) 65%, transparent);
+  color: var(--color-text-primary);
+  box-shadow: none;
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+.convo--transmit .morse-key:hover {
+  background-color: var(--color-hero-ghost-fill-hover);
+  box-shadow: none;
+}
+
+.convo--transmit .morse-key[data-pressed] {
+  background-color: color-mix(in srgb, var(--color-accent-primary) 38%, var(--color-bg-elevated));
+  box-shadow: none;
+}
+
+.convo--transmit .morse-key--dot .morse-key__glyph {
+  color: var(--color-accent-primary-text);
+}
+
+.convo--transmit .morse-key--dash .morse-key__glyph {
+  color: var(--color-accent-secondary);
+}
+
+/* ---- Tablet (640px+) ---- */
+@media (min-width: 640px) {
+  .vocab-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .transmit__extras {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---- Desktop (960px+) ---- */
+@media (min-width: 960px) {
+  .view:has(.convo--transmit) {
+    padding: calc(var(--header-height) + var(--space-3))
+      max(var(--space-4), env(safe-area-inset-right)) 0
+      max(var(--space-4), env(safe-area-inset-left));
+  }
+
+  .transmit__stage {
+    min-height: clamp(18rem, 40vh, 26rem);
+    padding: var(--space-4);
+  }
+
+  .vocab-grid {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+  }
+}
