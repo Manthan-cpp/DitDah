@@ -173,6 +173,7 @@ export function mountScrollExpand(
 
   const scrollSpan = Math.max(0.01, c.scrollDistance);
   const holdSpan = Math.max(0, c.holdDistance);
+  const tailSpan = Math.max(0, options.tailDistance ?? 0);
   const pinSpan = scrollSpan + holdSpan;
   // Pause on frame 1 after full expansion, then scrub over the rest of the hold.
   const rawDelay = options.frames?.delay;
@@ -298,7 +299,7 @@ export function mountScrollExpand(
     stageH = c.useWindowScroll ? win.innerHeight : root.clientHeight;
     if (stageH <= 0) return;
     stage.style.height = `${stageH}px`;
-    track.style.height = `${stageH * (1 + Math.max(0, c.scrollDistance) + Math.max(0, c.holdDistance))}px`;
+    track.style.height = `${stageH * (1 + Math.max(0, c.scrollDistance) + Math.max(0, c.holdDistance) + tailSpan)}px`;
     const width = root.clientWidth || stageH;
     stage.style.setProperty('--se-title-size', `${clamp(width * 0.075, 20, 84)}px`);
   };
