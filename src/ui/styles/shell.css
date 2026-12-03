@@ -213,6 +213,10 @@
   padding: 0 0 calc(var(--space-6) + env(safe-area-inset-bottom));
 }
 
+.app-main > .view--landing {
+  padding-bottom: 0;
+}
+
 /*
  * Page backdrop (page-backdrop.ts): a fixed ColorBends layer at z-index 0, appended to the Home
  * view. .hero, .history, and .landing__scroll each sit above it at z-index 1. The hero stays
