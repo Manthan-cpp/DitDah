@@ -1,0 +1,189 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create `src/ui/components/ghost-fibers.ts` and `ghost-fibers.css`": [
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796297783284
+      },
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796297803725
+      },
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796298077669
+      }
+    ],
+    "1.2 Write `src/ui/components/ghost-fibers.test.ts` (happy-dom)": [
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796297783420
+      },
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796298085708
+      },
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796298248513
+      }
+    ],
+    "2.1 Rewrite `src/ui/components/hero-backdrop.ts` for WebGL2 and GhostFibers": [
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796297783664
+      },
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796298086764
+      },
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796298249530
+      }
+    ],
+    "2.2 Remove AeroShards and vgpu": [
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796297783805
+      },
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796298256830
+      },
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796298361640
+      }
+    ],
+    "2.3 Point the service worker and scripts at the new chunk": [
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796297783948
+      },
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796298088121
+      },
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796298250028
+      }
+    ],
+    "2.4 Update `src/ui/components/hero-backdrop.test.ts`": [
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796297784107
+      },
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796298257407
+      },
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796298361120
+      }
+    ],
+    "2.5 Update `src/sw/sw.test.ts`, `src/ui/a11y-styles.test.ts`, and `src/ui/views/landing.test.ts`": [
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796297784243
+      },
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796298367408
+      },
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796298561678
+      }
+    ],
+    "3. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796297784388
+      },
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796298569437
+      },
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796298995326
+      }
+    ],
+    "4. Update the documentation": [
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796297784572
+      },
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796298995842
+      },
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796299140611
+      }
+    ],
+    "5. Verify and report (no commit)": [
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796297784689
+      },
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796299140842
+      },
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796299284189
+      }
+    ],
+    "1. Port GhostFibers to plain DOM": [
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796298248632
+      }
+    ],
+    "2. Swap the hero loader and remove AeroShards": [
+      {
+        "executionId": "57e7b7d9-f639-4824-b27f-c0543e111f0d",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796298561816
+      }
+    ]
+  }
+}

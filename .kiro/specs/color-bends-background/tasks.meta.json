@@ -1,0 +1,211 @@
+{
+  "pbtResults": {
+    "2.6 Write property test in `src/sw/precache.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796301389933
+    }
+  },
+  "executionHistory": {
+    "1.1 Create `src/ui/components/color-bends.ts` and `color-bends.css`": [
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300188969
+      },
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300209281
+      },
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300416363
+      }
+    ],
+    "1.2 Write `src/ui/components/color-bends.test.ts` (happy-dom)": [
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300189369
+      },
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300424319
+      },
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300539174
+      }
+    ],
+    "2.1 Create `src/ui/components/page-backdrop.ts`": [
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300189601
+      },
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300425311
+      },
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300538617
+      }
+    ],
+    "2.2 Wire into `src/ui/views/landing.ts` and update `src/ui/styles/shell.css`": [
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300189763
+      },
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300546954
+      },
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796301130439
+      }
+    ],
+    "2.3 Extend `ON_DEMAND` in `src/sw/precache.ts`; update `scripts/verify-pwa.ts` and `scripts/perf-report.ts`": [
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300189912
+      },
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300209981
+      },
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300417770
+      }
+    ],
+    "2.4 Write `src/ui/components/page-backdrop.test.ts`": [
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300190050
+      },
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300547473
+      },
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796301130942
+      }
+    ],
+    "2.5 Extend `src/ui/views/landing.test.ts`": [
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300190203
+      },
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796301137574
+      },
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796301274178
+      }
+    ],
+    "2.6 Write property test in `src/sw/precache.test.ts`": [
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300190396
+      },
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300425751
+      },
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300539997
+      }
+    ],
+    "3. Checkpoint": [
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300190875
+      },
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796301283077
+      },
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796301407229
+      }
+    ],
+    "4. Docs": [
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300191093
+      },
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796301407664
+      },
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796301521776
+      }
+    ],
+    "5. Verify and screenshot (no commit)": [
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300191354
+      },
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796301522153
+      },
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796301925861
+      }
+    ],
+    "1. Port ColorBends to plain WebGL": [
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796300539389
+      }
+    ],
+    "2. Loader, Home wiring, CSS, precache and scripts": [
+      {
+        "executionId": "50539303-2c40-4e6c-ae07-679f9489a40b",
+        "chatSessionId": "sess_906b733c-2dff-4219-a135-2a175e8de5c1",
+        "timestamp": 1796301274494
+      }
+    ]
+  }
+}
