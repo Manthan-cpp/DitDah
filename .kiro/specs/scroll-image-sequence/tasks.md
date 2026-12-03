@@ -141,7 +141,7 @@ scrub on Home (Requirement 6). Shell is Windows PowerShell 5.1; Vitest always ru
   - README test count `(NNN tests)` from the `npm test` output
   - _Requirements: 4.3_
 
-- [-] 14. Verify and ship the pause and pace change
+- [x] 14. Verify and ship the pause and pace change
   - Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run verify:pwa`,
     and `npm run perf:report`; confirm the initial bundle is under 150 KB gzipped
   - Stage the changed files by name. Do NOT stage `public/sequence/`: its 300 locally modified
@@ -150,6 +150,12 @@ scrub on Home (Requirement 6). Shell is Windows PowerShell 5.1; Vitest always ru
     space) using a commit message file (`git commit -F`) or PowerShell-safe quoting, then push to
     `main`
   - _Requirements: 4.1, 4.2_
+
+- [x] 15. New title for the Home scroll section
+  - In `src/ui/views/landing.ts`, change the `mountScrollExpand` title from "Build to scale" to "DitDah resurrects that dead tech to bridge a gap in communication."
+  - Update `landing.test.ts` and any other test or doc text that asserts "Build to scale" (`design.md`, `.kiro/steering/structure.md`, README)
+  - Check the longer title still fits at 1440x900 and 390x844 (the title size is `--se-title-size`, clamp(20px, 7.5vw, 84px)); if it overflows, let it wrap within the frame
+  - Run lint, typecheck, and tests; do not commit
 
 ## Notes
 
@@ -175,7 +181,8 @@ scrub on Home (Requirement 6). Shell is Windows PowerShell 5.1; Vitest always ru
     { "id": 9, "tasks": ["11"] },
     { "id": 10, "tasks": ["12"] },
     { "id": 11, "tasks": ["13"] },
-    { "id": 12, "tasks": ["14"] }
+    { "id": 12, "tasks": ["14"] },
+    { "id": 13, "tasks": ["15"] }
   ]
 }
 ```
