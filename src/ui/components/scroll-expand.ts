@@ -53,6 +53,10 @@ export interface ScrollExpandOptions {
   overlayScrim?: number;
   useWindowScroll?: boolean;
   enabled?: boolean;
+  /** Extra sticky scroll distance (in stage heights) after the main hold/sequence completes. */
+  tailDistance?: number;
+  /** Progress (0 to 1) through `tailDistance` after the sequence finishes. */
+  onTail?: (progress: number) => void;
   /**
    * An image sequence scrubbed by scroll, frame `index` from 1 to `count`. Replaces `src` for
    * images; `src` is still used when this is absent.
