@@ -129,9 +129,14 @@ describe('Transmit, Receive, and History tabs', () => {
   it('Transmit waits 3 seconds after tapping stops before speaking the decoded captions', async () => {
     const { f, session, inputBus } = await open('/#/transmit');
     expect(document.querySelectorAll('.view--transmit .morse-key')).toHaveLength(2);
-    expect(document.querySelector('.view--transmit [data-slot="readout"]')?.children.length).toBe(
-      1,
-    );
+    expect(
+      document.querySelector('.view--transmit [data-slot="readout"] .input-readout'),
+    ).not.toBeNull();
+    expect(document.querySelectorAll('.view--transmit .pace-btn')).toHaveLength(5);
+    (document.querySelector('.view--transmit [data-pace-ms="400"]') as HTMLButtonElement).click();
+    expect(session.getState().profile.unitMs).toBe(400);
+    (document.querySelector('.view--transmit [data-pace-ms="150"]') as HTMLButtonElement).click();
+    expect(session.getState().profile.unitMs).toBe(150);
     expect(document.querySelector('.view--transmit [data-slot="banner"]')).toBeNull();
     expect(document.querySelector('.view--transmit [data-slot="transcript"]')).toBeNull();
     tapPhrase(inputBus, 'I NEED WATER', f.clock);
@@ -268,5 +273,30 @@ describe('Transmit, Receive, and History tabs', () => {
     expect(text('.view--history [data-slot="transcript"] .empty-state__title')).toBe(
       'No conversation history yet',
     );
+  });
+
+  it('Configure modal on Transmit binds Alt and Control to Dit and Dah keys', async () => {
+    const { inputBus } = await open('/#/transmit');
+    const events: InputEvent[] = [];
+    const off = inputBus.subscribe((e) => events.push(e));
+    (document.querySelector('[data-action="configure-keys"]') as HTMLButtonElement).click();
+    const modal = document.querySelector('[data-slot="key-modal"]') as HTMLElement;
+    expect(modal.hidden).toBe(false);
+    (modal.querySelector('[data-bind="dot"]') as HTMLButtonElement).click();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Alt', bubbles: true }));
+    expect(text('[data-part="dot-value"]')).toBe('Alt');
+    (modal.querySelector('[data-bind="dash"]') as HTMLButtonElement).click();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Control', bubbles: true }));
+    expect(text('[data-part="dash-value"]')).toBe('Control');
+    (
+      modal.querySelector('.key-modal__foot [data-action="close-modal"]') as HTMLButtonElement
+    ).click();
+    expect(modal.hidden).toBe(true);
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Alt', bubbles: true }));
+    window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Alt', bubbles: true }));
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Control', bubbles: true }));
+    window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Control', bubbles: true }));
+    expect(events.map((e) => e.inputId)).toEqual(['key-dot', 'key-dash']);
+    off();
   });
 });
