@@ -1,0 +1,20 @@
+/*
+ * GhostFibers styles, from the React Bits component of the same name. Third-party code under the
+ * React Bits licence (MIT + Commons Clause); see THIRD_PARTY_NOTICES.md.
+ * Change from the original: `pointer-events: none` on the canvas, so it never takes taps.
+ */
+.ghost-fibers-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.ghost-fibers-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
