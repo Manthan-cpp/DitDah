@@ -1,5 +1,5 @@
 import { mountHeroBackdrop } from '../components/hero-backdrop';
-import { mountPageBackdrop } from '../components/page-backdrop';
+import { hasWebGL, mountPageBackdrop } from '../components/page-backdrop';
 import { mountScrollExpand } from '../components/scroll-expand';
 import { mountScrollReveal } from '../components/scroll-reveal';
 import { mountSequenceCaptions, type SequenceCaptions } from '../components/sequence-captions';
