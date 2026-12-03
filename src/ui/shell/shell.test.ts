@@ -55,7 +55,7 @@ describe('app shell', () => {
       'Home',
       'Transmit',
       'Receive',
-      'Settings',
+      'History',
     ]);
     expect(current()).toEqual(['Home']);
     expect(document.activeElement).toBe(document.body);
@@ -63,8 +63,6 @@ describe('app shell', () => {
   });
 
   it.each([
-    // Calibration and About are not in the header nav, so no nav link is current there.
-    ['#/calibrate', 'Calibration · DitDah', 'Calibration page', null, 'calibrate-title'],
     [
       '#/transmit',
       'Transmit (Morse → English) · DitDah',
@@ -79,16 +77,7 @@ describe('app shell', () => {
       'Receive',
       'receive-title',
     ],
-    // Talk is reachable but not in the header nav, so no nav link is current there.
-    ['#/talk', 'Talk · DitDah', 'Talk page', null, 'talk-title'],
-    ['#/settings', 'Settings · DitDah', 'Settings page', 'Settings', 'settings-title'],
-    [
-      '#/about',
-      'About & accessibility · DitDah',
-      'About & accessibility page',
-      null,
-      'about-title',
-    ],
+    ['#/history', 'History · DitDah', 'History page', 'History', 'history-title'],
   ])(
     'navigating to %s updates title, focus, announcement, and nav',
     async (hash, title, said, nav, h1) => {
@@ -102,21 +91,21 @@ describe('app shell', () => {
   );
 
   it('hides the outgoing view from assistive tech immediately', async () => {
-    await go('#/talk');
+    await go('#/history');
     const views = [...document.querySelectorAll('#main > .view')];
-    for (const v of views.filter((v) => !v.classList.contains('view--talk'))) {
+    for (const v of views.filter((v) => !v.classList.contains('view--history'))) {
       expect(v.getAttribute('aria-hidden')).toBe('true');
     }
   });
 
   it('normalizes non-canonical hashes', async () => {
-    await go('#/TALK/');
-    expect(window.location.hash).toBe('#/talk');
-    expect(document.title).toBe('Talk · DitDah');
+    await go('#/HISTORY/');
+    expect(window.location.hash).toBe('#/history');
+    expect(document.title).toBe('History · DitDah');
   });
 
   it('shows Home and says so for unknown routes', async () => {
-    await go('#/talk');
+    await go('#/history');
     await go('#/nope');
     expect(window.location.hash).toBe('#/');
     expect(announcer()).toBe('Page not found. Showing Home.');
@@ -124,18 +113,18 @@ describe('app shell', () => {
   });
 
   it('skip link moves focus to the current heading without changing the route', async () => {
-    await go('#/settings');
+    await go('#/history');
     (document.getElementById('skip-link') as HTMLAnchorElement).click();
-    expect(document.activeElement?.id).toBe('settings-title');
-    expect(window.location.hash).toBe('#/settings');
+    expect(document.activeElement?.id).toBe('history-title');
+    expect(window.location.hash).toBe('#/history');
   });
 
   it('mounts views with the shared context and cleans up once on retire and on unmount', async () => {
     unmount();
     const cleanup = vi.fn();
     const mount = vi.fn(() => cleanup);
-    const original = VIEWS.settings;
-    (VIEWS as Record<string, unknown>).settings = { render: original.render, mount };
+    const original = VIEWS.history;
+    (VIEWS as Record<string, unknown>).history = { render: original.render, mount };
     try {
       window.history.replaceState(null, '', '/');
       document.body.innerHTML = body;
@@ -144,17 +133,17 @@ describe('app shell', () => {
         session: createSessionStore({ storage: null }),
       };
       unmount = mountShell(document, ctx);
-      await go('#/settings');
+      await go('#/history');
       expect(mount).toHaveBeenCalledTimes(1);
       expect(mount.mock.calls[0]).toEqual([expect.any(HTMLElement), ctx]);
-      await go('#/about');
+      await go('#/receive');
       expect(cleanup).toHaveBeenCalledTimes(1);
-      await go('#/settings');
+      await go('#/history');
       unmount();
       unmount = () => {};
       expect(cleanup).toHaveBeenCalledTimes(2);
     } finally {
-      (VIEWS as Record<string, unknown>).settings = original;
+      (VIEWS as Record<string, unknown>).history = original;
     }
   });
 });

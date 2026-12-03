@@ -107,3 +107,10 @@ Animation (the staggered menu timeline, the Home hero entrance) and ScrollTrigge
 scroll section and its captions), `gsap` on npm. Used under the GSAP "Standard 'no charge' license"
 (https://gsap.com/standard-license), which allows use in this app. GSAP is installed from npm
 and is not copied into this repository.
+
+## Galaxy (React Bits)
+
+`src/ui/components/galaxy.ts` and `src/ui/components/galaxy.css` are a port of the React Bits
+"Galaxy" component (TypeScript + CSS variant) to a plain DOM module, used as the fixed
+background on Transmit, Receive, and History. Same source and licence as above (MIT + Commons
+Clause, copyright (c) 2026 David Haz).

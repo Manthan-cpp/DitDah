@@ -82,10 +82,10 @@ describe('Home hero', () => {
     await openHome();
     const app = document.querySelector('.app') as HTMLElement;
     expect(app.dataset.route).toBe('landing');
-    window.location.hash = '#/settings';
+    window.location.hash = '#/history';
     window.dispatchEvent(new HashChangeEvent('hashchange'));
     await settle();
-    expect(app.dataset.route).toBe('settings');
+    expect(app.dataset.route).toBe('history');
   });
 
   it('mounts the scroll section below the hero with only its title', async () => {
@@ -469,7 +469,7 @@ describe('Home hero', () => {
       expect(layer.getAttribute('aria-hidden')).toBe('true');
       expect(layer.style.pointerEvents).toBe('none');
       expect(document.querySelector('.hero .page-backdrop')).toBeNull();
-      window.location.hash = '#/settings';
+      window.location.hash = '#/history';
       window.dispatchEvent(new HashChangeEvent('hashchange'));
       await new Promise((r) => setTimeout(r, 700));
       expect(document.querySelector('.page-backdrop')).toBeNull();
@@ -526,7 +526,7 @@ describe('Home hero', () => {
 
   it('tears the scroll section down with the page', async () => {
     await openHome();
-    window.location.hash = '#/settings';
+    window.location.hash = '#/history';
     window.dispatchEvent(new HashChangeEvent('hashchange'));
     await new Promise((r) => setTimeout(r, 700));
     expect(document.querySelector('.scroll-expand')).toBeNull();

@@ -4,10 +4,9 @@ import { documentTitle, NAV_ORDER, ROUTE_ORDER, ROUTES, resolveHash, routeHash }
 describe('resolveHash', () => {
   it.each([
     ['#/', 'landing'],
-    ['#/calibrate', 'calibrate'],
-    ['#/talk', 'talk'],
-    ['#/settings', 'settings'],
-    ['#/about', 'about'],
+    ['#/transmit', 'transmit'],
+    ['#/receive', 'receive'],
+    ['#/history', 'history'],
   ] as const)('%s resolves exactly to %s', (hash, id) => {
     expect(resolveHash(hash)).toEqual({ kind: 'route', id, canonical: hash, normalized: false });
   });
@@ -22,18 +21,31 @@ describe('resolveHash', () => {
   });
 
   it.each([
-    ['#/talk/', 'talk'],
-    ['#/TALK', 'talk'],
-    ['#//talk//', 'talk'],
-    ['#/talk?debug=1', 'talk'],
-    ['#/Settings/?tab=speech', 'settings'],
-    ['#/?ref=devpost', 'landing'],
+    ['#/transmit/', 'transmit'],
+    ['#/TRANSMIT', 'transmit'],
+    ['#//receive//', 'receive'],
+    ['#/History/', 'history'],
   ] as const)('%s normalizes to %s', (hash, id) => {
     const r = resolveHash(hash);
     expect(r).toEqual({ kind: 'route', id, canonical: routeHash(id), normalized: true });
   });
 
-  it.each(['#/nope', '#/talk/extra', '#/calibrate-now'])(
+  it('preserves query strings on canonical routes', () => {
+    expect(resolveHash('#/transmit?debug=1')).toEqual({
+      kind: 'route',
+      id: 'transmit',
+      canonical: '#/transmit?debug=1',
+      normalized: false,
+    });
+    expect(resolveHash('#/?ref=devpost')).toEqual({
+      kind: 'route',
+      id: 'landing',
+      canonical: '#/?ref=devpost',
+      normalized: false,
+    });
+  });
+
+  it.each(['#/nope', '#/transmit/extra', '#/settings', '#/calibrate', '#/talk', '#/about'])(
     '%s is not found and falls back to landing',
     (hash) => {
       expect(resolveHash(hash)).toEqual({
@@ -45,13 +57,14 @@ describe('resolveHash', () => {
     },
   );
 
-  it.each(['#main', '#talk', '#cards-h'])('%s is an in-page anchor, not a route', (hash) => {
+  it.each(['#main', '#transmit', '#cards-h'])('%s is an in-page anchor, not a route', (hash) => {
     expect(resolveHash(hash)).toEqual({ kind: 'anchor' });
   });
 
   it.each([
     ['#/transmit', 'transmit', 'Transmit (Morse → English)', 'Transmit'],
     ['#/receive', 'receive', 'Receive (English → Morse)', 'Receive'],
+    ['#/history', 'history', 'History', 'History'],
   ] as const)(
     '%s is its own route with the agreed title and nav label',
     (hash, id, title, label) => {
@@ -62,16 +75,6 @@ describe('resolveHash', () => {
     },
   );
 
-  it('#/talk still resolves, so the two-device demo links keep working', () => {
-    expect(resolveHash('#/talk')).toEqual({
-      kind: 'route',
-      id: 'talk',
-      canonical: '#/talk',
-      normalized: false,
-    });
-    expect(NAV_ORDER).not.toContain('talk');
-  });
-
   it('every route round-trips through routeHash', () => {
     for (const id of ROUTE_ORDER) {
       const r = resolveHash(routeHash(id));
@@ -81,27 +84,19 @@ describe('resolveHash', () => {
 });
 
 describe('route table', () => {
-  it('has exactly the seven app routes, each with a unique path', () => {
-    expect(ROUTE_ORDER).toEqual([
-      'landing',
-      'calibrate',
-      'transmit',
-      'receive',
-      'talk',
-      'settings',
-      'about',
-    ]);
-    expect(new Set(ROUTE_ORDER.map((id) => ROUTES[id].path)).size).toBe(7);
+  it('has exactly the four app routes, each with a unique path', () => {
+    expect(ROUTE_ORDER).toEqual(['landing', 'transmit', 'receive', 'history']);
+    expect(new Set(ROUTE_ORDER.map((id) => ROUTES[id].path)).size).toBe(4);
   });
 
-  it('shows Home, Transmit, Receive, and Settings in the header nav, all real routes', () => {
-    expect(NAV_ORDER).toEqual(['landing', 'transmit', 'receive', 'settings']);
+  it('shows Home, Transmit, Receive, and History in the header nav, all real routes', () => {
+    expect(NAV_ORDER).toEqual(['landing', 'transmit', 'receive', 'history']);
     for (const id of NAV_ORDER) expect(ROUTE_ORDER).toContain(id);
   });
 
   it('gives every route a distinct document title naming the app', () => {
     const titles = ROUTE_ORDER.map(documentTitle);
-    expect(new Set(titles).size).toBe(7);
+    expect(new Set(titles).size).toBe(4);
     for (const t of titles) expect(t).toContain('DitDah');
   });
 });

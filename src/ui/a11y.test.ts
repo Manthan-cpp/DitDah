@@ -170,51 +170,18 @@ describe('every screen passes the structural audit', () => {
     expect(audit(id)).toEqual([]);
   });
 
-  it.each([
-    ['talk with demo tools', '/?demo#/talk'],
-    ['talk, partner side only', '/?role=partner#/talk'],
-    ['talk, sender side only', '/?role=sender#/talk'],
-  ])('%s', async (name, url) => {
-    await open(url);
-    expect(audit(name)).toEqual([]);
-  });
-
-  it('talk with suggestions on, words in the draft, and a reply in the history', async () => {
-    await open('/#/talk', (s) => {
-      s.dispatch({ type: 'prefs/set', patch: { predictionEnabled: true } });
-      s.dispatch({
-        type: 'draft/words',
-        words: [{ text: 'MAYBE', confidence: 0.3, lowConfidence: true }],
-      });
+  it('history with messages from Transmit and Receive', async () => {
+    await open('/#/history', (s) => {
+      s.dispatch({ type: 'turn/commit', turn: s.makeTurn('sender', 'I NEED WATER') });
       s.dispatch({ type: 'turn/commit', turn: s.makeTurn('partner', 'DO YOU NEED HELP') });
     });
-    expect(audit('talk, full')).toEqual([]);
-  });
-
-  it('settings with the privacy notice open', async () => {
-    await open('/#/settings');
-    (document.querySelector('[data-action="predict-toggle"]') as HTMLElement).click();
-    expect(audit('settings, notice open')).toEqual([]);
-  });
-
-  it('talk with the demo reset question open', async () => {
-    await open('/?demo#/talk');
-    (document.querySelector('[data-action="reset"]') as HTMLElement).click();
-    expect(audit('demo reset open')).toEqual([]);
-  });
-
-  it('calibration part-way through and when finished', async () => {
-    await open('/#/calibrate');
-    expect(audit('calibrate, start')).toEqual([]);
-    (document.querySelector('[data-action="skip"]') as HTMLElement).click();
-    await settle(20);
-    expect(audit('calibrate, done')).toEqual([]);
+    expect(audit('history, full')).toEqual([]);
   });
 });
 
 describe('keyboard and switch access', () => {
   it('the skip link is the first thing reached, and everything else follows the page order', async () => {
-    await open('/#/talk');
+    await open('/#/transmit');
     const order = reachable(document);
     expect(order[0]?.id).toBe('skip-link');
     // Closed, the menu panel is inert: the toggle is the one nav stop, right after the brand.
@@ -226,72 +193,24 @@ describe('keyboard and switch access', () => {
     // Open, the four links come next, in order, before anything on the page.
     toggle.click();
     const opened = reachable(document).filter((e) => e.classList.contains('site-nav__link'));
-    expect(opened.map((e) => e.textContent)).toEqual(['Home', 'Transmit', 'Receive', 'Settings']);
+    expect(opened.map((e) => e.textContent)).toEqual(['Home', 'Transmit', 'Receive', 'History']);
     toggle.click();
   });
 
   it.each([
-    ['/#/', '#/calibrate'],
-    ['/#/', '#/about'],
-    ['/#/settings', '#/calibrate'],
-    ['/#/settings', '#/about'],
     ['/#/', '#/transmit'],
     ['/#/', '#/receive'],
-    ['/#/', '#/talk'],
-  ])(
-    '%s has a reachable, named link to %s (on the page or in the open menu)',
-    async (page, target) => {
-      await open(page);
-      // Calibrate, Talk, and About live in the menu's More links on Home now.
-      (document.getElementById('menu-toggle') as HTMLElement).click();
-      const link = reachable(document).find(
-        (e) => e.getAttribute('href') === target && !e.classList.contains('site-nav__link'),
-      );
-      expect(link, target).toBeDefined();
-      expect(accessibleName(link as HTMLElement).length).toBeGreaterThan(0);
-    },
-  );
-
-  it('settings controls are all reachable and none is trapped', async () => {
-    await open('/#/settings');
-    const names = reachable(document).map((e) => accessibleName(e));
-    for (const expected of [
-      'Reply vibration speed',
-      'Speaking rate',
-      'Turn on phrase suggestions',
-      'Your own Gemini API key',
-    ]) {
-      expect(
-        names.some((n) => n.includes(expected)),
-        expected,
-      ).toBe(true);
-    }
-  });
-
-  it('Escape closes an open question without acting', async () => {
-    const s = await open('/#/settings');
-    const toggle = document.querySelector('[data-action="predict-toggle"]') as HTMLElement;
-    toggle.click();
-    const panel = document.querySelector('[data-part="consent"]') as HTMLElement;
-    expect(panel.hasAttribute('data-shown')).toBe(true);
-    panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    expect(panel.hasAttribute('data-shown')).toBe(false);
-    expect(s.getState().prefs.predictionEnabled).toBe(false);
-    expect(document.activeElement).toBe(toggle);
-  });
-
-  it('the settings toggle names the panel it controls and reports whether it is open', async () => {
-    await open('/#/settings');
-    const toggle = document.querySelector('[data-action="predict-toggle"]') as HTMLElement;
-    const panel = document.getElementById(toggle.getAttribute('aria-controls') ?? '');
-    expect(panel?.getAttribute('data-part')).toBe('consent');
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    toggle.click();
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    ['/#/', '#/history'],
+  ])('%s has a reachable, named link to %s in the open menu', async (page, target) => {
+    await open(page);
+    (document.getElementById('menu-toggle') as HTMLElement).click();
+    const link = reachable(document).find((e) => e.getAttribute('href') === target);
+    expect(link, target).toBeDefined();
+    expect(accessibleName(link as HTMLElement).length).toBeGreaterThan(0);
   });
 });
 
-describe('Transmit and Receive', () => {
+describe('Transmit, Receive, and History', () => {
   it('Transmit reaches the Morse keys after the nav, and every control has a name', async () => {
     await open('/#/transmit');
     const order = reachable(document);
@@ -312,49 +231,18 @@ describe('Transmit and Receive', () => {
     expect(preview.querySelector('[aria-live]')).toBeNull();
     expect(preview.getAttribute('aria-labelledby')).toBe('morse-preview-title');
   });
-});
 
-describe('announcements', () => {
-  it('new messages are announced through a polite region, once, not by re-reading the history', async () => {
-    const s = await open('/#/talk');
-    const region = document.querySelector(
-      '[data-slot="transcript"] [data-part="announce"]',
-    ) as HTMLElement;
-    expect(region.getAttribute('aria-live')).toBe('polite');
-    s.dispatch({ type: 'turn/commit', turn: s.makeTurn('partner', 'YES COMING') });
-    expect(region.textContent).toBe('Partner replied: YES COMING');
-    s.dispatch({ type: 'turn/commit', turn: s.makeTurn('sender', 'THANK YOU') });
-    expect(region.textContent).toBe('Message sent: THANK YOU');
-    expect(document.querySelector('[data-slot="transcript"] ol')?.hasAttribute('aria-live')).toBe(
-      false,
-    );
-  });
-
-  it('only one side of the split screen announces, so nothing is read twice', async () => {
-    await open('/#/talk');
-    expect(document.querySelectorAll('[data-slot="p-transcript"] [aria-live]')).toHaveLength(0);
-    expect(document.querySelectorAll('[data-slot="p-draft"] [aria-live]')).toHaveLength(0);
+  it('History has a named Clear history button', async () => {
+    await open('/#/history', (s) => {
+      s.dispatch({ type: 'turn/commit', turn: s.makeTurn('sender', 'HELLO') });
+    });
+    const clearBtn = document.querySelector('[data-action="clear-history"]') as HTMLButtonElement;
+    expect(clearBtn).not.toBeNull();
+    expect(accessibleName(clearBtn)).toBe('Clear history');
   });
 });
 
 describe('always reduce motion', () => {
-  it('is a real setting: it saves, and switches the whole app to the reduced-motion layer', async () => {
-    const { bindMotionPreference } = await import('./motion-pref');
-    const session = await open('/#/settings');
-    const off = bindMotionPreference(document, session);
-    const box = document.querySelector('[data-setting="reduce-motion"]') as HTMLInputElement;
-    expect(box.checked).toBe(false);
-    expect(document.documentElement.dataset.motion).toBeUndefined();
-    box.checked = true;
-    box.dispatchEvent(new Event('change'));
-    expect(session.getState().prefs.reduceMotion).toBe(true);
-    expect(document.documentElement.dataset.motion).toBe('reduce');
-    box.checked = false;
-    box.dispatchEvent(new Event('change'));
-    expect(document.documentElement.dataset.motion).toBeUndefined();
-    off();
-  });
-
   it('starts reduced when it was saved that way', async () => {
     const { bindMotionPreference } = await import('./motion-pref');
     const session = createSessionStore({ storage: null });

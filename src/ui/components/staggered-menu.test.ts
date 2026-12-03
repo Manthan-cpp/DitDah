@@ -42,7 +42,7 @@ describe('staggered menu', () => {
       ['Home', '#/'],
       ['Transmit', '#/transmit'],
       ['Receive', '#/receive'],
-      ['Settings', '#/settings'],
+      ['History', '#/history'],
     ]);
     expect(
       links.map((a) => (a.parentElement as HTMLElement).style.getPropertyValue('--i')),
@@ -102,15 +102,15 @@ describe('staggered menu', () => {
   it('choosing a link closes it and goes to that page', async () => {
     await openApp();
     toggle().click();
-    const settings = [...panel().querySelectorAll<HTMLAnchorElement>('.site-nav__link')].find(
-      (a) => a.textContent === 'Settings',
+    const historyLink = [...panel().querySelectorAll<HTMLAnchorElement>('.site-nav__link')].find(
+      (a) => a.textContent === 'History',
     ) as HTMLAnchorElement;
-    settings.click();
+    historyLink.click();
     expect(toggle().getAttribute('aria-expanded')).toBe('false');
-    window.location.hash = '#/settings';
+    window.location.hash = '#/history';
     window.dispatchEvent(new HashChangeEvent('hashchange'));
     await settle();
-    expect(document.title).toContain('Settings');
+    expect(document.title).toContain('History');
   });
 
   it('a route change closes it', async () => {
@@ -122,15 +122,10 @@ describe('staggered menu', () => {
     expect(toggle().getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('keeps Calibrate, Talk, About, and GitHub as secondary links', async () => {
+  it('keeps GitHub as a secondary link', async () => {
     await openApp();
     const more = [...panel().querySelectorAll('.sm-more-link')].map((a) => a.getAttribute('href'));
-    expect(more).toEqual([
-      '#/calibrate',
-      '#/talk',
-      '#/about',
-      'https://github.com/Manthan-cpp/DitDah',
-    ]);
+    expect(more).toEqual(['https://github.com/Manthan-cpp/DitDah']);
     const gh = panel().querySelector('a[target="_blank"]');
     expect(gh?.getAttribute('rel')).toBe('noopener noreferrer');
     expect(gh?.textContent).toContain('opens in a new tab');

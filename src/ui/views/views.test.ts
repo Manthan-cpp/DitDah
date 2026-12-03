@@ -31,37 +31,11 @@ describe('view templates', () => {
     expect(html).not.toContain('Morse code, brought back');
   });
 
-  it('about names all prior art and the honest framing', () => {
-    const html = VIEWS.about.render();
-    for (const name of ['MIO', 'Samsung Good Vibes', 'Project-Morse', 'Arato', 'SpeakFaster']) {
-      expect(html).toContain(name);
-    }
-    expect(html).toContain('AI-assisted texting rate, not real-time');
-  });
-
-  it('calibration offers a skip action that names the default timing', () => {
-    expect(VIEWS.calibrate.render()).toMatch(/Skip calibration \(use default timing\)/);
-  });
-
-  it('settings covers every planned group', () => {
-    const html = VIEWS.settings.render();
-    for (const g of ['Input mode', 'Timing and haptics', 'Speech', 'Phrase prediction', 'Motion']) {
-      expect(html).toContain(g);
-    }
-  });
-
-  it('calibration has a skip button, a card stage, and a keys slot', () => {
-    const html = VIEWS.calibrate.render();
-    expect(html).toContain('data-action="skip"');
-    expect(html).toContain('data-part="stage"');
-    expect(html).toContain('data-slot="keys"');
-    expect(VIEWS.calibrate.mount).toBeTypeOf('function');
-  });
-
-  it('talk provides slots for the readout, debug panel, and keys', () => {
-    const html = VIEWS.talk.render();
-    for (const s of ['readout', 'debug', 'keys']) expect(html).toContain(`data-slot="${s}"`);
-    expect(VIEWS.talk.mount).toBeTypeOf('function');
+  it('history provides a clear history button and transcript slot', () => {
+    const html = VIEWS.history.render();
+    expect(html).toContain('data-action="clear-history"');
+    expect(html).toContain('data-slot="transcript"');
+    expect(VIEWS.history.mount).toBeTypeOf('function');
   });
 
   it('transmit renders the A-Z and 1-9 Morse vocabulary alongside the tapping workspace', () => {
