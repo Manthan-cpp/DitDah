@@ -297,8 +297,8 @@ describe('Transmit and Receive', () => {
     const order = reachable(document);
     const keys = order.filter((e) => e.classList.contains('morse-key'));
     expect(keys.map((k) => accessibleName(k))).toEqual([
-      expect.stringContaining('DOT'),
-      expect.stringContaining('DASH'),
+      expect.stringContaining('Dit'),
+      expect.stringContaining('Dah'),
     ]);
     for (const e of order) expect(accessibleName(e).length, e.outerHTML).toBeGreaterThan(0);
   });

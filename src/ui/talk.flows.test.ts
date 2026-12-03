@@ -445,18 +445,19 @@ describe('Transmit and Receive tabs', () => {
   const send = (): void =>
     (document.querySelector('.view--receive .reply') as HTMLFormElement).requestSubmit();
 
-  it('Transmit decodes taps into words, speaks them, and shows them in the banner', async () => {
+  it('Transmit decodes taps into words, speaks them, and shows them in the captions', async () => {
     const { f, session, inputBus } = await open('/#/transmit');
     expect(document.querySelectorAll('.view--transmit .morse-key')).toHaveLength(2);
     expect(document.querySelector('.view--transmit [data-slot="readout"]')?.children.length).toBe(
       1,
     );
+    expect(document.querySelector('.view--transmit [data-slot="banner"]')).toBeNull();
+    expect(document.querySelector('.view--transmit [data-slot="transcript"]')).toBeNull();
     tapPhrase(inputBus, 'I NEED WATER', f.clock);
     await settle();
     expect(session.getState().draft.words.map((w) => w.text)).toEqual(['I', 'NEED', 'WATER']);
     expect(f.spoken.map((s) => s.text)).toEqual(['I', 'NEED', 'WATER']);
     expect(text('.view--transmit [data-slot="draft"] .draft__words')).toBe('I NEED WATER');
-    expect(text('.view--transmit [data-slot="banner"] .spoken__text')).toBe('I NEED WATER');
   });
 
   it('Transmit has no reply box and does not vibrate; Receive has no keys and does not speak', async () => {
@@ -526,9 +527,7 @@ describe('Transmit and Receive tabs', () => {
     type('OK');
     send();
     await go('#/transmit');
-    expect(text('.view--transmit [data-slot="transcript"] .message--partner .message__text')).toBe(
-      'OK',
-    );
+    expect(document.querySelector('.view--transmit [data-slot="transcript"]')).toBeNull();
     expect(session.getState().turns.map((t) => [t.role, t.text])).toEqual([
       ['sender', 'YES PLEASE'],
       ['partner', 'OK'],
@@ -550,9 +549,7 @@ describe('Transmit and Receive tabs', () => {
     await settle();
     expect(there.getState().draft.words.map((w) => w.text)).toEqual(['I', 'NEED', 'WATER']);
     there.dispatch({ type: 'turn/commit', turn: there.makeTurn('partner', 'COMING') });
-    expect(text('.view--transmit [data-slot="transcript"] .message--partner .message__text')).toBe(
-      'COMING',
-    );
+    expect(here.getState().turns.map((t) => [t.role, t.text])).toEqual([['partner', 'COMING']]);
   });
 
   it('Transmit carries the demo tools with ?demo and the raw event panel with ?debug', async () => {

@@ -39,29 +39,31 @@ describe('Home hero layout', () => {
     expect(ruleBody(shell(), '.hero')).toMatch(/min-height:\s*100dvh/);
   });
 
-  it('stacks backdrop < shards < copy, and only the copy takes input', () => {
+  it('stacks backdrop < fibers < copy, and only the copy takes input', () => {
     expect(zIndex('.hero__backdrop')).toBeLessThan(zIndex('.hero__stage'));
     expect(zIndex('.hero__stage')).toBeLessThan(zIndex('.hero__content'));
     expect(ruleBody(shell(), '.hero__stage')).toMatch(/pointer-events:\s*none/);
-    expect(ruleBody(css('aero-shards.css'), '.aero-shards-canvas')).toMatch(
+    expect(ruleBody(css('ghost-fibers.css'), '.ghost-fibers-canvas')).toMatch(
       /pointer-events:\s*none/,
     );
   });
 
-  it('keeps the shard stage a full-size absolute layer after .aero-shards is added', () => {
-    // aero-shards.css loads later and sets position: relative on .aero-shards, which once
-    // collapsed the stage (and the WebGPU canvas) to 0 px. Two classes must outrank it.
+  it('keeps the fiber stage a full-size absolute layer that the fibers container fills', () => {
+    // ghost-fibers.css loads later and sets position: relative on .ghost-fibers-container. The
+    // container is mounted inside the stage, so the stage must stay a full-size absolute layer
+    // (a collapsed stage once shrank the hero canvas to 0 px) and the container fills it.
     const stage = ruleBody(shell(), '.hero > .hero__stage') ?? '';
     expect(stage).toMatch(/position:\s*absolute/);
     expect(stage).toMatch(/inset:\s*0/);
     expect(stage).toMatch(/width:\s*100%/);
     expect(stage).toMatch(/height:\s*100%/);
-    const classes = (sel: string): number => (sel.match(/\.[\w-]+/g) ?? []).length;
-    expect(ruleBody(css('aero-shards.css'), '.aero-shards')).toMatch(/position:\s*relative/);
-    expect(classes('.hero > .hero__stage')).toBeGreaterThan(classes('.aero-shards'));
+    const container = ruleBody(css('ghost-fibers.css'), '.ghost-fibers-container') ?? '';
+    expect(container).toMatch(/position:\s*relative/);
+    expect(container).toMatch(/width:\s*100%/);
+    expect(container).toMatch(/height:\s*100%/);
   });
 
-  it('has no scrim or dark overlay over the shards', () => {
+  it('has no scrim or dark overlay over the fibers', () => {
     expect(shell()).not.toMatch(/\.hero__scrim|\.hero__content::before|--hero-scrim/);
   });
 
@@ -92,7 +94,7 @@ describe('Home hero layout', () => {
     expect(ruleBody(shell(), '.hero__content')).toMatch(/var\(--page-edge-left\);/);
   });
 
-  it('makes Receive a glass button: nearly clear, blurring the shards behind it', () => {
+  it('makes Receive a glass button: nearly clear, blurring the fibers behind it', () => {
     const glass = ruleBody(shell(), '.hero .cta-row .btn--secondary') ?? '';
     expect(glass).toMatch(/backdrop-filter:\s*blur\(14px\) saturate\(140%\)/);
     expect(glass).toMatch(/-webkit-backdrop-filter:\s*blur\(14px\) saturate\(140%\)/);

@@ -63,4 +63,14 @@ describe('view templates', () => {
     for (const s of ['readout', 'debug', 'keys']) expect(html).toContain(`data-slot="${s}"`);
     expect(VIEWS.talk.mount).toBeTypeOf('function');
   });
+
+  it('transmit renders the A-Z and 1-9 Morse vocabulary alongside the tapping workspace', () => {
+    const html = VIEWS.transmit.render();
+    expect(html).toContain('Vocabulary (A–Z, 1–9)');
+    for (const ch of [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), ...'123456789'.split('')]) {
+      expect(html).toContain(`<span class="vocab-item__char">${ch}</span>`);
+    }
+    expect(html).toContain('aria-label="A: dit dah"');
+    expect(html).toContain('aria-label="9: dah dah dah dah dit"');
+  });
 });
