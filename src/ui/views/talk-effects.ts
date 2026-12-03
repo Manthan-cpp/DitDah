@@ -2,33 +2,112 @@ import type { VibrationPlayer } from '../../adapters/haptics';
 import type { SessionStore } from '../../adapters/storage/session-store';
 import type { SpeechQueue } from '../../adapters/tts/speech-queue';
 import { chunkReply } from '../../core/haptics/schedule';
+import type { DraftWord } from '../../core/session/state';
 
 /**
  * What a conversation change does in the world. Both effects react to the session store, so they
  * behave the same whether the change came from this page or from the other tab.
  */
 
-/** Speech: decoded words as they arrive, or a whole message the sender confirmed. */
+export interface SpeechEffectOptions {
+  /** Wait this many ms after the last tap/word before speaking accumulated draft words. */
+  readonly speakDelayMs?: number;
+  /** Called right after a delayed sentence is spoken aloud. */
+  readonly onSpoken?: (text: string) => void;
+}
+
+/** Speech: decoded words as they arrive (optionally debounced), or a confirmed message. */
 export function bindSpeechEffects(
   session: SessionStore,
   speech: SpeechQueue,
   /** True while audio must stay silent (the blindfold test on the tapping device). */
   muted: () => boolean = () => false,
+  options: SpeechEffectOptions = {},
 ): () => void {
+  const delayMs = options.speakDelayMs ?? 0;
+  let pending: DraftWord[] = [];
+  let timer: ReturnType<typeof setTimeout> | null = null;
+
+  const clearTimer = (): void => {
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  };
+
+  const clearPending = (): void => {
+    clearTimer();
+    pending = [];
+  };
+
+  const flushPending = (): void => {
+    clearTimer();
+    if (!pending.length || muted()) {
+      pending = [];
+      return;
+    }
+    const text = pending
+      .map((w) => w.text)
+      .join(' ')
+      .trim();
+    const lowConfidence = pending.length === 1 ? pending[0]?.lowConfidence : false;
+    pending = [];
+    if (text) {
+      speech.speakWord(text, { lowConfidence });
+      options.onSpoken?.(text);
+    }
+  };
+
+  const scheduleFlush = (): void => {
+    clearTimer();
+    if (!pending.length) return;
+    timer = setTimeout(flushPending, delayMs);
+  };
+
   speech.setRate(session.getState().prefs.speechRate);
-  return session.subscribe((state, action) => {
+  const off = session.subscribe((state, action) => {
     speech.setRate(state.prefs.speechRate);
-    if (action.type === 'session/reset' || (action.type === 'demo/set' && muted())) {
-      speech.cancel();
+    if (
+      action.type === 'session/reset' ||
+      action.type === 'draft/clear' ||
+      (action.type === 'demo/set' && muted())
+    ) {
+      clearPending();
+      if (action.type !== 'draft/clear') speech.cancel();
       return;
     }
     if (muted()) return;
+
+    if (delayMs > 0) {
+      if (action.type === 'draft/tap') {
+        if (pending.length) scheduleFlush();
+      } else if (action.type === 'draft/words' && state.prefs.speakIncrementally) {
+        pending.push(...action.words);
+        scheduleFlush();
+      } else if (action.type === 'draft/set' && state.prefs.speakIncrementally) {
+        // Auto-sentence updated the draft; speak the reconstructed sentence once the pause completes.
+        if (pending.length || timer !== null) {
+          pending = [...action.words];
+          scheduleFlush();
+        }
+      } else if (action.type === 'turn/commit' && action.turn.role === 'sender') {
+        clearPending();
+        if (action.speak) speech.speakWord(action.turn.text);
+      }
+      return;
+    }
+
     if (action.type === 'draft/words' && state.prefs.speakIncrementally) {
       for (const w of action.words) speech.speakWord(w.text, { lowConfidence: w.lowConfidence });
     } else if (action.type === 'turn/commit' && action.turn.role === 'sender' && action.speak) {
       speech.speakWord(action.turn.text);
     }
   });
+
+  return () => {
+    clearPending();
+    off();
+  };
 }
 
 export interface ReplyPlayback {

@@ -10,10 +10,11 @@ export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 export const MAX_SUGGESTIONS = 3;
 
 export const SYSTEM_PROMPT = [
-  'You help a person who communicates by tapping Morse code, one letter at a time. Typing is slow and tiring, so they type only the first letters of what they want to say.',
-  'You receive the recent conversation and the letters typed so far. The letters may be the first letters of each word, the start of a word, or a full phrase, and they may contain mistakes.',
-  'Reply with one to three short, natural phrases the person most plausibly means, most likely first. Each is at most 12 words, in the first person, and fits the conversation.',
-  'Use only letters, digits, spaces, and basic punctuation. Do not explain. Do not invent medical, financial, or personal details that the conversation does not support. If the letters are too unclear, return fewer phrases instead of guessing.',
+  'You reconstruct clear, accurate English sentences for a patient communicating via Morse code, one tap at a time.',
+  'Because the person may be in pain or have severe motor impairment, their decoded input often contains typos, wrong or dropped letters, jumbled word order, abbreviations, or fragmented gibberish.',
+  'Always use the recent conversation history as primary context to fill in missing words, resolve ambiguous or jumbled letters, and understand what they are replying to.',
+  'Reply with one to three natural, complete first-person sentences or phrases the person most plausibly means, with the most accurate reconstruction first (at most 16 words each).',
+  'Use only letters, digits, spaces, and basic punctuation. Do not explain. Do not invent unsupported medical, financial, or personal facts; if the input is truly empty or unintelligible even with context, return fewer options.',
 ].join(' ');
 
 export interface GeminiRequest {

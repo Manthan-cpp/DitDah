@@ -137,6 +137,7 @@ export interface TappingSlots {
   readonly debug: HTMLElement;
   readonly keys: HTMLElement;
   readonly keyLabels?: { dot: string; dash: string };
+  readonly autoSentence?: boolean;
 }
 
 /**
@@ -173,6 +174,11 @@ export function mountTappingPart(kit: ConversationKit, slots: TappingSlots): voi
   // (possibly reset) profile.
   kit.own(
     session.subscribe((_state, action) => {
+      if (action.type === 'turn/commit' && action.clearDraft) {
+        predictor.request(null);
+        stream.reset();
+        return;
+      }
       if (action.type !== 'session/reset') return;
       predictor.request(null);
       stream = makeStream();
@@ -181,16 +187,25 @@ export function mountTappingPart(kit: ConversationKit, slots: TappingSlots): voi
     }),
   );
 
+  let applyingAutoSentence = false;
   const addWords = (words: DecodedWord[]): void => {
     if (!words.length) return;
     session.dispatch({ type: 'draft/words', words });
     const last = words[words.length - 1];
     if (last) telemetry.update({ lastWord: last.text, lastConfidence: last.confidence });
     saveUnit();
+    if (slots.autoSentence) suggest();
   };
   const suggest = (): void => {
-    if (!session.getState().prefs.predictionEnabled) return;
-    predictor.request(buildPredictionInput(stream.peek(), session.getState().turns));
+    if (!slots.autoSentence && !session.getState().prefs.predictionEnabled) return;
+    const draftText = session
+      .getState()
+      .draft.words.map((w) => w.text)
+      .join(' ')
+      .trim();
+    const peekText = stream.peek().trim();
+    const utterance = slots.autoSentence ? draftText || peekText : peekText;
+    predictor.request(buildPredictionInput(utterance, session.getState().turns));
   };
   const finishMessage = (): void => {
     addWords(timed(() => stream.finish()));
@@ -246,12 +261,29 @@ export function mountTappingPart(kit: ConversationKit, slots: TappingSlots): voi
   kit.own(
     mountSuggestionStrip(slots.suggestions, { session, predictor, onAccept: acceptSuggestion }),
   );
-  // Learned availability of the language model, for the connectivity slice.
+  // Learned availability of the language model, for the connectivity slice, plus auto-sentences.
   kit.own(
     predictor.subscribe((s) => {
-      if (s.kind === 'ready')
+      if (s.kind === 'ready') {
         session.dispatch({ type: 'connectivity/set', patch: { llmAvailable: true } });
-      else if (s.kind === 'unavailable') {
+        if (slots.autoSentence && !applyingAutoSentence) {
+          const sentence = s.suggestions[0]?.trim();
+          const current = session.getState().draft.words;
+          if (sentence && current.length > 0) {
+            const currentText = current.map((w) => w.text).join(' ');
+            if (sentence !== currentText) {
+              applyingAutoSentence = true;
+              session.dispatch({
+                type: 'draft/set',
+                words: sentence
+                  .split(/\s+/)
+                  .map((text) => ({ text, confidence: 1, lowConfidence: false })),
+              });
+              applyingAutoSentence = false;
+            }
+          }
+        }
+      } else if (s.kind === 'unavailable') {
         session.dispatch({ type: 'connectivity/set', patch: { llmAvailable: false } });
       }
     }),
