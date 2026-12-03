@@ -14,6 +14,8 @@ export interface SpeechEffectOptions {
   readonly speakDelayMs?: number;
   /** Called right after a delayed sentence is spoken aloud. */
   readonly onSpoken?: (text: string) => void;
+  /** Optional check: if true when the 3s timer fires, wait briefly for auto-sentence to finish. */
+  readonly isResolving?: () => boolean;
 }
 
 /** Speech: decoded words as they arrive (optionally debounced), or a confirmed message. */
@@ -27,6 +29,7 @@ export function bindSpeechEffects(
   const delayMs = options.speakDelayMs ?? 0;
   let pending: DraftWord[] = [];
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let waitWaitedMs = 0;
 
   const clearTimer = (): void => {
     if (timer !== null) {
@@ -38,14 +41,22 @@ export function bindSpeechEffects(
   const clearPending = (): void => {
     clearTimer();
     pending = [];
+    waitWaitedMs = 0;
   };
 
   const flushPending = (): void => {
     clearTimer();
     if (!pending.length || muted()) {
       pending = [];
+      waitWaitedMs = 0;
       return;
     }
+    if (options.isResolving?.() && waitWaitedMs < 5500) {
+      waitWaitedMs += 200;
+      timer = setTimeout(flushPending, 200);
+      return;
+    }
+    waitWaitedMs = 0;
     const text = pending
       .map((w) => w.text)
       .join(' ')
@@ -60,6 +71,7 @@ export function bindSpeechEffects(
 
   const scheduleFlush = (): void => {
     clearTimer();
+    waitWaitedMs = 0;
     if (!pending.length) return;
     timer = setTimeout(flushPending, delayMs);
   };
