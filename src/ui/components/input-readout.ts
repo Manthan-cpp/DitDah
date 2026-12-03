@@ -26,6 +26,7 @@ export interface InputReadoutOptions {
 export interface InputReadout {
   pressStarted(now: number): void;
   pressCancelled(now: number): void;
+  setUnitMs(unitMs: number): void;
   unmount(): void;
 }
 
@@ -155,6 +156,9 @@ export function mountInputReadout(
     pressCancelled(t) {
       applyCommits(tracker.pressCancelled(t));
       refresh(t);
+    },
+    setUnitMs(nextUnitMs) {
+      if (tracker.setUnitMs(nextUnitMs)) render(tracker.advance(now()));
     },
     unmount() {
       unsubscribe();

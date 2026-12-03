@@ -138,13 +138,25 @@ export interface TappingSlots {
   readonly keys: HTMLElement;
   readonly keyLabels?: { dot: string; dash: string };
   readonly autoSentence?: boolean;
+  readonly paceControl?: boolean;
 }
+
+const PACE_PRESETS = [
+  { label: 'Very slow', unitMs: 600 },
+  { label: 'Slow', unitMs: 400 },
+  { label: 'Average', unitMs: 250 },
+  { label: 'Fast', unitMs: 150 },
+  { label: 'Very fast', unitMs: 110 },
+] as const;
 
 /**
  * Tapping and decoding: keys -> app input bus -> streaming decoder -> draft, with optional phrase
  * suggestions. Timing stays here; only decoded text and turns reach the predictor (Law 1).
  */
-export function mountTappingPart(kit: ConversationKit, slots: TappingSlots): void {
+export function mountTappingPart(
+  kit: ConversationKit,
+  slots: TappingSlots,
+): { isResolving: () => boolean } {
   const { session, services, telemetry, ctx, win } = kit;
   const makeStream = () =>
     createStreamingDecoder({
@@ -302,6 +314,37 @@ export function mountTappingPart(kit: ConversationKit, slots: TappingSlots): voi
     },
   });
   kit.own(() => readout.unmount());
+  if (slots.paceControl) {
+    const doc = slots.readout.ownerDocument;
+    const bar = doc.createElement('div');
+    bar.className = 'pace-bar';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'Letter and word timing');
+    const syncButtons = (activeMs: number): void => {
+      for (const btn of bar.querySelectorAll<HTMLButtonElement>('[data-pace-ms]')) {
+        const ms = Number(btn.dataset.paceMs);
+        btn.setAttribute('aria-pressed', String(ms === activeMs));
+      }
+    };
+    for (const preset of PACE_PRESETS) {
+      const btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn--ghost pace-btn';
+      btn.dataset.paceMs = String(preset.unitMs);
+      btn.textContent = preset.label;
+      btn.addEventListener('click', () => {
+        session.dispatch({ type: 'profile/set', patch: { unitMs: preset.unitMs } });
+        readout.setUnitMs(preset.unitMs);
+        if (!stream.peek()) stream = makeStream();
+        telemetry.update({ unitMs: preset.unitMs });
+        syncButtons(preset.unitMs);
+      });
+      bar.append(btn);
+    }
+    syncButtons(session.getState().profile.unitMs);
+    slots.readout.append(bar);
+    kit.own(() => bar.remove());
+  }
   kit.own(
     ctx.inputBus.subscribe((event) => {
       session.dispatch({ type: 'draft/tap' });
@@ -327,6 +370,10 @@ export function mountTappingPart(kit: ConversationKit, slots: TappingSlots): voi
       },
     }),
   );
+
+  return {
+    isResolving: () => predictor.state.kind === 'loading',
+  };
 }
 
 /**
