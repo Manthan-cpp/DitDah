@@ -15,11 +15,7 @@ import { motionReduced, watchReducedMotion } from './reduced';
  *   the Morse keys and the reply box must never lag behind a finger or a switch.
  * Lenis smooths wheel scrolling only; touch, keyboard, and focus scrolling stay native.
  */
-export const NATIVE_SCROLL_ROUTES: ReadonlySet<RouteId> = new Set<RouteId>([
-  'transmit',
-  'receive',
-  'talk',
-]);
+export const NATIVE_SCROLL_ROUTES: ReadonlySet<RouteId> = new Set<RouteId>(['transmit', 'receive']);
 
 export interface SmoothScroll {
   /** The route changed: turn smoothing on or off for it. */

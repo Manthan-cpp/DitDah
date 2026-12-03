@@ -929,8 +929,7 @@
   }
 
   .convo--receive > .convo__title,
-  .convo--receive > .convo__lede,
-  .convo--receive > .convo__section:last-child {
+  .convo--receive > .convo__lede {
     grid-column: 1 / -1;
   }
 }

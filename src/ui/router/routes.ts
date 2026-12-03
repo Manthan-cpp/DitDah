@@ -1,18 +1,11 @@
 /**
  * Route table and hash resolution. Pure: no DOM access, so it is unit-tested in Node.
  *
- * Routing mechanism: hash-based (`#/talk`). It works on any static host and under a service
+ * Routing mechanism: hash-based (`#/transmit`). It works on any static host and under a service
  * worker with no server rewrites, and a reload always lands on the same view.
  */
 
-export type RouteId =
-  | 'landing'
-  | 'calibrate'
-  | 'transmit'
-  | 'receive'
-  | 'talk'
-  | 'settings'
-  | 'about';
+export type RouteId = 'landing' | 'transmit' | 'receive' | 'history';
 
 export interface RouteDef {
   readonly id: RouteId;
@@ -25,7 +18,6 @@ export interface RouteDef {
 
 export const ROUTES: Readonly<Record<RouteId, RouteDef>> = {
   landing: { id: 'landing', path: '/', title: 'Home', navLabel: 'Home' },
-  calibrate: { id: 'calibrate', path: '/calibrate', title: 'Calibration', navLabel: 'Calibrate' },
   transmit: {
     id: 'transmit',
     path: '/transmit',
@@ -38,28 +30,19 @@ export const ROUTES: Readonly<Record<RouteId, RouteDef>> = {
     title: 'Receive (English → Morse)',
     navLabel: 'Receive',
   },
-  /** Both directions on one screen, and the two-device demo (`?role=sender` / `?role=partner`). */
-  talk: { id: 'talk', path: '/talk', title: 'Talk', navLabel: 'Talk' },
-  settings: { id: 'settings', path: '/settings', title: 'Settings', navLabel: 'Settings' },
-  about: { id: 'about', path: '/about', title: 'About & accessibility', navLabel: 'About' },
+  history: {
+    id: 'history',
+    path: '/history',
+    title: 'History',
+    navLabel: 'History',
+  },
 };
 
-/** Every route, in a stable order. All of them resolve, whether or not they appear in the nav. */
-export const ROUTE_ORDER: readonly RouteId[] = [
-  'landing',
-  'calibrate',
-  'transmit',
-  'receive',
-  'talk',
-  'settings',
-  'about',
-];
+/** Every route, in a stable order. */
+export const ROUTE_ORDER: readonly RouteId[] = ['landing', 'transmit', 'receive', 'history'];
 
-/**
- * Routes shown in the header nav. Calibration and About are reached from links on Home and
- * Settings, and the combined Talk screen from Home, so the header stays short on a phone.
- */
-export const NAV_ORDER: readonly RouteId[] = ['landing', 'transmit', 'receive', 'settings'];
+/** Routes shown in the header menu. */
+export const NAV_ORDER: readonly RouteId[] = ['landing', 'transmit', 'receive', 'history'];
 
 export const APP_NAME = 'DitDah';
 
@@ -78,30 +61,39 @@ export type Resolution =
   | { kind: 'route'; id: RouteId; canonical: string; normalized: boolean }
   /** A `#/…` path that matches no route. The app shows Home and says so. */
   | { kind: 'not-found'; id: 'landing'; canonical: string; requested: string }
-  /** An in-page anchor such as `#main`; not a route. */
+  /** An in-page fragment (`#main`, `#cards-h`) rather than a route. */
   | { kind: 'anchor' };
 
-const BY_PATH: ReadonlyMap<string, RouteId> = new Map(
-  ROUTE_ORDER.map((id) => [ROUTES[id].path, id] as const),
+const PATH_TO_ID: ReadonlyMap<string, RouteId> = new Map(
+  ROUTE_ORDER.map((id) => [ROUTES[id].path, id]),
 );
 
 /**
- * Resolve `location.hash` to a route. Tolerates case differences, trailing or repeated
- * slashes, and query strings (`#/TALK/?x=1` resolves to `talk`, canonical `#/talk`).
+ * Turn any `location.hash` value into a route decision. Normalization:
+ * - empty or `#` -> `#/`
+ * - collapse repeated slashes and strip a trailing slash (except on `/`), case-insensitively
+ * - preserve a `?query` suffix (`#/transmit?demo=1`)
+ * - fragments without a leading `/` are treated as in-page anchors so skip links still work.
  */
-export function resolveHash(hash: string): Resolution {
-  if (hash === '' || hash === '#') {
-    return { kind: 'route', id: 'landing', canonical: routeHash('landing'), normalized: true };
+export function resolveHash(rawHash: string): Resolution {
+  if (!rawHash || rawHash === '#') {
+    return { kind: 'route', id: 'landing', canonical: '#/', normalized: true };
   }
-  if (!hash.startsWith('#/')) return { kind: 'anchor' };
+  const body = rawHash.startsWith('#') ? rawHash.slice(1) : rawHash;
+  if (!body.startsWith('/')) {
+    return { kind: 'anchor' };
+  }
+  const qIndex = body.indexOf('?');
+  const rawPath = qIndex === -1 ? body : body.slice(0, qIndex);
+  const query = qIndex === -1 ? '' : body.slice(qIndex);
 
-  const requested = hash.slice(1);
-  const pathPart = requested.split(/[?#]/)[0] ?? '';
-  const path = `/${pathPart.toLowerCase().split('/').filter(Boolean).join('/')}`;
-  const id = BY_PATH.get(path);
+  const collapsed = rawPath.replace(/\/+/g, '/').toLowerCase();
+  const trimmed =
+    collapsed.length > 1 && collapsed.endsWith('/') ? collapsed.slice(0, -1) : collapsed;
+  const id = PATH_TO_ID.get(trimmed);
   if (!id) {
-    return { kind: 'not-found', id: 'landing', canonical: routeHash('landing'), requested };
+    return { kind: 'not-found', id: 'landing', canonical: '#/', requested: rawPath };
   }
-  const canonical = routeHash(id);
-  return { kind: 'route', id, canonical, normalized: canonical !== hash };
+  const canonical = `#${ROUTES[id].path}${query}`;
+  return { kind: 'route', id, canonical, normalized: canonical !== rawHash };
 }

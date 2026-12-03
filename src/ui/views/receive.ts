@@ -1,10 +1,5 @@
-import {
-  createConversationKit,
-  mountConversationTranscript,
-  mountPartnerDraft,
-  mountReplyPart,
-  mountVibrationPart,
-} from './conversation';
+import { mountGalaxyBackdrop } from '../components/galaxy-backdrop';
+import { createConversationKit, mountReplyPart, mountVibrationPart } from './conversation';
 import type { MountContext } from './types';
 
 export const receiveView = (): string => `
@@ -21,11 +16,6 @@ export const receiveView = (): string => `
       <h2 class="convo__subtitle" id="receive-play-title">Vibration</h2>
       <div data-slot="haptics"></div>
     </section>
-    <section class="convo__section" aria-labelledby="receive-history-title">
-      <h2 class="convo__subtitle" id="receive-history-title">Conversation</h2>
-      <div data-slot="draft"></div>
-      <div data-slot="transcript"></div>
-    </section>
   </div>
 `;
 
@@ -35,15 +25,8 @@ export const receiveView = (): string => `
  */
 export function mountReceive(root: HTMLElement, ctx: MountContext): () => void {
   const kit = createConversationKit(root, ctx);
+  kit.own(mountGalaxyBackdrop(root));
   mountReplyPart(kit, kit.slot('reply'), kit.slot('preview'));
   mountVibrationPart(kit, kit.slot('haptics'));
-  mountPartnerDraft(kit, kit.slot('draft'));
-  mountConversationTranscript(kit, kit.slot('transcript'), {
-    live: true,
-    senderLabel: 'Tapped',
-    partnerLabel: 'Reply',
-    emptyTitle: 'No messages yet',
-    emptyBody: 'Tapped messages from Transmit and replies sent here appear in one conversation.',
-  });
   return () => kit.cleanup();
 }
