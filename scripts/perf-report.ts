@@ -9,7 +9,12 @@ import { gzipSync } from 'node:zlib';
 import { createStreamingDecoder, DEFAULT_LM, warmUpDecoder } from '../src/core/decoder';
 import { runEvaluation } from '../src/core/eval';
 import { PRESET_NAMES, PRESETS, simulate } from '../src/core/sim';
-import { isOnDemand } from '../src/sw/precache';
+import { isOnDemand, ON_DEMAND_CHUNKS } from '../src/sw/precache';
+
+const ON_DEMAND_LABELS: Record<(typeof ON_DEMAND_CHUNKS)[number], string> = {
+  'ghost-fibers': 'WebGL2 Home hero',
+  'color-bends': 'WebGL Home backdrop',
+};
 
 const corpus = JSON.parse(readFileSync('src/core/eval/aac-corpus.json', 'utf8')) as {
   phrases: string[];
@@ -71,9 +76,9 @@ try {
     const lazy = isOnDemand(`assets/${name}`);
     if (lazy) onDemand += gz;
     else if (name.endsWith('.js') || name.endsWith('.css')) total += gz;
-    rows.push(
-      `| assets/${name}${lazy ? ' (on demand: WebGPU Home hero)' : ''} | ${(gz / 1024).toFixed(2)} KB |`,
-    );
+    const chunk = lazy ? ON_DEMAND_CHUNKS.find((c) => name.startsWith(`${c}-`)) : undefined;
+    const label = chunk ? ` (on demand: ${ON_DEMAND_LABELS[chunk]})` : '';
+    rows.push(`| assets/${name}${label} | ${(gz / 1024).toFixed(2)} KB |`);
   }
   const html = gzipSync(readFileSync('dist/index.html')).length;
   total += html;
@@ -83,7 +88,7 @@ try {
     '|---|---:|',
     ...rows,
     `| **Initial load: JS + CSS + HTML** | **${(total / 1024).toFixed(2)} KB** (budget 150 KB) |`,
-    `| On demand, only on Home with WebGPU and motion allowed | ${(onDemand / 1024).toFixed(2)} KB (not precached) |`,
+    `| On demand, only on Home with WebGL and motion allowed | ${(onDemand / 1024).toFixed(2)} KB (not precached) |`,
   ].join('\n');
 } catch {
   // keep the placeholder

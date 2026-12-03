@@ -20,18 +20,69 @@ const FILES = [
 ];
 
 describe('precache list', () => {
-  it('leaves the on-demand WebGPU hero chunk out, and nothing else', () => {
-    expect(isOnDemand('assets/aero-shards-C7F8kAYw.js')).toBe(true);
-    expect(isOnDemand('assets/aero-shards-D5wemkUM.css')).toBe(true);
+  it('leaves the on-demand WebGL2 hero chunk out, and nothing else', () => {
+    expect(isOnDemand('assets/ghost-fibers-C7F8kAYw.js')).toBe(true);
+    expect(isOnDemand('assets/ghost-fibers-D5wemkUM.css')).toBe(true);
     expect(isOnDemand('assets/index-DdyB7Jqc.js')).toBe(false);
     expect(
       precacheUrls([
         'index.html',
         'assets/index-a1.js',
-        'assets/aero-shards-b2.js',
-        'assets/aero-shards-c3.css',
+        'assets/ghost-fibers-b2.js',
+        'assets/ghost-fibers-c3.css',
       ]),
     ).toEqual(['/', '/assets/index-a1.js']);
+  });
+
+  // Feature: ghost-fibers-hero, Property 2: Only the GhostFibers chunk is on demand
+  // **Validates: Requirements 3.2**
+  it(`Property 2: only the GhostFibers chunk is on demand (seed ${SEED})`, () => {
+    const hash = fc.stringMatching(/^[\w-]{1,12}$/);
+    const other = fc
+      .stringMatching(/^[a-z][a-z0-9]{0,10}(-[a-z0-9]{1,8})?$/)
+      .filter(
+        (p) => !['ghost-fibers', 'color-bends'].some((c) => p === c || p.startsWith(`${c}-`)),
+      );
+    fc.assert(
+      fc.property(hash, other, (h, prefix) => {
+        const js = `assets/ghost-fibers-${h}.js`;
+        const css = `assets/ghost-fibers-${h}.css`;
+        const kept = `assets/${prefix}-${h}.js`;
+        expect(isOnDemand(js)).toBe(true);
+        expect(isOnDemand(css)).toBe(true);
+        expect(isOnDemand(kept)).toBe(false);
+        const urls = precacheUrls(['index.html', js, css, kept]);
+        expect(urls).not.toContain(`/${js}`);
+        expect(urls).not.toContain(`/${css}`);
+        expect(urls).toContain(`/${kept}`);
+      }),
+      { seed: SEED, numRuns: 100 },
+    );
+  });
+
+  // Feature: color-bends-background, Property 1: On-demand chunks never precached
+  // **Validates: Requirements 2.4**
+  it(`Property 1: GhostFibers and ColorBends chunks are never precached (seed ${SEED})`, () => {
+    const hash = fc.stringMatching(/^[\w-]{1,12}$/);
+    const chunk = fc.constantFrom('ghost-fibers', 'color-bends');
+    const ext = fc.constantFrom('js', 'css');
+    const other = fc
+      .stringMatching(/^[a-z][a-z0-9]{0,10}(-[a-z0-9]{1,8})?$/)
+      .filter(
+        (p) => !['ghost-fibers', 'color-bends'].some((c) => p === c || p.startsWith(`${c}-`)),
+      );
+    fc.assert(
+      fc.property(chunk, hash, ext, other, (name, h, e, prefix) => {
+        const onDemand = `assets/${name}-${h}.${e}`;
+        const kept = `assets/${prefix}-${h}.${e}`;
+        expect(isOnDemand(onDemand)).toBe(true);
+        expect(isOnDemand(kept)).toBe(false);
+        const urls = precacheUrls(['index.html', onDemand, kept]);
+        expect(urls).not.toContain(`/${onDemand}`);
+        expect(urls).toEqual(['/', `/${kept}`]);
+      }),
+      { seed: SEED, numRuns: 100 },
+    );
   });
 
   it('maps built files to the URLs they are served at, page first', () => {
@@ -80,6 +131,40 @@ describe('precache list', () => {
         const urls = precacheUrls(paths);
         for (const u of urls) expect(u.startsWith('/sequence/')).toBe(false);
         expect(urls).toEqual(precacheUrls(paths.filter((p) => !isSequence(p))));
+      }),
+      { seed: SEED, numRuns: 100 },
+    );
+  });
+
+  it('leaves the Home history portrait (media/) out, without marking it on-demand', () => {
+    const files = [...FILES, 'media/samuel-morse.jpg', 'media\\other.png'];
+    expect(precacheUrls(files)).toEqual(precacheUrls(FILES));
+    expect(isOnDemand('media/samuel-morse.jpg')).toBe(false);
+    // Only a media/ directory counts: a file merely named like it stays in the list.
+    expect(precacheUrls(['index.html', 'assets/media-AAA.js'])).toContain('/assets/media-AAA.js');
+  });
+
+  // Feature: morse-history-reveal, Media paths never enter the precache list
+  // **Validates: Requirements 6.4**
+  it(`media paths never enter the list, other paths are unaffected (seed ${SEED})`, () => {
+    const segment = fc.constantFrom('assets', 'icons', 'media', 'sequence', 'api', 'x');
+    const file = fc.constantFrom(
+      'index.html',
+      'samuel-morse.jpg',
+      'media-AAA.js',
+      'a.css',
+      'sw.js',
+      'b.js.map',
+    );
+    const path = fc
+      .tuple(fc.array(segment, { maxLength: 3 }), file, fc.boolean())
+      .map(([dirs, f, back]) => [...dirs, f].join(back ? '\\' : '/'));
+    const isMedia = (p: string) => /(^|\/)media\//.test(p.replace(/\\/g, '/'));
+    fc.assert(
+      fc.property(fc.array(path, { maxLength: 20 }), (paths) => {
+        const urls = precacheUrls(paths);
+        for (const u of urls) expect(/(^|\/)media\//.test(u)).toBe(false);
+        expect(urls).toEqual(precacheUrls(paths.filter((p) => !isMedia(p))));
       }),
       { seed: SEED, numRuns: 100 },
     );

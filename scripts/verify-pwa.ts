@@ -5,7 +5,7 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { isOnDemand } from '../src/sw/precache';
+import { isOnDemand, ON_DEMAND_CHUNKS } from '../src/sw/precache';
 
 const dist = 'dist';
 const problems: string[] = [];
@@ -96,13 +96,24 @@ need(
   /counts:(JSON\.parse\(`)?\{"":\{/.test(entryJs),
   'the language model is not in the entry script',
 );
-// The WebGPU hero is code-split: its chunk exists, and the entry script carries none of vgpu.
+// The WebGL Home backdrops are code-split: each chunk exists, and the entry script carries none
+// of it. The on-demand rule itself is checked against the precache list above.
 const assets = readdirSync(join(dist, 'assets'));
-need(
-  assets.some((n) => /^aero-shards-.+\.js$/.test(n)),
-  'the on-demand WebGPU hero chunk is missing',
-);
-need(!/VGPU-|prepareShader/.test(entryJs), 'vgpu code leaked into the entry script');
+const hasChunk = (name: string): boolean =>
+  assets.some((n) => n.startsWith(`${name}-`) && n.endsWith('.js'));
+need(hasChunk('ghost-fibers'), 'the on-demand WebGL2 hero chunk is missing');
+need(!/ghost-fibers-canvas/.test(entryJs), 'GhostFibers code leaked into the entry script');
+// ColorBends is required once the entry script imports it (Home wires it in on demand).
+const colorBendsWired = /color-bends-[\w-]+\.js/.test(entryJs);
+need(!colorBendsWired || hasChunk('color-bends'), 'the on-demand ColorBends chunk is missing');
+need(!/uWarpStrength/.test(entryJs), 'ColorBends code leaked into the entry script');
+for (const name of ON_DEMAND_CHUNKS)
+  need(
+    assets
+      .filter((n) => n.startsWith(`${name}-`) && /\.(js|css)$/.test(n))
+      .every((n) => isOnDemand(`assets/${n}`)),
+    `a ${name} file is not treated as on demand`,
+  );
 need(existsSync(join(dist, '_headers')), '_headers missing from dist');
 
 if (problems.length) {
