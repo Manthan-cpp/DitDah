@@ -1,0 +1,153 @@
+/*
+ * Sequence captions (sequence-captions.ts) over Home's ScrollExpand stage. The overlay sits
+ * above the media and lets the pointer through. Opacity, visibility, the drift, and the word
+ * reveal are set by GSAP inline. Each text part has its own light scrim, so the frame still
+ * shows through and only the active caption's region darkens.
+ *
+ * Mobile first: caption 1 at the top, captions 2 and 3 at the bottom, caption 2's halves stacked.
+ * From 600px: caption 1 top-left, caption 2's halves mirrored left and right on one level,
+ * caption 3 left-middle.
+ */
+.seq-captions {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.seq-caption {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity, transform;
+}
+
+.seq-caption__part {
+  position: absolute;
+  left: var(--page-edge-left);
+  isolation: isolate;
+  max-width: min(22ch, calc(100% - var(--page-edge-left) - var(--page-edge-right)));
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-size: clamp(1.25rem, 1rem + 2vw, 1.6rem);
+  line-height: 1.25;
+  text-shadow: var(--hero-text-shadow);
+  text-wrap: balance;
+}
+
+.seq-caption__part::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--space-5)) calc(-1 * var(--space-6));
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--color-bg-base) 45%, transparent),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.seq-caption__text {
+  margin: 0;
+}
+
+.seq-caption__word {
+  display: inline-block;
+}
+
+/*
+ * Caption 1 spans the top of the screen from page edge to page edge. Its scrim is a
+ * full-width band from the top of the stage that fades downward, so the frame stays clear below.
+ */
+.seq-caption--1 .seq-caption__part {
+  top: calc(var(--header-height) + var(--space-3));
+  right: var(--page-edge-right);
+  max-width: none;
+  font-size: clamp(1.25rem, 1rem + 2vw, 1.6rem);
+  text-wrap: pretty;
+}
+
+.seq-caption--1 .seq-caption__part::before {
+  inset: calc(-1 * (var(--header-height) + var(--space-3))) calc(-1 * var(--page-edge-right))
+    calc(-1 * var(--space-7)) calc(-1 * var(--page-edge-left));
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--color-bg-base) 45%, transparent) 55%,
+    transparent
+  );
+}
+
+.seq-caption--2 {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: 0 var(--page-edge-right) calc(var(--space-7) + env(safe-area-inset-bottom))
+    var(--page-edge-left);
+}
+
+.seq-caption--2 .seq-caption__part {
+  position: relative;
+  left: auto;
+  width: min(17ch, 100%);
+}
+
+.seq-caption--2 .seq-caption__part--right {
+  align-self: flex-end;
+  text-align: right;
+}
+
+.seq-caption--3 .seq-caption__part {
+  bottom: calc(var(--space-7) + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 600px) {
+  .seq-caption__part {
+    font-size: clamp(1.5rem, 0.9rem + 1.6vw, 2.6rem);
+  }
+
+  .seq-caption--1 .seq-caption__part {
+    top: calc(var(--header-height) + var(--space-5));
+    font-size: clamp(1.5rem, 2.9vw, 3.4rem);
+  }
+
+  .seq-caption--1 .seq-caption__part::before {
+    top: calc(-1 * (var(--header-height) + var(--space-5)));
+  }
+
+  .seq-caption--2 {
+    display: block;
+    padding: 0;
+  }
+
+  /*
+   * Mirrored halves: same size, weight, width, and vertical level. The narrower measure plus
+   * balanced wrapping gives both halves two lines of similar length.
+   */
+  .seq-caption--2 .seq-caption__part {
+    position: absolute;
+    top: 62%;
+    width: min(17ch, 40%);
+  }
+
+  .seq-caption--2 .seq-caption__part--left {
+    left: var(--page-edge-left);
+    text-align: left;
+  }
+
+  .seq-caption--2 .seq-caption__part--right {
+    right: var(--page-edge-right);
+    left: auto;
+    text-align: right;
+  }
+
+  .seq-caption--3 .seq-caption__part {
+    top: 50%;
+    bottom: auto;
+    translate: 0 -50%;
+  }
+}
