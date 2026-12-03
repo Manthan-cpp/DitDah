@@ -370,11 +370,23 @@ export function mountScrollExpand(
           },
         })
       : null;
+  const tailTrigger =
+    c.useWindowScroll && options.scrollEngine !== 'native' && tailSpan > 0 && options.onTail
+      ? ScrollTrigger.create({
+          trigger: track,
+          start: () => `bottom-=${Math.max(1, Math.round(stageH * tailSpan))} bottom`,
+          end: 'bottom bottom',
+          invalidateOnRefresh: true,
+          onRefresh: (self) => options.onTail?.(self.progress),
+          onUpdate: (self) => options.onTail?.(self.progress),
+        })
+      : null;
   const scroller: Window | HTMLElement = c.useWindowScroll ? win : root;
   if (!trigger) scroller.addEventListener('scroll', onScroll, { passive: true });
   const onResizeAll = (): void => {
     onResize();
     trigger?.refresh();
+    tailTrigger?.refresh();
   };
   win.addEventListener('resize', onResizeAll);
   const sizes = typeof ResizeObserver === 'function' ? new ResizeObserver(onResizeAll) : null;
@@ -404,6 +416,7 @@ export function mountScrollExpand(
     held.length = 0;
     ready.clear();
     trigger?.kill();
+    tailTrigger?.kill();
     scroller.removeEventListener('scroll', onScroll);
     win.removeEventListener('resize', onResizeAll);
     sizes?.disconnect();
