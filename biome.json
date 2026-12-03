@@ -152,7 +152,7 @@
       }
     },
     {
-      "includes": ["src/ui/components/aero-shards.ts"],
+      "includes": ["src/ui/components/ghost-fibers.ts"],
       "linter": {
         "rules": {
           "style": {
