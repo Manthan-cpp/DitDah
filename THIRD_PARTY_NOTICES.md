@@ -114,3 +114,10 @@ and is not copied into this repository.
 "Galaxy" component (TypeScript + CSS variant) to a plain DOM module, used as the fixed
 background on Transmit, Receive, and History. Same source and licence as above (MIT + Commons
 Clause, copyright (c) 2026 David Haz).
+
+## Hyperspeed (React Bits)
+
+`src/ui/components/hyperspeed.ts` and `src/ui/components/hyperspeed.css` are a port of the React
+Bits "Hyperspeed" component (TypeScript + CSS variant) to a plain DOM module, used as the
+background inside Home's emerging footer. Same source and licence as above (MIT + Commons Clause,
+copyright (c) 2026 David Haz).
