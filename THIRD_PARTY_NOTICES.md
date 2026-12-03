@@ -2,11 +2,12 @@
 
 DitDah's own code is MIT licensed (see `LICENSE`). The parts below are not, or come from others.
 
-## AeroShards (React Bits)
+## GhostFibers (React Bits)
 
-`src/ui/components/aero-shards.ts` and `src/ui/components/aero-shards.css` are a port of the
-React Bits "AeroShards" component (TypeScript + CSS variant) to a plain DOM module. The shaders and
-the simulation are unchanged; the changes are listed at the top of `aero-shards.ts`.
+`src/ui/components/ghost-fibers.ts` and `src/ui/components/ghost-fibers.css` are a port of the
+React Bits "GhostFibers" component (TypeScript + CSS variant) to a plain DOM module, the Home hero
+backdrop. The shaders and the render loop are unchanged; the changes are listed at the top of
+`ghost-fibers.ts`.
 
 Source: https://github.com/DavidHDev/react-bits
 
@@ -41,15 +42,59 @@ redistribute it as a component.
 React Bits "StaggeredMenu" component (TypeScript + CSS variant), the site navigation. It is
 rebuilt as plain DOM with no React, animated with GSAP like the original. The layout, colour layers, staggered timings, numbering, and text roll follow the
 original; the differences are listed at the top of `staggered-menu.ts`. Same source and the same
-licence as AeroShards above (MIT + Commons Clause, copyright (c) 2026 David Haz).
+licence as GhostFibers above (MIT + Commons Clause, copyright (c) 2026 David Haz).
 
 ## ScrollExpand (React Bits)
 
 `src/ui/components/scroll-expand.ts` and `src/ui/components/scroll-expand.css` are a port of the
 React Bits "ScrollExpand" component (TypeScript + CSS variant) to a plain DOM module, used below
 the Home hero. The expansion maths is unchanged; the differences are listed at the top of
-`scroll-expand.ts`. Same source and licence as AeroShards above (MIT + Commons Clause,
+`scroll-expand.ts`. Same source and licence as GhostFibers above (MIT + Commons Clause,
 copyright (c) 2026 David Haz).
+
+## ScrollReveal (React Bits)
+
+`src/ui/components/scroll-reveal.ts` and `src/ui/components/scroll-reveal.css` are a port of the
+React Bits "ScrollReveal" component (TypeScript + CSS variant) to a plain DOM module, used for the
+word-by-word history passage on Home. The splitting and reveal maths are unchanged; the
+differences are listed at the top of `scroll-reveal.ts`. Same source and licence as GhostFibers
+above (MIT + Commons Clause, copyright (c) 2026 David Haz).
+
+## ColorBends (React Bits)
+
+`src/ui/components/color-bends.ts` and `src/ui/components/color-bends.css` are a port of the
+React Bits "ColorBends" component (TypeScript + CSS variant) to a plain DOM module, the fixed
+backdrop behind Home below the hero. It draws with raw WebGL instead of `three`; the fragment
+shader's `main()` body is unchanged, and the other differences are listed at the top of
+`color-bends.ts`. Same source and licence as GhostFibers above (MIT + Commons Clause,
+copyright (c) 2026 David Haz).
+
+## Portrait of Samuel Morse
+
+`public/media/samuel-morse.jpg`, the portrait in the Home history section. It is believed to be a
+public-domain 19th-century engraving.
+
+Source: to be confirmed by the project owner before release.
+
+Licence: to be confirmed by the project owner before release.
+
+## Telegraph illustration
+
+`public/media/telegraph-1837.jpg`, the illustration of Samuel Morse and Alfred Vail in the Home
+"Invention" section. Supplied by the project owner.
+
+Source: to be confirmed by the project owner before release.
+
+Licence: to be confirmed by the project owner before release.
+
+## First telegraph message collage
+
+`public/media/telegraph-1844.jpg`, the collage about the first telegraph message (24 May 1844) in
+the Home "Legacy" section. Supplied by the project owner.
+
+Source: to be confirmed by the project owner before release.
+
+Licence: to be confirmed by the project owner before release.
 
 ## Lenis
 
@@ -59,11 +104,6 @@ https://github.com/darkroomengineering/lenis
 ## GSAP
 
 Animation (the staggered menu timeline, the Home hero entrance) and ScrollTrigger (the Home
-scroll section), `gsap` on npm. Used under the GSAP "Standard 'no charge' license"
+scroll section and its captions), `gsap` on npm. Used under the GSAP "Standard 'no charge' license"
 (https://gsap.com/standard-license), which allows use in this app. GSAP is installed from npm
 and is not copied into this repository.
-
-## vgpu and @vgpu/wgsl
-
-WebGPU helpers used by the Home hero, loaded on demand. MIT licence, Vercel Labs.
-https://github.com/vercel-labs/vgpu

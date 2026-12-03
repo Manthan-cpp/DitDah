@@ -10,15 +10,15 @@ Over 40 phrases x 4 profiles x 2 modes x 10 seeds, calibrated start.
 
 | Condition | Mean | Worst phrase |
 |---|---:|---:|
-| Cold start: first decode in a fresh process | 0.789 | 0.789 |
-| Single shot, no warm-up, no repeats (old method) | 0.065 | 3.118 |
-| After warm-up, fastest of 3 runs (used by `eval:accuracy`) | 0.036 | 0.280 |
+| Cold start: first decode in a fresh process | 0.219 | 0.219 |
+| Single shot, no warm-up, no repeats (old method) | 0.043 | 0.840 |
+| After warm-up, fastest of 3 runs (used by `eval:accuracy`) | 0.030 | 0.116 |
 
 Budget: under 10 ms per word commit.
 
 ## Press handling (normalizer + beam, per press)
 
-4486 presses: median 0.006 ms, p99 0.027 ms, max 2.037 ms.
+4486 presses: median 0.005 ms, p99 0.017 ms, max 0.120 ms.
 This is the synchronous work between a press ending and the screen being told. Painting is
 not included.
 
@@ -26,20 +26,22 @@ not included.
 
 | File (gzipped) | Size |
 |---|---:|
-| assets/aero-shards-C7F8kAYw.js (on demand: WebGPU Home hero) | 79.96 KB |
-| assets/aero-shards-D5wemkUM.css (on demand: WebGPU Home hero) | 0.13 KB |
-| assets/index-BZSZdGZk.js | 86.97 KB |
-| assets/index-DwKNQidS.css | 6.86 KB |
+| assets/color-bends-CKomJv73.css (on demand: WebGL Home backdrop) | 0.12 KB |
+| assets/color-bends-D3vCpm28.js (on demand: WebGL Home backdrop) | 3.16 KB |
+| assets/ghost-fibers-Cu9IdR5g.js (on demand: WebGL2 Home hero) | 9.28 KB |
+| assets/ghost-fibers-D2Hh4CJu.css (on demand: WebGL2 Home hero) | 0.14 KB |
+| assets/index-Ck3_4sAH.js | 92.14 KB |
+| assets/index-D0ulHrba.css | 8.24 KB |
 | index.html | 1.23 KB |
-| **Initial load: JS + CSS + HTML** | **95.07 KB** (budget 150 KB) |
-| On demand, only on Home with WebGPU and motion allowed | 80.09 KB (not precached) |
+| **Initial load: JS + CSS + HTML** | **101.61 KB** (budget 150 KB) |
+| On demand, only on Home with WebGL and motion allowed | 12.70 KB (not precached) |
 
 ## Before and after
 
 | | Before (commit 170da0a, docs/accuracy-table.md) | After |
 |---|---:|---:|
-| Mean ms per word | 0.132 | 0.036 |
-| Worst phrase ms per word | 15.142 (OVER BUDGET) | 0.280 |
+| Mean ms per word | 0.132 | 0.030 |
+| Worst phrase ms per word | 15.142 (OVER BUDGET) | 0.116 |
 
 ### What the 15 ms was
 
