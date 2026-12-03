@@ -187,9 +187,22 @@ export function mountLanding(root: HTMLElement, _ctx: MountContext): () => void 
     // captions, so the last report is kept and replayed once the captions are mounted.
     let captions: SequenceCaptions | null = null;
     let last: [number, boolean] = [1, false];
+    let tail = 0;
     const onFrame = (wanted: number, expanded: boolean): void => {
       last = [wanted, expanded];
       captions?.update(wanted, expanded);
+    };
+    let footer: HTMLElement | null = null;
+    const applyTail = (progress: number): void => {
+      tail = Math.max(0, Math.min(1, progress));
+      const media = scroll.querySelector<HTMLElement>('.scroll-expand__media');
+      if (media) media.style.filter = tail > 0 ? `brightness(${1 - 0.34 * tail})` : '';
+      const captionsEl = scroll.querySelector<HTMLElement>('.seq-captions');
+      if (captionsEl) captionsEl.style.opacity = tail > 0 ? `${1 - tail}` : '';
+      if (footer) {
+        footer.style.transform = `translate3d(0, ${(1 - tail) * 100}%, 0)`;
+        footer.style.opacity = tail > 0 ? '1' : '0';
+      }
     };
     cleanups.push(
       mountScrollExpand(scroll, {
@@ -198,8 +211,10 @@ export function mountLanding(root: HTMLElement, _ctx: MountContext): () => void 
         title: 'DitDah resurrects Morse to bridge a gap in communication.',
         useWindowScroll: true,
         // After the media fills the screen: half a screen height on frame 1, then about 6
-        // screen heights of scrubbing.
+        // screen heights of scrubbing, then 0.9 screen heights for the footer to emerge.
         holdDistance: 6.5,
+        tailDistance: 0.9,
+        onTail: applyTail,
         frames: { count: SCROLL_FRAME_COUNT, url: scrollFrameUrl, delay: 0.5, onFrame },
       }),
     );
@@ -208,10 +223,75 @@ export function mountLanding(root: HTMLElement, _ctx: MountContext): () => void 
       const mounted = mountSequenceCaptions(seqStage);
       captions = mounted;
       mounted.update(...last);
+      footer = root.ownerDocument.createElement('footer');
+      footer.className = 'landing__footer';
+      footer.setAttribute('aria-label', 'DitDah');
+      footer.innerHTML =
+        '<span class="landing__footer-wordmark"><span class="landing__footer-dit">Dit</span><span class="landing__footer-dah">Dah</span></span>';
+      seqStage.append(footer);
+      applyTail(tail);
+
+      const doc = root.ownerDocument;
+      let footerDisposed = false;
+      let footerLoading = false;
+      let unmountHyperspeed: (() => void) | null = null;
+      const syncFooterEffect = (): void => {
+        if (footerDisposed || !footer) return;
+        if (motionReduced(doc) || !hasWebGL(doc)) {
+          unmountHyperspeed?.();
+          unmountHyperspeed = null;
+          return;
+        }
+        if (unmountHyperspeed || footerLoading) return;
+        footerLoading = true;
+        const target = footer;
+        void import('../components/hyperspeed')
+          .then(({ mountHyperspeed }) => {
+            footerLoading = false;
+            if (footerDisposed || motionReduced(doc)) return;
+            unmountHyperspeed = mountHyperspeed(target, {
+              curve: 'winding',
+              curvature: 1,
+              speed: 1,
+              boost: 3,
+              fov: 90,
+              boostFov: 130,
+              lanes: 3,
+              roadWidth: 10,
+              medianWidth: 2,
+              density: 40,
+              trailLength: 1,
+              lightSize: 1,
+              poles: 20,
+              dust: 100,
+              glow: 0.6,
+              reflections: 0.5,
+              roadOpacity: 0.1,
+              steer: 0.35,
+              tailColors: ['#d856bf', '#6750a2', '#c247ac'],
+              headColors: ['#03b3c3', '#0e5ea5', '#324555'],
+              poleColors: ['#03b3c3'],
+              background: '#000000',
+              interactive: true,
+            });
+          })
+          .catch(() => {
+            footerLoading = false;
+          });
+      };
+      syncFooterEffect();
+      const offFooterWatch = watchReducedMotion(doc, syncFooterEffect);
+
       // Runs before ScrollExpand's cleanup (cleanups run in reverse), while the stage exists.
       cleanups.push(() => {
+        footerDisposed = true;
+        offFooterWatch();
+        unmountHyperspeed?.();
+        unmountHyperspeed = null;
         captions = null;
         mounted.destroy();
+        footer?.remove();
+        footer = null;
       });
     }
   }
