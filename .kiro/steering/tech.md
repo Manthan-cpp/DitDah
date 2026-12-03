@@ -25,14 +25,15 @@ inclusion: always
 
 Add a runtime dependency only when a phase genuinely needs it; prefer small, dependency-free
 modules. Runtime dependencies: `lenis` (MIT, smooth wheel scrolling) and `gsap` with ScrollTrigger
-(GSAP "Standard no charge" licence: the menu timeline, the Home hero entrance, and the Home
-scroll section), both in the main bundle and switched off under reduced motion; and `vgpu` and
-`@vgpu/wgsl` (0.6.0, MIT), used only by the Home hero's
-WebGPU shards and only through a dynamic import, so they are never in the initial bundle.
-`npm audit` reports a high-severity advisory in `@modelcontextprotocol/server`, a dependency of
-`vgpu` for its own tooling; that code is not in any browser chunk (checked in the build output).
-The ported `src/ui/components/aero-shards.ts` is third-party code under the React Bits licence
-(MIT + Commons Clause, see `THIRD_PARTY_NOTICES.md`); Biome's `noNonNullAssertion` is off for that
+(GSAP "Standard no charge" licence: the menu timeline, the Home hero entrance, the Home
+history section's word-by-word scroll reveal, and the Home scroll section and its word-reveal
+captions; ScrollTrigger is registered in `src/ui/motion/gsap.ts`), both in the main bundle and switched off under reduced motion. The Home hero's WebGL2 GhostFibers
+backdrop needs no dependency; it loads through a dynamic import as its own chunk, so it is never
+in the initial bundle. The same holds for Home's ColorBends page backdrop below the hero: it is
+ported to raw WebGL without `three` and loads as its own on-demand chunk.
+The ported `src/ui/components/ghost-fibers.ts` is third-party code under the React Bits licence
+(MIT + Commons Clause, see `THIRD_PARTY_NOTICES.md`), as are the other React Bits ports
+(`color-bends.ts` with `color-bends.css`, `scroll-expand.ts`, `staggered-menu.ts`, and `scroll-reveal.ts` with `scroll-reveal.css`); Biome's `noNonNullAssertion` is off for that
 one file, because it keeps the upstream index arithmetic under `noUncheckedIndexedAccess`.
 Target production bundle < 150 KB gzipped excluding LM weights and icons; the measured size is in
 `docs/performance.md`.

@@ -260,22 +260,22 @@ _End of design.md. Implemented starting in plan.md Phase 1, enforced throughout 
 ### 5.7 Home hero
 
 - **Layers, back to front:** static backdrop (obsidian, violet glow upper right, faint lavender
-  glow, lavender `+` markers fading out from the centre), the WebGPU AeroShards stage, a soft
+  glow, lavender `+` markers fading out from the centre), the WebGL2 GhostFibers stage, a soft
   bottom scrim, then the copy. The copy keeps its existing wording and sits bottom-left.
-- **Shards:** `shardColor` lavender, `accentColor` electric violet (both read from the tokens),
-  transparent canvas, `placement: 'full'`, glass, plus markers, vignette 0.3, pointer parting,
-  click pulse, and hold-to-gather. Tuned for smooth frames: depth of field and glow are 0 (no
-  per-depth blur or bloom passes), the pixel ratio is 1, and phones (767 px and narrower) get 260
-  shards, wider screens 520. The loop draws nothing while the hero is off
-  screen or the tab is hidden.
-- **When it runs:** only on Home, only with WebGPU, never with reduced motion (system or app
-  setting). Turning reduced motion on while Home is open stops it. Any WebGPU error keeps the
-  static backdrop. Live shards replace the static `+` markers with an opacity cross-fade.
-- **No scrim:** nothing darkens the shards. Title and subtitle are white with a soft obsidian
-  text shadow (`--hero-text-shadow`), which gives each glyph a dark edge when a bright shard passes
+- **Fibers:** `glowColor` is the brand fill (`--color-accent-primary`, read from the tokens);
+  3 layers, twist 1.2, 72 threads, `fiberStyle: 'dots'`, depth of field 0.85, `hoverEffect:
+  'focus'`, the intro animation, and pointer interaction. The canvas never takes taps
+  (`pointer-events: none`). The loop draws nothing while the hero is off screen or the tab is
+  hidden.
+- **When it runs:** only on Home, only with WebGL2, never with reduced motion (system or app
+  setting). Turning reduced motion on while Home is open tears it down. Any WebGL2 or loading
+  error keeps the static backdrop, with no retry. Live fibers replace the static `+` markers with
+  an opacity cross-fade.
+- **No scrim:** nothing darkens the fibers. Title and subtitle are white with a soft obsidian
+  text shadow (`--hero-text-shadow`), which gives each glyph a dark edge when a bright fiber passes
   behind it. On Home the header floats, transparent, over the hero (`.app[data-route="landing"]`);
   every other screen keeps the solid header. The hero fills the viewport (`100dvh`).
-- **Layout:** plain obsidian backdrop with no glow, so the shards sit on black. Header one row
+- **Layout:** plain obsidian backdrop with no glow, so the fibers sit on black. Header one row
   from 600 px, about 64 px tall. The brand and the tabs are inset from the corners by
   `--page-edge` (28 px on phones; `clamp(2.75rem, 5vw, 5.5rem)` from 600 px, 72 px at 1440), and the
   hero copy starts at that same left edge. The copy sits well above the bottom (48 px on phones,
@@ -287,8 +287,9 @@ _End of design.md. Implemented starting in plan.md Phase 1, enforced throughout 
   Transmit: solid white, obsidian text, a small chevron (hidden from screen readers). Receive:
   glass, a 5% white fill, a 22% white hairline border, semibold white text, and
   `backdrop-filter: blur(14px) saturate(140%)`. No gradients or glows.
-- **Stage:** `.hero > .hero__stage` keeps the shard layer absolute and full size; the shards'
-  own stylesheet (`.aero-shards { position: relative }`, loaded later) once collapsed it to 0 px.
+- **Stage:** `.hero > .hero__stage` keeps the fiber layer absolute and full size; the fibers'
+  own stylesheet (`.ghost-fibers-container { position: relative }`, loaded later) would otherwise
+  collapse it to 0 px.
 - **Height:** `clamp(540px, 86dvh, 780px)` on every screen size.
 
 ### 5.8 Site menu
@@ -310,17 +311,31 @@ _End of design.md. Implemented starting in plan.md Phase 1, enforced throughout 
 
 ### 5.9 Home scroll section
 
-- Below the hero, a React Bits ScrollExpand port (`src/ui/components/scroll-expand.ts`) opens a
-  rounded frame to full bleed as the page scrolls, with only the title "Build to scale". Frame 1
+- Below the history section (§5.11), a React Bits ScrollExpand port (`src/ui/components/scroll-expand.ts`) opens a
+  rounded frame to full bleed as the page scrolls, with only the title "DitDah resurrects Morse to bridge a gap in communication.". Frame 1
   stays on screen for the whole expansion. Once the section fills the screen it stays pinned for
   about 6.5 more screen heights of scrolling (`holdDistance: 6.5` on Home). Frame 1 holds for the
   first half screen height of that (`frames.delay: 0.5`), then over the remaining 6 screen
   heights the frame scrubs a 300-frame JPG sequence (`public/sequence/ezgif-frame-001.jpg` to
   `-300.jpg`) with scroll position, ending on frame 300 with no loop. Frames preload in the background after
   the page loads; until a frame arrives, the nearest earlier loaded frame stays on screen.
+- The title uses a reduced size (override in `src/ui/styles/shell.css`). While the section is fully expanded,
+  three captions take turns, one per frame range (1–100, 101–200, 201–300). On enter the words
+  reveal fast one after another (GSAP stagger 0.035 s; opacity from 0.1, blur 4 px, 8 px rise,
+  like the history ScrollReveal); on leave the caption fades out drifting up. Text is the body
+  sans, semibold, at `clamp(1.5rem, 0.9rem + 1.6vw, 2.6rem)` (smaller below 600px), over a light
+  scrim. Copy, with no colons or semicolons:
+  1. Top-left: "For someone with ALS or locked-in syndrome, every tap is decoded and spoken aloud
+     to the person beside them."
+  2. Two mirrored halves of equal weight at one level: left "Their partner types a reply.",
+     right "A deafblind hand feels it in Morse."
+  3. Left-middle: "One finger, one switch, even one blink. A single reliable movement is all
+     DitDah needs."
+
+  Code: `src/ui/components/sequence-captions.ts`.
 - Reduced motion (system or app setting): no requestAnimationFrame smoothing, the frame snaps to
   the scroll position, and the media zoom and the title's lift are dropped. The image stays on
-  frame 1 and no other frames are fetched.
+  frame 1 and no other frames are fetched. Captions switch with plain opacity, with no blur, rise, or stagger.
 - The frames (about 12.5 MB) are not in the service worker's precache list. The worker caches
   each one cache-first the first time it loads.
 
@@ -331,7 +346,49 @@ _End of design.md. Implemented starting in plan.md Phase 1, enforced throughout 
   focus scrolling stay native everywhere. Lenis is stepped by the GSAP ticker and feeds
   ScrollTrigger, so scroll-linked animation follows the smoothed position.
 - **GSAP**: the menu timeline, the hero copy rising in (opacity and 24 px, 0.08 s apart, cleared
-  afterwards), and ScrollTrigger driving the Home scroll section.
+  afterwards), and ScrollTrigger driving the Home history reveal and the Home scroll section.
 - **Reduced motion** (system or app setting, checked live): Lenis is destroyed and scrolling is
-  native, the hero entrance is skipped, the menu only cross-fades, and the scroll section snaps.
+  native, the hero entrance is skipped, the menu only cross-fades, the history passage is shown
+  fully revealed, and the scroll section snaps.
 
+### 5.11 Home history section
+
+- **Order on Home:** hero, then this section, then the scroll section (§5.9).
+- **Content:** a short passage on Morse code's history (1838 Morse and Vail, 1844 "What hath God
+  wrought", maritime use ending in 1999, DitDah bringing it back), with a `--font-display`
+  eyebrow "Resurrected" above it, and a portrait of Samuel Morse
+  (`public/media/samuel-morse.jpg`, 539 × 800, `loading="lazy"`, `decoding="async"`).
+- **Reveal:** a React Bits ScrollReveal port (`src/ui/components/scroll-reveal.ts`) shows the
+  passage word by word as the page scrolls. Scrub mode, fade effect, base opacity 0.1, blur 4 px
+  clearing as each word arrives, words 0.05 apart. The passage starts tilted 3° and levels out by
+  the time the section's bottom reaches the bottom of the viewport. The passage is one `<h2>`
+  whose `aria-label` holds the full text; the word spans are `aria-hidden`.
+- **Layout:** full width and one screen tall (`100svh`, `100vh` fallback), never taller. From
+  900px, two columns (text 3fr left, portrait 2fr right); below 900px they stack and the portrait
+  shrinks to fit. The passage uses a small body-scale size,
+  `clamp(1rem, 0.6rem + 1.1vw, 1.5rem)`, in `--color-text-primary`, not the display size of the
+  upstream component.
+- **Reduced motion** (system or app setting, checked live): no triggers or tweens, every word
+  fully revealed with no blur or tilt. Turning the setting on or off rebuilds the section in
+  place.
+- **Caching:** the portrait is not in the service worker's precache list (`media/` is in
+  `RUNTIME_ONLY`). The worker caches it cache-first the first time it loads. If it is missing or
+  fails, the image box keeps its size and the text stays readable.
+
+### 5.12 Home page backdrop
+
+- **What:** below the hero, Home sits on a fixed, full-viewport React Bits ColorBends layer
+  (`src/ui/components/color-bends.ts`, raw WebGL, no `three`), mounted by
+  `src/ui/components/page-backdrop.ts`. A 60% `--color-bg-base` overlay dims it so the text on
+  top stays readable. The canvas never takes taps (`pointer-events: none`) and is `aria-hidden`.
+- **Colours:** `--color-accent-primary`, `--color-accent-secondary`, and
+  `--color-accent-primary-text`, read from the tokens.
+- **Scroll:** the layer starts at opacity 0 and a GSAP scrub fades it to 1 while the first history
+  section rises (`top bottom` to `top top`). After that it stays still while the content scrolls
+  over it. Only opacity animates. The hero keeps its own opaque background; the history and
+  scroll sections are transparent so the layer shows through.
+- **When it runs:** only on Home, only with WebGL, never with reduced motion (system or app
+  setting). Turning reduced motion on while Home is open tears it down. Any WebGL or loading
+  error leaves the plain page background, with no retry.
+- **Caching:** it loads as its own chunk (`assets/color-bends-*`), which is not in the service
+  worker's precache list. The worker caches it the first time it loads.
