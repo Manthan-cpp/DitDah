@@ -38,13 +38,13 @@ describe('view templates', () => {
     expect(VIEWS.history.mount).toBeTypeOf('function');
   });
 
-  it('transmit renders the A-Z and 1-9 Morse vocabulary alongside the tapping workspace', () => {
+  it('transmit renders the A-Z and 0-9 Morse vocabulary alongside the tapping workspace', () => {
     const html = VIEWS.transmit.render();
-    expect(html).toContain('Vocabulary (A–Z, 1–9)');
-    for (const ch of [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), ...'123456789'.split('')]) {
+    expect(html).toContain('Vocabulary (A–Z, 0–9)');
+    for (const ch of [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), ...'1234567890'.split('')]) {
       expect(html).toContain(`<span class="vocab-item__char">${ch}</span>`);
     }
     expect(html).toContain('aria-label="A: dit dah"');
-    expect(html).toContain('aria-label="9: dah dah dah dah dit"');
+    expect(html).toContain('aria-label="0: dah dah dah dah dah"');
   });
 });

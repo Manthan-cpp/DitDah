@@ -7,7 +7,7 @@ import { bindSpeechEffects } from './talk-effects';
 import type { MountContext } from './types';
 
 const VOCAB_ROWS: readonly (readonly string[])[] = [
-  ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
   ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
   ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
   ['Z', 'X', 'C', 'V', 'B', 'N', 'M'],
@@ -66,7 +66,7 @@ export const transmitView = (): string => `
     </section>
 
     <section class="transmit__vocab" aria-labelledby="transmit-vocab-title">
-      <h2 class="transmit__vocab-title" id="transmit-vocab-title">Vocabulary (A–Z, 1–9)</h2>
+      <h2 class="transmit__vocab-title" id="transmit-vocab-title">Vocabulary (A–Z, 0–9)</h2>
       <div class="vocab-keyboard">
         ${renderVocabRows()}
       </div>
