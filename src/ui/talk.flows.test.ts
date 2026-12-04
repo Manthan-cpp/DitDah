@@ -300,7 +300,7 @@ describe('Transmit, Receive, and History tabs', () => {
     off();
   });
 
-  it('Auto sentences toggle defaults to off (no API calls) and enables sentence prediction when clicked', async () => {
+  it('Auto sentences toggle defaults to off (no API calls) and waits until input finishes when enabled', async () => {
     const { f, session, inputBus } = await open('/#/transmit');
     const toggle = document.querySelector(
       '[data-action="toggle-auto-sentences"]',
@@ -321,23 +321,38 @@ describe('Transmit, Receive, and History tabs', () => {
 
     tapPhrase(inputBus, 'HELP', f.clock);
     await settle();
+    // Does not call the API mid-typing; waits for the 3-second input-complete pause.
+    expect(f.predictor.request).not.toHaveBeenCalledWith(
+      expect.objectContaining({ utterance: expect.stringContaining('HELP') }),
+    );
+
+    await new Promise((r) => setTimeout(r, 3100));
     expect(f.predictor.request).toHaveBeenCalledWith(
       expect.objectContaining({ utterance: expect.stringContaining('HELP') }),
     );
-  });
+    f.setPredictor({ kind: 'ready', suggestions: ['Please help me.'] });
+    await settle();
+    expect(f.spoken.map((s) => s.text)).toEqual(['Please help me.']);
+  }, 10000);
 
-  it('Auto sentences preserves earlier phrases in the same turn when more words are tapped after a mid-turn prediction', async () => {
+  it('Auto sentences sends the full multi-phrase turn once tapping finishes', async () => {
     const { f, inputBus } = await open('/#/transmit');
     (document.querySelector('[data-action="toggle-auto-sentences"]') as HTMLButtonElement).click();
 
     tapPhrase(inputBus, 'I NEED WATER', f.clock);
     await settle();
-    f.setPredictor({ kind: 'ready', suggestions: ['I need water.'] });
-
     tapPhrase(inputBus, 'THANK YOU', f.clock);
     await settle();
+    expect(f.predictor.request).not.toHaveBeenCalledWith(
+      expect.objectContaining({ utterance: expect.any(String) }),
+    );
+
+    await new Promise((r) => setTimeout(r, 3100));
     expect(f.predictor.request).toHaveBeenLastCalledWith(
       expect.objectContaining({ utterance: 'I NEED WATER THANK YOU' }),
     );
-  });
+    f.setPredictor({ kind: 'ready', suggestions: ['I need water, thank you.'] });
+    await settle();
+    expect(f.spoken.map((s) => s.text)).toEqual(['I need water, thank you.']);
+  }, 10000);
 });

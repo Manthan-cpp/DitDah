@@ -14,6 +14,8 @@ export interface SpeechEffectOptions {
   readonly speakDelayMs?: number;
   /** Called right after a delayed sentence is spoken aloud. */
   readonly onSpoken?: (text: string) => void;
+  /** Optional hook run once when the delay expires before speaking; return true if async resolution started. */
+  readonly onBeforeSpeak?: () => boolean;
   /** Optional check: if true when the 3s timer fires, wait briefly for auto-sentence to finish. */
   readonly isResolving?: () => boolean;
 }
@@ -30,6 +32,7 @@ export function bindSpeechEffects(
   let pending: DraftWord[] = [];
   let timer: ReturnType<typeof setTimeout> | null = null;
   let waitWaitedMs = 0;
+  let beforeTriggered = false;
 
   const clearTimer = (): void => {
     if (timer !== null) {
@@ -42,6 +45,7 @@ export function bindSpeechEffects(
     clearTimer();
     pending = [];
     waitWaitedMs = 0;
+    beforeTriggered = false;
   };
 
   const flushPending = (): void => {
@@ -49,7 +53,16 @@ export function bindSpeechEffects(
     if (!pending.length || muted()) {
       pending = [];
       waitWaitedMs = 0;
+      beforeTriggered = false;
       return;
+    }
+    if (!beforeTriggered) {
+      beforeTriggered = true;
+      if (options.onBeforeSpeak?.()) {
+        waitWaitedMs += 200;
+        timer = setTimeout(flushPending, 200);
+        return;
+      }
     }
     if (options.isResolving?.() && waitWaitedMs < 15500) {
       waitWaitedMs += 200;
@@ -57,6 +70,7 @@ export function bindSpeechEffects(
       return;
     }
     waitWaitedMs = 0;
+    beforeTriggered = false;
     const text = pending
       .map((w) => w.text)
       .join(' ')
@@ -72,6 +86,7 @@ export function bindSpeechEffects(
   const scheduleFlush = (): void => {
     clearTimer();
     waitWaitedMs = 0;
+    beforeTriggered = false;
     if (!pending.length) return;
     timer = setTimeout(flushPending, delayMs);
   };
@@ -97,10 +112,15 @@ export function bindSpeechEffects(
         pending.push(...action.words);
         scheduleFlush();
       } else if (action.type === 'draft/set' && state.prefs.speakIncrementally) {
-        // Auto-sentence updated the draft; speak the reconstructed sentence once the pause completes.
+        // Auto-sentence updated the draft; speak immediately if we were waiting on resolution.
         if (pending.length || timer !== null) {
           pending = [...action.words];
-          scheduleFlush();
+          if (beforeTriggered) {
+            clearTimer();
+            timer = setTimeout(flushPending, 0);
+          } else {
+            scheduleFlush();
+          }
         }
       } else if (action.type === 'turn/commit' && action.turn.role === 'sender') {
         clearPending();

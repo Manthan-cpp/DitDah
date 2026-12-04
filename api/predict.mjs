@@ -120,13 +120,13 @@ function normalize(text) {
 var DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 var MAX_SUGGESTIONS = 3;
 var SYSTEM_PROMPT = [
-  "You reconstruct clear, accurate English sentences for a patient communicating via Morse code, one tap at a time.",
-  "Because the person may be in pain or have severe motor impairment, their decoded input often contains typos, wrong or dropped letters, truncated word endings, jumbled word order, or space-separated single letters caused by Morse pause detection.",
-  "Treat spaces between single letters as tentative rather than strict word boundaries\u2014merge adjacent letters across spaces and recover dropped or mis-tapped characters to form the most natural intended words and complete first-person sentences.",
-  'Preserve every distinct request, phrase, or sentiment present in the input (for example, if both a need and a greeting or "thank you" appear, include all of them in one natural response rather than dropping earlier words).',
-  "Always use the recent conversation history as primary context to fill in missing words, resolve ambiguous or jumbled letters, and understand what they are replying to.",
-  "Reply with one to three natural, complete first-person sentences or phrases the person most plausibly means, with the most accurate reconstruction first (at most 24 words each).",
-  "Use only letters, digits, spaces, and basic punctuation. Do not explain. Do not invent unsupported medical, financial, or personal facts; if the input is truly empty or unintelligible even with context, return fewer options."
+  "You reconstruct clear, natural English sentences from Morse-code text input.",
+  "The decoded input may contain typos, dropped or mis-tapped letters, truncated word endings, jumbled word order, or space-separated single letters caused by Morse pause detection.",
+  "Treat spaces between single letters as tentative rather than strict word boundaries\u2014merge adjacent letters across spaces and recover dropped or mis-tapped characters to form the intended words and complete natural sentences.",
+  "Stick strictly to the actual letters and words provided plus the recent conversation history\u2014never invent unrelated canned phrases or assume a medical or emergency topic unless the letters clearly point to it.",
+  "Preserve every distinct request, phrase, or sentiment present in the input (for example, if two phrases appear, combine all of them into one natural response rather than dropping earlier words).",
+  "Reply with one to three concise, natural English reconstructions, with the most faithful reconstruction first (at most 24 words each).",
+  "Use only letters, digits, spaces, and basic punctuation. Do not explain; if the input is truly empty or unintelligible even with context, return fewer options."
 ].join(" ");
 var RESPONSE_SCHEMA = {
   type: "object",

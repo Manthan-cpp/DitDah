@@ -156,7 +156,7 @@ const PACE_PRESETS = [
 export function mountTappingPart(
   kit: ConversationKit,
   slots: TappingSlots,
-): { isResolving: () => boolean } {
+): { isResolving: () => boolean; requestAutoSentence: () => boolean } {
   const { session, services, telemetry, ctx, win } = kit;
   const makeStream = () =>
     createStreamingDecoder({
@@ -207,6 +207,7 @@ export function mountTappingPart(
   );
 
   let applyingAutoSentence = false;
+  let awaitingAutoSentence = false;
   const autoSentenceOn = (): boolean =>
     typeof slots.autoSentence === 'function' ? slots.autoSentence() : Boolean(slots.autoSentence);
   const addWords = (words: DecodedWord[]): void => {
@@ -216,7 +217,8 @@ export function mountTappingPart(
     const last = words[words.length - 1];
     if (last) telemetry.update({ lastWord: last.text, lastConfidence: last.confidence });
     saveUnit();
-    if (autoSentenceOn()) suggest();
+    // Auto sentences waits until tapping finishes; manual suggestion strip still updates live.
+    if (!slots.autoSentence && session.getState().prefs.predictionEnabled) suggest();
   };
   const suggest = (): void => {
     if (!autoSentenceOn() && !session.getState().prefs.predictionEnabled) return;
@@ -231,6 +233,7 @@ export function mountTappingPart(
       .trim();
     const peekText = stream.peek().trim();
     const utterance = autoSentenceOn() ? rawText || draftText || peekText : peekText;
+    if (autoSentenceOn() && utterance.length >= 2) awaitingAutoSentence = true;
     predictor.request(buildPredictionInput(utterance, session.getState().turns));
   };
   const finishMessage = (): void => {
@@ -290,6 +293,7 @@ export function mountTappingPart(
   // Learned availability of the language model, for the connectivity slice, plus auto-sentences.
   kit.own(
     predictor.subscribe((s) => {
+      if (s.kind !== 'idle' && s.kind !== 'loading') awaitingAutoSentence = false;
       if (s.kind === 'ready') {
         session.dispatch({ type: 'connectivity/set', patch: { llmAvailable: true } });
         if (autoSentenceOn() && !applyingAutoSentence) {
@@ -324,7 +328,7 @@ export function mountTappingPart(
       : undefined,
     onSilenceCommit: (c) => {
       addWords(timed(() => stream.silence(c.kind)));
-      suggest();
+      if (!slots.autoSentence && session.getState().prefs.predictionEnabled) suggest();
     },
   });
   kit.own(() => readout.unmount());
@@ -386,7 +390,18 @@ export function mountTappingPart(
   );
 
   return {
-    isResolving: () => predictor.state.kind === 'loading',
+    isResolving: () => awaitingAutoSentence || predictor.state.kind === 'loading',
+    requestAutoSentence: (): boolean => {
+      if (!autoSentenceOn()) return false;
+      addWords(timed(() => stream.finish()));
+      const text = rawWords
+        .map((w) => w.text)
+        .join(' ')
+        .trim();
+      if (text.length < 2) return false;
+      suggest();
+      return awaitingAutoSentence;
+    },
   };
 }
 

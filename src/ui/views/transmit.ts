@@ -102,6 +102,7 @@ export function mountTransmit(root: HTMLElement, ctx: MountContext): () => void 
   kit.own(
     bindSpeechEffects(kit.session, speech, muted, {
       speakDelayMs: 3000,
+      onBeforeSpeak: tapping.requestAutoSentence,
       isResolving: tapping.isResolving,
       onSpoken: (text) => {
         kit.session.dispatch({
