@@ -13,6 +13,7 @@ import { createSessionStore } from './adapters/storage/session-store';
 import { createBroadcastSync } from './adapters/sync/broadcast-sync';
 import { DEFAULT_LM, warmUpDecoder } from './core/decoder';
 import { createEventBus, type InputEvent } from './core/input';
+import { mountPageLoader } from './ui/components/page-loader';
 import { bindMotionPreference } from './ui/motion-pref';
 import { mountShell } from './ui/shell/shell';
 
@@ -35,6 +36,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 bindMotionPreference(document, session);
+mountPageLoader(document);
 mountShell(document, { inputBus, session });
 
 // Offline support and installability. Only in a production build, so development is never cached.

@@ -1,0 +1,29 @@
+/*
+ * Shuffle: GSAP character-reel text animation, ported from React Bits (TypeScript + CSS variant)
+ * to a plain DOM module. Uses design tokens only.
+ */
+
+.shuffle-parent {
+  display: inline-block;
+  margin: 0;
+  white-space: normal;
+  word-wrap: break-word;
+  will-change: transform;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 8vw, 5.5rem);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  letter-spacing: var(--letter-spacing-display);
+  color: var(--color-text-primary);
+  visibility: hidden;
+}
+
+.shuffle-parent.is-ready {
+  visibility: visible;
+}
+
+.shuffle-char {
+  display: inline-block;
+  line-height: 1;
+  text-align: center;
+}
