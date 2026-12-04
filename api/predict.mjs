@@ -117,15 +117,19 @@ function normalize(text) {
 }
 
 // src/core/predict/prompt.ts
-var DEFAULT_GEMINI_MODEL = "gemini-3.5-flash";
-var FALLBACK_GEMINI_MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"];
+var DEFAULT_GEMINI_MODEL = "gemini-3-flash-preview";
+var FALLBACK_GEMINI_MODELS = [
+  "gemini-3.1-flash-lite",
+  "gemini-3.5-flash",
+  "gemini-3.5-flash-lite"
+];
 var MAX_SUGGESTIONS = 3;
 var SYSTEM_PROMPT = [
   "You reconstruct clear, complete, grammatically natural English sentences from Morse-code letter output in an assistive voice communication app (used for everyday conversation, requests, feelings, and physical needs).",
-  "Because the user taps one letter at a time and may skip spaces or drop letters to save effort, the input often arrives as unspaced run-on letters, space-separated single letters, shortened spellings with missing vowels, typos, or omitted helper words (such as pronouns, articles, or linking verbs).",
-  "Insert spaces at natural word boundaries, keep every recognizable content word present in the letters (fixing adjacent misspelled/truncated words to match it in context rather than replacing recognizable words with unrelated ones), restore omitted letters, and ALWAYS supply the missing connecting verb/preposition/article so the first suggestion is a grammatically complete natural English sentence rather than a telegraphic fragment.",
-  "Never echo back unspaced gibberish or broken word fragments when a natural English meaning fits the letters.",
-  "Use the recent conversation history when present to resolve ambiguity, preserve every distinct phrase or request in the input, and never invent unrelated topics not grounded in the letters.",
+  'Because the user taps one letter at a time and watches a letter timer, pauses between letters often split words oddly ("I LE G PA N") or join words together ("ILEGPAN"), and fast tapping may drop a vowel or letter or skip helper words (pronouns, articles, linking verbs).',
+  "Compare both the raw spaced text and the continuous joined letters, split or merge into real English words, preserve every recognizable content word present (fixing adjacent misspelled/truncated words to match it in context rather than replacing recognizable words with unrelated ones), restore omitted letters, and ALWAYS supply the missing connecting verb/preposition/article so the first suggestion is a grammatically complete natural English sentence.",
+  "Never echo back unspaced gibberish or fragmented nonsense words, and never invent unrelated words/topics from thin air.",
+  "Prioritize the actual decoded letters of the current message; use recent conversation history only to clarify genuine ambiguity or short replies (never force unrelated earlier turns into a standalone phrase).",
   "Reply with one to three concise, natural English sentences or phrases (at most 24 words each). Use only letters, digits, spaces, and basic punctuation. Do not explain."
 ].join(" ");
 var RESPONSE_SCHEMA = {
@@ -144,12 +148,16 @@ var RESPONSE_SCHEMA = {
 function userMessage(input) {
   const lines = [];
   if (input.turns.length) {
-    lines.push("Conversation so far:");
+    lines.push("Recent conversation (secondary context only):");
     for (const t of input.turns)
       lines.push(`${t.role === "sender" ? "User" : "Partner"}: ${t.text}`);
     lines.push("");
   }
-  lines.push(`Letters typed so far: "${input.utterance}"`);
+  lines.push(`Decoded text: "${input.utterance}"`);
+  const joined = input.utterance.replace(/\s+/g, "");
+  if (joined && joined !== input.utterance) {
+    lines.push(`Joined letters (ignoring pauses): "${joined}"`);
+  }
   return lines.join("\n");
 }
 function buildGeminiRequest(input) {
@@ -162,7 +170,7 @@ function buildGeminiRequest(input) {
       responseJsonSchema: RESPONSE_SCHEMA,
       // Headroom for minimal reasoning + up to three complete sentences.
       maxOutputTokens: 1e3,
-      temperature: 0.25,
+      temperature: 0.2,
       thinkingConfig: { thinkingLevel: "minimal" }
     }
   };
@@ -222,7 +230,8 @@ function parseGeminiResponse(json2) {
 
 // functions/lib/predict-handler.ts
 var MAX_BODY_CHARS = 4e3;
-var UPSTREAM_TIMEOUT_MS = 15e3;
+var UPSTREAM_TIMEOUT_MS = 18e3;
+var PER_MODEL_TIMEOUT_MS = 6500;
 var GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
 var json = (status, body, extra = {}) => new Response(JSON.stringify(body), {
   status,
@@ -252,12 +261,16 @@ async function handlePredict(request, env, deps) {
   }
   const configured = env.GEMINI_MODEL?.trim();
   const models = configured ? [configured] : [DEFAULT_GEMINI_MODEL, ...FALLBACK_GEMINI_MODELS];
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), UPSTREAM_TIMEOUT_MS);
+  const outer = new AbortController();
+  const outerTimer = setTimeout(() => outer.abort(), UPSTREAM_TIMEOUT_MS);
   let sawRateLimit = false;
   try {
     for (const model of models) {
-      if (ctl.signal.aborted) break;
+      if (outer.signal.aborted) break;
+      const attempt = new AbortController();
+      const attemptTimer = setTimeout(() => attempt.abort(), PER_MODEL_TIMEOUT_MS);
+      const onOuterAbort = () => attempt.abort();
+      outer.signal.addEventListener("abort", onOuterAbort, { once: true });
       try {
         const res = await deps.fetchFn(
           `${GEMINI_ENDPOINT}/${encodeURIComponent(model)}:generateContent`,
@@ -265,7 +278,7 @@ async function handlePredict(request, env, deps) {
             method: "POST",
             headers: { "content-type": "application/json", "x-goog-api-key": key },
             body: upstreamBody,
-            signal: ctl.signal
+            signal: attempt.signal
           }
         );
         if (res.status === 429) {
@@ -278,11 +291,14 @@ async function handlePredict(request, env, deps) {
           return json(200, { suggestions });
         }
       } catch {
+      } finally {
+        clearTimeout(attemptTimer);
+        outer.signal.removeEventListener("abort", onOuterAbort);
       }
     }
     return sawRateLimit ? json(429, { error: "rate-limited" }, { "retry-after": "30" }) : json(502, { error: "upstream" });
   } finally {
-    clearTimeout(timer);
+    clearTimeout(outerTimer);
   }
 }
 

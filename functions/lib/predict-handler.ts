@@ -28,7 +28,8 @@ export interface RelayDeps {
 }
 
 const MAX_BODY_CHARS = 4000;
-const UPSTREAM_TIMEOUT_MS = 15000; // generous budget for serverless cold-start + Gemini JSON schema generation
+const UPSTREAM_TIMEOUT_MS = 18000; // outer budget across primary + fallback models
+const PER_MODEL_TIMEOUT_MS = 6500; // cap each attempt so slow/stalled models fail over quickly
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 const json = (status: number, body: unknown, extra: Record<string, string> = {}): Response =>
@@ -70,12 +71,16 @@ export async function handlePredict(
 
   const configured = env.GEMINI_MODEL?.trim();
   const models = configured ? [configured] : [DEFAULT_GEMINI_MODEL, ...FALLBACK_GEMINI_MODELS];
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), UPSTREAM_TIMEOUT_MS);
+  const outer = new AbortController();
+  const outerTimer = setTimeout(() => outer.abort(), UPSTREAM_TIMEOUT_MS);
   let sawRateLimit = false;
   try {
     for (const model of models) {
-      if (ctl.signal.aborted) break;
+      if (outer.signal.aborted) break;
+      const attempt = new AbortController();
+      const attemptTimer = setTimeout(() => attempt.abort(), PER_MODEL_TIMEOUT_MS);
+      const onOuterAbort = (): void => attempt.abort();
+      outer.signal.addEventListener('abort', onOuterAbort, { once: true });
       try {
         const res = await deps.fetchFn(
           `${GEMINI_ENDPOINT}/${encodeURIComponent(model)}:generateContent`,
@@ -83,7 +88,7 @@ export async function handlePredict(
             method: 'POST',
             headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
             body: upstreamBody,
-            signal: ctl.signal,
+            signal: attempt.signal,
           },
         );
         if (res.status === 429) {
@@ -97,13 +102,16 @@ export async function handlePredict(
         }
       } catch {
         // Try the next fallback model if budget remains.
+      } finally {
+        clearTimeout(attemptTimer);
+        outer.signal.removeEventListener('abort', onOuterAbort);
       }
     }
     return sawRateLimit
       ? json(429, { error: 'rate-limited' }, { 'retry-after': '30' })
       : json(502, { error: 'upstream' });
   } finally {
-    clearTimeout(timer);
+    clearTimeout(outerTimer);
   }
 }
 

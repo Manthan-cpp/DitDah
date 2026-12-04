@@ -66,7 +66,7 @@ export function bindSpeechEffects(
       }
       pending = [...session.getState().draft.words];
     }
-    if (options.isResolving?.() && waitWaitedMs < 15500) {
+    if (options.isResolving?.() && waitWaitedMs < 19500) {
       clearTimer();
       waitWaitedMs += 200;
       timer = setTimeout(flushPending, 200);

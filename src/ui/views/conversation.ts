@@ -161,7 +161,10 @@ export function mountTappingPart(
   const makeStream = () =>
     createStreamingDecoder({
       beam: { lm: DEFAULT_LM },
-      normalizer: { unitMs: session.getState().profile.unitMs },
+      normalizer: {
+        unitMs: session.getState().profile.unitMs,
+        ...(slots.paceControl ? { alpha: 0 } : {}),
+      },
     });
   let stream = makeStream();
   /** Time one decode step on the injected monotonic clock, for the demo telemetry. */
