@@ -46,10 +46,29 @@
   min-height: 0;
 }
 
-/* Desktop-only Configure button in the top-right of the caption stage. */
+/* Stage header actions (Auto sentences toggle + desktop-only Configure button). */
 .transmit__stage-head {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.transmit__auto-toggle {
+  border: none;
+  background-color: var(--color-hero-ghost-fill);
+  color: var(--color-text-secondary);
+}
+
+.transmit__auto-toggle:hover {
+  background-color: var(--color-hero-ghost-fill-hover);
+  color: var(--color-text-primary);
+}
+
+.transmit__auto-toggle.is-active {
+  background-color: var(--color-hero-ghost-fill-hover);
+  color: var(--color-accent-secondary);
 }
 
 .transmit__configure {

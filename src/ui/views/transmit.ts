@@ -42,6 +42,14 @@ export const transmitView = (): string => `
     <section class="transmit__stage" aria-labelledby="transmit-stage-title">
       <div class="transmit__stage-head">
         <h2 class="visually-hidden" id="transmit-stage-title">Live captions</h2>
+        <button
+          type="button"
+          class="btn btn--ghost transmit__auto-toggle"
+          data-action="toggle-auto-sentences"
+          aria-pressed="false"
+        >
+          Auto sentences: Off
+        </button>
         <button type="button" class="btn btn--ghost transmit__configure" data-action="configure-keys">
           Configure
         </button>
@@ -88,7 +96,7 @@ export function mountTransmit(root: HTMLElement, ctx: MountContext): () => void 
     debug: kit.slot('debug'),
     keys: kit.slot('keys'),
     keyLabels: { dot: 'Dit', dash: 'Dah' },
-    autoSentence: true,
+    autoSentence: () => kit.session.getState().prefs.predictionEnabled,
     paceControl: true,
   });
   kit.own(
@@ -106,6 +114,25 @@ export function mountTransmit(root: HTMLElement, ctx: MountContext): () => void 
     }),
   );
   mountDemoPart(kit, host, kit.slot('demo'), muted, true);
+  const autoToggleBtn = root.querySelector<HTMLButtonElement>(
+    '[data-action="toggle-auto-sentences"]',
+  );
+  if (autoToggleBtn) {
+    const syncAutoToggle = (): void => {
+      const enabled = kit.session.getState().prefs.predictionEnabled;
+      autoToggleBtn.setAttribute('aria-pressed', String(enabled));
+      autoToggleBtn.classList.toggle('is-active', enabled);
+      autoToggleBtn.textContent = enabled ? 'Auto sentences: On' : 'Auto sentences: Off';
+    };
+    const onAutoToggle = (): void => {
+      const enabled = !kit.session.getState().prefs.predictionEnabled;
+      kit.session.dispatch({ type: 'prefs/set', patch: { predictionEnabled: enabled } });
+    };
+    autoToggleBtn.addEventListener('click', onAutoToggle);
+    syncAutoToggle();
+    kit.own(kit.session.subscribe(syncAutoToggle));
+    kit.own(() => autoToggleBtn.removeEventListener('click', onAutoToggle));
+  }
   const configureBtn = root.querySelector<HTMLElement>('[data-action="configure-keys"]');
   const modalHost = root.querySelector<HTMLElement>('[data-slot="key-modal"]');
   if (configureBtn && modalHost) {

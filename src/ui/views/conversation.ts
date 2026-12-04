@@ -137,7 +137,7 @@ export interface TappingSlots {
   readonly debug: HTMLElement;
   readonly keys: HTMLElement;
   readonly keyLabels?: { dot: string; dash: string };
-  readonly autoSentence?: boolean;
+  readonly autoSentence?: boolean | (() => boolean);
   readonly paceControl?: boolean;
 }
 
@@ -200,23 +200,25 @@ export function mountTappingPart(
   );
 
   let applyingAutoSentence = false;
+  const autoSentenceOn = (): boolean =>
+    typeof slots.autoSentence === 'function' ? slots.autoSentence() : Boolean(slots.autoSentence);
   const addWords = (words: DecodedWord[]): void => {
     if (!words.length) return;
     session.dispatch({ type: 'draft/words', words });
     const last = words[words.length - 1];
     if (last) telemetry.update({ lastWord: last.text, lastConfidence: last.confidence });
     saveUnit();
-    if (slots.autoSentence) suggest();
+    if (autoSentenceOn()) suggest();
   };
   const suggest = (): void => {
-    if (!slots.autoSentence && !session.getState().prefs.predictionEnabled) return;
+    if (!autoSentenceOn() && !session.getState().prefs.predictionEnabled) return;
     const draftText = session
       .getState()
       .draft.words.map((w) => w.text)
       .join(' ')
       .trim();
     const peekText = stream.peek().trim();
-    const utterance = slots.autoSentence ? draftText || peekText : peekText;
+    const utterance = autoSentenceOn() ? draftText || peekText : peekText;
     predictor.request(buildPredictionInput(utterance, session.getState().turns));
   };
   const finishMessage = (): void => {
@@ -278,7 +280,7 @@ export function mountTappingPart(
     predictor.subscribe((s) => {
       if (s.kind === 'ready') {
         session.dispatch({ type: 'connectivity/set', patch: { llmAvailable: true } });
-        if (slots.autoSentence && !applyingAutoSentence) {
+        if (autoSentenceOn() && !applyingAutoSentence) {
           const sentence = s.suggestions[0]?.trim();
           const current = session.getState().draft.words;
           if (sentence && current.length > 0) {

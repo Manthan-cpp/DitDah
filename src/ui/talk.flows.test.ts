@@ -299,4 +299,30 @@ describe('Transmit, Receive, and History tabs', () => {
     expect(events.map((e) => e.inputId)).toEqual(['key-dot', 'key-dash']);
     off();
   });
+
+  it('Auto sentences toggle defaults to off (no API calls) and enables sentence prediction when clicked', async () => {
+    const { f, session, inputBus } = await open('/#/transmit');
+    const toggle = document.querySelector(
+      '[data-action="toggle-auto-sentences"]',
+    ) as HTMLButtonElement;
+    expect(toggle).not.toBeNull();
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    expect(session.getState().prefs.predictionEnabled).toBe(false);
+
+    tapPhrase(inputBus, 'HI', f.clock);
+    await settle();
+    expect(f.predictor.request).not.toHaveBeenCalledWith(
+      expect.objectContaining({ utterance: expect.any(String) }),
+    );
+
+    toggle.click();
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(session.getState().prefs.predictionEnabled).toBe(true);
+
+    tapPhrase(inputBus, 'HELP', f.clock);
+    await settle();
+    expect(f.predictor.request).toHaveBeenCalledWith(
+      expect.objectContaining({ utterance: expect.stringContaining('HELP') }),
+    );
+  });
 });
