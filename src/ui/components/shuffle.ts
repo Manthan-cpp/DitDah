@@ -228,8 +228,8 @@ export function mountShuffle(container: HTMLElement, options: ShuffleOptions): (
       const parent = ch.parentElement;
       if (!parent) continue;
       const rect = ch.getBoundingClientRect();
-      const w = rect.width || 24;
-      const h = rect.height || 40;
+      const w = Math.ceil(rect.width) || 24;
+      const h = Math.ceil(rect.height) || 40;
 
       const wrap = doc.createElement('span');
       Object.assign(wrap.style, {
@@ -243,7 +243,8 @@ export function mountShuffle(container: HTMLElement, options: ShuffleOptions): (
 
       const inner = doc.createElement('span');
       Object.assign(inner.style, {
-        display: 'inline-block',
+        display: strip && !isVertical ? 'inline-flex' : 'inline-block',
+        alignItems: 'center',
         whiteSpace: isVertical ? 'normal' : 'nowrap',
         willChange: mode === 'slide' ? 'transform' : 'transform, opacity',
       });
@@ -251,8 +252,13 @@ export function mountShuffle(container: HTMLElement, options: ShuffleOptions): (
       parent.insertBefore(wrap, ch);
       wrap.append(inner);
       Object.assign(ch.style, {
-        display: 'inline-block',
+        display: isVertical && strip ? 'flex' : 'inline-block',
+        alignItems: isVertical && strip ? 'center' : '',
+        justifyContent: isVertical && strip ? 'center' : '',
+        flexShrink: '0',
         width: `${w}px`,
+        height: isVertical && strip ? `${h}px` : '',
+        lineHeight: isVertical && strip ? `${h}px` : '',
         textAlign: 'center',
       });
       inner.append(ch);
@@ -586,14 +592,28 @@ export function mountShuffle(container: HTMLElement, options: ShuffleOptions): (
     }
   };
 
+  let lastWidth = win.innerWidth;
+  const onResize = (): void => {
+    if (disposed || !el.classList.contains('is-ready')) return;
+    if (Math.abs(win.innerWidth - lastWidth) < 8) return;
+    lastWidth = win.innerWidth;
+    if (respectReducedMotion && motionReduced(doc)) return;
+    build();
+    play();
+  };
+  win.addEventListener('resize', onResize, { passive: true });
+
   if ('fonts' in doc && doc.fonts?.status !== 'loaded') {
-    void doc.fonts.ready.then(init);
+    void doc.fonts.ready.then(() => {
+      if (!disposed) win.requestAnimationFrame(init);
+    });
   } else {
     init();
   }
 
   return () => {
     disposed = true;
+    win.removeEventListener('resize', onResize);
     st?.kill();
     st = null;
     removeHover();

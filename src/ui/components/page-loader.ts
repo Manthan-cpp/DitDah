@@ -27,6 +27,7 @@ export function mountPageLoader(doc: Document, options: PageLoaderOptions = {}):
 
   const overlay = doc.createElement('div');
   overlay.className = 'site-loader';
+  overlay.style.backgroundColor = '#000000';
   overlay.setAttribute('aria-hidden', 'true');
 
   const inner = doc.createElement('div');
@@ -37,13 +38,12 @@ export function mountPageLoader(doc: Document, options: PageLoaderOptions = {}):
     text: 'DitDah',
     tag: 'p',
     effect: 'slide',
-    shuffleDirection: 'right',
+    shuffleDirection: 'up',
     duration: 0.35,
     animationMode: 'evenodd',
-    shuffleTimes: 2,
+    shuffleTimes: 1,
     ease: 'power3.out',
-    stagger: 0.04,
-    scrambleCharset: '·−DITDAH',
+    stagger: 0.03,
     accentColor: 'var(--color-accent-primary-text)',
     loop: true,
     loopDelay: 0.25,
