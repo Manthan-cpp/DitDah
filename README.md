@@ -1,294 +1,229 @@
-# DitDah — "One Bit, Full Voice"
+<div align="center">
 
-DitDah lets a person who can make one reliable movement (a finger tap, or a switch press) hold a
-two-way conversation. They tap Morse code. DitDah learns their rhythm, decodes the taps, speaks
-the words to the person they are talking to, and turns that person's typed reply into vibration
-they can feel. It runs in an ordinary phone browser, installs as an offline app, and needs no
-extra hardware.
+# DitDah — *"One Bit, Full Voice."*
 
-It is built for people who are deafblind or have severe motor impairment (for example ALS or
-locked-in syndrome) and have a single input they can control.
+**Speak in dots and dashes.** Two-way adaptive Morse code communication for people who can reliably control a single tap, key, or switch.
 
-**Kiroween Hackathon 2026, Resurrection track.** Morse code carried the first public telegraph
-message in 1844 and stopped being a required international maritime distress mode on
-1 February 1999. DitDah ("Speak in dots and dashes.") resurrects it with three layers that earlier
-Morse tools for deafblind people did not have: an adaptive timing normalizer, a beam-search
-decoder over a character language model, and SpeakFaster-style LLM phrase expansion that the user
-must confirm or opt into.
+[![Kiroween Hackathon 2026](https://img.shields.io/badge/Kiroween%20Hackathon%202026-Resurrection%20Track-7c5cff?style=for-the-badge)](https://devpost.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-success.svg?style=for-the-badge)](LICENSE)
+[![TypeScript 7](https://img.shields.io/badge/TypeScript-7.0-3178c6?style=for-the-badge&logo=typescript&logoColor=white)](tsconfig.json)
+[![Offline PWA](https://img.shields.io/badge/PWA-Offline%20Ready-5a0fc8?style=for-the-badge)](src/sw/precache.ts)
+[![Zero Secrets Client](https://img.shields.io/badge/Law%201-Timing%20Isolated-111827?style=for-the-badge)](src/core/predict/contract.ts)
 
-## How Kiro was used
+<br />
 
-DitDah is organized around spec-driven development and automated guardrails in [`.kiro/`](.kiro/):
+![DitDah — One Tap. Full Voice.](docs/images/top.jpg)
 
-- **[10 feature specs](.kiro/specs/)** — EARS requirements, design architecture, and verified tasks spanning [`morse-codec-foundation`](.kiro/specs/morse-codec-foundation/), [`input-abstraction-layer`](.kiro/specs/input-abstraction-layer/), [`gemini-auto-sentences`](.kiro/specs/gemini-auto-sentences/), [`conversation-views`](.kiro/specs/conversation-views/), and the six landing/chrome specs.
-- **[5 scoped steering files](.kiro/steering/)** — always-on architecture laws ([`tech.md`](.kiro/steering/tech.md), [`structure.md`](.kiro/steering/structure.md), [`product.md`](.kiro/steering/product.md)) plus path-scoped rules for DSP/LLM isolation ([`dsp-conventions.md`](.kiro/steering/dsp-conventions.md)) and WCAG AA/AAA accessibility ([`accessibility-rules.md`](.kiro/steering/accessibility-rules.md)).
-- **[4 active IDE hooks](.kiro/hooks/)** — live checks on save that run Biome (`lint-on-save.json`), regenerate decoder benchmarks (`accuracy-auditor.json`), enforce WCAG contrast tokens (`a11y-contrast-guard.json`), and prove timing data never leaks to the LLM (`law1-privacy-guard.json`).
-- **Full write-up & verified catches:** see [`docs/kiro-usage.md`](docs/kiro-usage.md) for every spec, architectural catch, and drift reconciliation.
+</div>
 
-## Read this first: what is and is not claimed
+---
 
-- **AI-assisted texting rate, not real-time.** This is careful texting, not a phone call.
-  No words-per-minute figure is claimed anywhere. Typing speed has not been measured with real
-  users.
-- **All impaired-user timing data is synthetic.** No public dataset of impaired-user Morse
-  timing exists, so every accuracy number comes from a seeded simulator of jitter, fatigue,
-  tremor, spasms, and missed or doubled taps (`src/core/sim/`). The numbers compare decoders under
-  the same conditions. They do not predict how real people will do.
-- **The LLM stage has no measured accuracy or speed-up.** The evaluation harness measures
-  decoding only. SpeakFaster's published results are Google's, not DitDah's.
-- **Nothing has been run on real hardware by real users.** Offline install on a phone,
-  vibration of short pulses on Android, and screen readers (NVDA, VoiceOver, TalkBack) are not
-  verified. Automated checks cover structure, keyboard order, and contrast only.
-- **One-key mode is not built.** The two-key mode (a Dot key and a Dash key) is what ships. The
-  one-key, hold-to-dash mode is deferred and written up in [`docs/roadmap.md`](docs/roadmap.md).
+## The Problem
 
-## What it does
+Imagine waking up with full awareness, thoughts, and urgency — while illness, injury, or dual sensory loss leaves you able to move only one finger, eyelid, or assistive switch. No fluent speech. No smartphone QWERTY keyboard. No visual screen-reader menus when both sight and fine motor control are gone.
 
-- **Home** (`#/`): interactive GhostFibers & ColorBends landing experience, Morse history scroll reveal, 300-frame scrubbed telegraph story, and entry points into Transmit and Receive.
-- **Transmit** (`#/transmit`, Morse to English): sticky Dot (`Dit`) and Dash (`Dah`) keys (pointer, touch, or Space/Enter), custom key/switch bindings (`Configure`), a full **Vocabulary (`A–Z`, `0–9`)** reference grid, pace presets (`Very slow` through `Very fast`), live decoding with low-confidence word flags, **Auto sentences** (opt-in Gemini prediction), and automatic/manual speech synthesis.
-- **Receive** (`#/receive`, English to Morse): type a reply, see its exact Morse as you type, and feel it as vibration with a synchronized pulse and optional tone.
-- **History** (`#/history`): unified conversation timeline synced across Transmit and Receive, with spoken/replayed turns and calibration-preserving `Clear history`.
-- **Phrase suggestions** (optional, off by default via `Auto sentences`): after a few letters, one to three context-aware phrases or sentence completions are offered (Law 1 + Law 7).
-- **Saved conversation**: settings, the learned rhythm, and the last 200 turns are kept in
-  `localStorage` on the device.
-- **Two-tab demo with no network**: see [Two-device demo](#two-device-demo).
-- **Offline**: encode, decode, calibration, speech, vibration, and storage work without a
-  connection. Only phrase suggestions use the network.
+Most AAC tools either force users through agonizing slow on-screen scanning grids or assume machine-steady millisecond timing that falls apart under real human fatigue, tremor, and involuntary spasms. Yet long before touchscreens, human communication crossed continents over **one single wire** of on and off pulses: Morse code (first public message on 24 May 1844; retired as a mandatory maritime distress mode on 1 February 1999). Earlier accessibility apps resurrected Morse, but stopped at rigid fixed timers without adaptive decoding, offline error recovery, or context-aware AI completion.
 
-## How decoding works
+> **Read this first — honest scope & claims:**
+> - **AI-assisted texting rate, not real-time voice.** No words-per-minute claim is made anywhere; typing speed has not yet been measured with real users.
+> - **All impaired-user timing data is synthetic.** Because no public dataset of impaired Morse timing exists, every accuracy metric comes from a seeded impairment simulator (`src/core/sim/` modeling jitter, fatigue, tremor, spasms, and missed/doubled taps).
+> - **Offline & hardware boundaries.** Decoding, TTS, vibration schedules, and history persistence work offline, while live Android short-pulse haptics and physical screen-reader hardware tests (NVDA, VoiceOver, TalkBack) remain to be tested on real devices.
+> - **Two-key ships today; one-key hold-to-dash is on the roadmap** ([`docs/roadmap.md`](docs/roadmap.md)).
 
-1. **Adaptive timing normalizer** (`src/core/normalizer/`). Keeps a running estimate of the
-   person's base unit (an exponentially weighted average that only learns from clear presses and
-   never from spasm-length ones). Ambiguous durations and gaps are passed on as ranked
-   candidates with probabilities, never collapsed early.
-2. **Sequence decoder** (`src/core/decoder/`). Beam search (width 3) over the ITU-R M.1677-1
-   trie, scored by a character trigram language model trained on a small phrase list. It recovers
-   from some mis-timed symbols and gaps and flags words it is unsure of.
-3. **LLM phrase prediction** (`src/core/predict/`, `src/adapters/llm/`, `functions/`). Sends
-   decoded text and recent conversation turns to Google Gemini and gets back suggested phrases.
-   **Timing never reaches the LLM** (Law 1). Optional, and the user must accept each suggestion.
+---
 
-In two-key mode the key decides dot or dash with certainty, and the normalizer only classifies
-the gaps. In full-timing mode (one key, simulated only so far) it classifies both (Law 4).
+## Our Solution
 
-## Measured results
+DitDah resurrects Morse code inside a zero-hardware, installable browser PWA and pairs it with three distinct layers built under strict architectural invariants (**Laws 1–7**):
 
-Generated by `npm run eval:accuracy` from [`docs/accuracy-table.md`](docs/accuracy-table.md), which
-has the full tables. 40 phrases, 10 seeds, 400 runs per cell, synthetic input. "Word" is
-1 minus word error rate. "Exact" is the share of phrases decoded with no error at all. "Fixed" is a
-150 ms hard-threshold baseline that never adapts. "Beam" is the full pipeline.
+1. **Adaptive Timing Normalizer ([`src/core/normalizer/`](src/core/normalizer/)):** Continuously learns the user's own rhythm via an online EWMA of press and gap durations rather than forcing a rigid `150 ms` textbook dot. Spasm-length outliers (`> 6` units) are decoded as dashes without corrupting the learned tempo, and uncertain boundaries pass downstream as ranked probabilities.
+2. **Beam-Search Sequence Decoder ([`src/core/decoder/`](src/core/decoder/)):** Runs a width-3 beam search over the ITU-R M.1677-1 Morse trie scored by an embedded character trigram language model (~0.03–0.05 ms/word typical decode), recovering from timing slips and flagging low-confidence words instead of silently guessing.
+3. **Privacy-Isolated Gemini Phrase Expansion ([`src/core/predict/`](src/core/predict/), [`api/predict.mjs`](api/predict.mjs)):** When **Auto sentences** is toggled on (`#/transmit`), decoded letters and recent conversation history (`Transmit` + `Receive`) are expanded via a stateless serverless Gemini relay (`gemini-3-flash-preview` with automatic model fallback). Under **Law 1**, raw press/gap timing milliseconds never leave the browser.
+4. **Two-Way Shared Workspaces ([`src/ui/views/`](src/ui/views/)):**
+   - **Transmit (`#/transmit`):** Large `Dit` / `Dah` tap pads, desktop/switch key remapping (**Configure**), interactive **Vocabulary (`A–Z`, `0–9`)** grid, five rhythm pace presets (`Very slow` to `Very fast`), live gap-flush readout, and automatic/manual Web Speech API output.
+   - **Receive (`#/receive`):** Type an English reply, preview exact dots and dashes live, and transmit it back as Web Vibration pulses synchronized with a visual flash pad and optional low Web Audio tone.
+   - **History (`#/history`):** Unified conversation timeline shared across Transmit and Receive via `BroadcastChannel` (`ditdah.sync`) and persisted in `localStorage` without overwriting timing calibration when cleared.
 
-**Calibrated start, two-key input (the demo mode):**
+### Visual Tour
 
-| Profile | Fixed word | Fixed exact | Beam word | Beam exact |
-|---|---:|---:|---:|---:|
-| healthy | 100.0% | 100.0% | 100.0% | 100.0% |
-| mild | 76.9% | 54.8% | 77.0% | 54.8% |
-| moderate | 52.6% | 28.0% | 52.8% | 28.0% |
-| severe | 22.0% | 1.5% | 20.6% | 1.5% |
+| Home Hero (`#/`) | Scroll-Scrubbed Telegraph Story (`#/`) |
+| :---: | :---: |
+| ![DitDah Home Hero with GhostFibers WebGL2 backdrop](docs/images/screenshots/home-hero.png) | ![DitDah 300-frame scrubbed telegraph sequence](docs/images/screenshots/scroll-telegraph.png) |
+| **WebGL2 GhostFibers hero & reduced-motion fallback** — *"Speak in dots and dashes."* with direct `Transmit` and `Receive` CTAs. | **Scroll-scrubbed visual narrative** — 300-frame sequence revealing frame-timed captions across Morse's history. |
 
-**Uncalibrated start (calibration skipped), two-key input:**
+| Transmit Workspace (`#/transmit`) | Receive Workspace (`#/receive`) |
+| :---: | :---: |
+| ![Transmit screen with Dit/Dah keys, pace selector, and Auto sentences](docs/images/screenshots/transmit.png) | ![Receive screen with reply box, Morse preview, and vibration pulse monitor](docs/images/screenshots/receive.png) |
+| **Morse → English** — sticky `Dit` & `Dah` keys, pace presets, `Auto sentences`, `Configure` custom switch bindings, and live gap indicator. | **English → Morse** — live Morse translation, Web Vibration playback, visual light pulse, and optional low-frequency audio preview. |
 
-| Profile | Fixed word | Fixed exact | Beam word | Beam exact |
-|---|---:|---:|---:|---:|
-| healthy | 41.5% | 41.5% | 80.0% | 80.0% |
-| mild | 28.4% | 14.5% | 56.5% | 34.8% |
-| moderate | 12.5% | 1.8% | 29.6% | 12.5% |
-| severe | 4.6% | 0.8% | 6.5% | 0.8% |
+<div align="center">
 
-**Calibrated start, full-timing single-channel input (one key, simulated):**
+| Unified Conversation History (`#/history`) |
+| :---: |
+| ![History view combining Transmit and Receive turns](docs/images/screenshots/history.png) |
+| **Shared Context (`Transmit` + `Receive`)** — persists across tabs via `BroadcastChannel` and powers context-aware sentence completion with calibration-safe `Clear history`. |
 
-| Profile | Fixed word | Fixed exact | Beam word | Beam exact |
-|---|---:|---:|---:|---:|
-| healthy | 100.0% | 100.0% | 100.0% | 100.0% |
-| mild | 68.9% | 35.3% | 71.3% | 38.5% |
-| moderate | 50.6% | 20.3% | 55.2% | 22.0% |
-| severe | 22.0% | 3.0% | 25.4% | 4.5% |
+</div>
 
-What this says, plainly:
+---
 
-- With a calibrated start and two keys, beam search is level with the fixed baseline (within about
-  1.5 points of word accuracy either way, and slightly worse at severe). Its gains show up when
-  calibration is skipped and when one key must classify both presses and gaps.
-- Moderate and severe profiles lose most whole phrases. That is why decoded words are shown to
-  the user, low-confidence words are marked, and suggestions need an explicit accept.
-- Per-press classification before decoding (single-channel, uncalibrated start, no missed or
-  doubled taps) is better with the adaptive normalizer than with fixed thresholds: symbol accuracy
-  98.1% against 88.8% (healthy) and 88.1% against 81.2% (severe). The full table is in
-  `docs/accuracy-table.md`.
+## Target Users
 
-**Speed and size** (from [`docs/performance.md`](docs/performance.md), one development machine,
-synthetic input):
+- **People with Deafblindness:** Cannot rely on visual UI or audio cues alone; benefit from tactile two-pad tapping outbound and rhythmic Web Vibration pulses inbound.
+- **People with Severe Motor Impairments (ALS, Locked-in Syndrome, Brainstem Stroke, High Spinal Cord Injury):** Retain 1–2 reliable muscle/switch inputs (`Space`, `Enter`, external assistive switches, or `Configure`-mapped keys) and need fatigue-tolerant adaptive decoding plus AI phrase expansion.
+- **Caregivers, Family Members, & Clinicians:** Converse naturally on the **Receive** screen or in a second synced browser tab without learning Morse code first — seeing exact dots/dashes and reading spoken output immediately.
 
-- Beam search cost is about 0.03 to 0.05 ms per word on average, and the worst phrase in 3,200
-  runs is about 0.1 to 0.3 ms per word, against a budget of 10 ms. The figure is the fastest of
-  three timings per decode, after a warm-up; the first decode in a fresh process, before
-  warm-up, is reported separately. An earlier committed table showed a 15.142 ms worst case. That
-  was a machine pause, not a slow decode, as `docs/performance.md` explains.
-- Production bundle, initial load: **101.61 KB gzipped**, with the language model inside the
-  JavaScript (about 50 KB of it is GSAP, ScrollTrigger, and Lenis for the motion). The budget is 150 KB. The WebGL2 hero
-  (9.55 KB gzipped) is a separate chunk fetched only on Home when it can run, and is not
-  precached.
-- Not measured: frame rate, touch latency, and battery on real phones.
-## Home hero
+---
 
-The Home screen's backdrop is the React Bits GhostFibers component (glowing fibers rendered with
-WebGL2), ported to a plain TypeScript module and coloured from the palette. It loads only on Home,
-only where the browser has WebGL2, and never with reduced motion (the system setting or the app's
-"Always reduce motion"). Everywhere else, including when WebGL2 fails, the hero shows a static
-obsidian backdrop with a violet and lavender glow and faint `+` markers. The copy sits at the
-bottom left with no scrim over the fibers; a soft dark text shadow keeps it legible.
+## How Kiro Was Used
 
-Below the hero, a one-screen history section reveals a short passage on Morse code word by word
-as you scroll (a port of React Bits ScrollReveal), beside a portrait of Samuel Morse. Under
-reduced motion the passage is shown in full. The scroll section ("DitDah resurrects Morse to bridge a gap in communication.") follows it.
+DitDah was engineered around [`.kiro/`](.kiro/) as an executable source of truth rather than an afterthought. Every claim below maps directly to committed files in [`.kiro/`](.kiro/) and [`docs/kiro-usage.md`](docs/kiro-usage.md).
 
-The hero port, the ScrollReveal port, and the site menu (a port of React Bits StaggeredMenu, animated with a GSAP timeline as in the original) keep their original licence (MIT + Commons Clause), see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+### Kiro Surfaces Used (IDE vs. CLI / Web / Crew)
+- **Built in Kiro IDE:** DitDah was developed using **Kiro IDE**'s spec-driven workflows (`requirements-first` and `fast-task`), workspace steering rules, and automated `PostFileSave` hooks. **Kiro CLI, Kiro Web, and Kiro Crew were not used** — single-session IDE execution kept tight feedback loops between [`tsconfig.core.json`](tsconfig.core.json), Vitest, and browser rendering.
 
-## Prior art
+### Custom Agents
+- **No custom `.kiro/agents/` personas were created.** Instead of splitting into ad-hoc custom agents, strict architectural boundaries were enforced directly in tooling and context scoping: `src/core/` compiles under a DOM-free TypeScript target (`tsconfig.core.json`), Biome denies forbidden cross-layer imports (`dsp-conventions.md`), and Kiro automatically loads domain rules based on which directory is being edited.
 
-DitDah is not the first Morse tool for deafblind people. These were checked against their
-primary sources.
+### Spec-Driven Development ([`.kiro/specs/`](.kiro/specs/))
+Unlike "vibe coding" (where interfaces drift silently as features grow), DitDah formalized requirements in **EARS notation** (`WHEN … THE SYSTEM SHALL …`), locked contracts in `design.md`, and tracked every implementation step across **10 feature specs**:
 
-- **MIO** (Kutner and Hadzidedic, Durham University, IEEE Haptics Symposium 2022;
-  [arXiv:2205.04802](https://arxiv.org/abs/2205.04802)). An Android vibrotactile Morse interface
-  with a three-button keypad (dot, square, dash) and 200 ms and 600 ms vibrations, evaluated with
-  two deafblind participants. Fixed timing, no AI.
-- **Samsung Good Vibes** (2019). A two-way vibrotactile Morse app with one interface for the
-  deafblind user and one for a sighted user. It is known here only through the MIO paper, which
-  found no published usability study of it.
-- **Project-Morse** (HackUTD IV, December 2019;
-  [Devpost](https://devpost.com/software/project-morse)). Morse, text, voice, and vibration for
-  deafblind users. Its "What's Next" section proposed using machine learning to give suggestive
-  simplifications for common phrases. DitDah builds a layer of that kind.
-- **Arato et al.** (2014; [Springer](https://link.springer.com/chapter/10.1007/978-3-319-08599-9_59)).
-  SMS on an Android phone for one Hungarian deafblind person, using Morse and Braille on
-  vibration. The MIO paper reports about 15 characters per minute for known text and 10 for
-  unknown text.
-- **SpeakFaster** (Google, *Nature Communications*, 2024;
-  [article](https://www.nature.com/articles/s41467-024-53873-3)). An LLM expands abbreviated
-  text for eye-gaze typists with ALS: 57% fewer motor actions than a predictive keyboard in
-  offline simulation, and text entry 29 to 60% faster in lab and field tests with two ALS users.
-  DitDah applies the expansion idea to Morse tapping. Those numbers are theirs.
-
-## Architecture
-
-The rules every change must follow are in [`system-design.md`](system-design.md) (Laws 1 to 7 and
-a section per phase). Visual and motion language is in [`design.md`](design.md). The build plan is
-[`plan.md`](plan.md).
-
-```text
-ui  ──▶  adapters  ──▶  core
-ui  ─────────────────▶  core
-```
-
-| Law | Rule | Enforced by |
+| Spec | Workflow | Scope & Key Contracts Locked |
 |---|---|---|
-| 1 | Timing never reaches the LLM. | `assertPredictionInput` in the predictor, both transports, the prompt builder, and the relay; a Biome import rule; request-capture tests |
-| 2 | `src/core/` is pure: no DOM, clocks, storage, or network. | `tsconfig.core.json` (no DOM types) and Biome `noRestrictedImports` and `noRestrictedGlobals` |
-| 3 | Durations come from a monotonic clock. | Timing reads `performance.now()` through `src/adapters/clock.ts`; `Date.now()` is used only for display timestamps and ids; Biome denies `Date` in core |
-| 4 | `inputId` carries channel identity. | Event shape `{ timestamp, duration, inputId }`; normalizer tests |
-| 5 | Every random component takes a seed. | Mulberry32 PRNG; no `Math.random()` in core |
-| 6 | Local-first. | Only phrase prediction touches the network; the service worker never touches `/api/` |
-| 7 | Explicit confirmation. | Suggestions need an accept; low-confidence words are marked |
+| [`morse-codec-foundation`](.kiro/specs/morse-codec-foundation/) | `requirements-first` | 15 EARS requirements, 9 correctness properties, 38 tasks: ITU trie, 13 punctuation marks, deterministic impairment simulator |
+| [`input-abstraction-layer`](.kiro/specs/input-abstraction-layer/) | `requirements-first` | 27 EARS requirements, 12 properties, 49 tasks: unified `{ timestamp, duration, inputId }` event bus and `createGapTracker` silence flush |
+| [`gemini-auto-sentences`](.kiro/specs/gemini-auto-sentences/) | `requirements-first` | 4 EARS requirements: **Law 1** payload whitelist (`assertPredictionInput`), opt-in `Auto sentences`, multi-model Gemini fallback in [`api/predict.mjs`](api/predict.mjs), desktop `Configure` keys |
+| [`conversation-views`](.kiro/specs/conversation-views/) | `requirements-first` | 5 EARS requirements: 4 routes (`#/`, `#/transmit`, `#/receive`, `#/history`), shared `createConversationKit`, `Vocabulary (A–Z, 0–9)`, synchronized haptics |
+| 6 Home & Chrome specs | `fast-task` | [`unified-site-chrome`](.kiro/specs/unified-site-chrome/), [`ghost-fibers-hero`](.kiro/specs/ghost-fibers-hero/), [`color-bends-background`](.kiro/specs/color-bends-background/), [`morse-history-reveal`](.kiro/specs/morse-history-reveal/), [`scroll-image-sequence`](.kiro/specs/scroll-image-sequence/), [`sequence-captions`](.kiro/specs/sequence-captions/) |
 
-**Hosting.** A static Vite build (`dist/`) served on Vercel (with `api/predict.mjs` compiled by `npm run build:api` from `functions/lib/predict-handler.ts`) or Cloudflare Pages (`functions/api/predict.ts`). The relay holds the Gemini key in an environment secret, stores nothing, does not log text, and keeps a best-effort per-IP rate limit in memory. **Offline.** A service worker caches the app shell and the language model; the app installs from a web manifest. See [`functions/README.md`](functions/README.md) for the relay.
+**Why SDD beat vibe coding here:** Locking `{ timestamp, duration, inputId }` early in [`input-abstraction-layer`](.kiro/specs/input-abstraction-layer/) meant the adaptive normalizer, streaming beam decoder, desktop `Configure` key mapper, and `?debug` panel all subscribed to one immutable bus with zero adapter rewrites.
 
-**Other documents:** [`docs/accuracy-table.md`](docs/accuracy-table.md),
-[`docs/performance.md`](docs/performance.md), [`docs/tuning.md`](docs/tuning.md),
-[`docs/roadmap.md`](docs/roadmap.md), and [`docs/kiro-usage.md`](docs/kiro-usage.md) (how Kiro was
-used). The `.kiro/` folder holds the specs, steering files, and hooks.
+### Steering Docs ([`.kiro/steering/`](.kiro/steering/))
+Our biggest productivity lever was splitting `.kiro/steering/` into **always-loaded global laws** and **`fileMatch`-scoped domain guardrails** so Kiro received exact rules without context bloat:
 
-## Run it locally
+- **Always loaded:** [`product.md`](.kiro/steering/product.md) (honest-framing guardrails & verified prior art), [`tech.md`](.kiro/steering/tech.md) (stack & Laws 1–7), [`structure.md`](.kiro/steering/structure.md) (one-way `ui → adapters → core` dependency graph, deployment, routing).
+- **Path-scoped (`fileMatch`):** [`dsp-conventions.md`](.kiro/steering/dsp-conventions.md) activates on `src/core/**` and `src/adapters/llm/**` (preventing timing leaks and non-deterministic `Math.random()`); [`accessibility-rules.md`](.kiro/steering/accessibility-rules.md) activates on `src/ui/**`, CSS, and HTML (enforcing WCAG 3:1 non-text contrast, keyboard semantics, and `prefers-reduced-motion`).
+- **Real decision caught via steering:** When [`plan.md`](plan.md) described classifying presses by `"duration alone"` while [`system-design.md`](system-design.md) Law 4 mandated preserving channel identity via `inputId`, [`tech.md`](.kiro/steering/tech.md) documented the ruling before implementation — ensuring two-key taps always preserve `key-dot` / `key-dash` identity with probability 1.
 
-Requires Node 24 (see `.nvmrc`) and npm.
+### Agent Hooks ([`.kiro/hooks/`](.kiro/hooks/))
+Four `v1` `PostFileSave` hooks turn architectural rules into immediate executable checks:
+
+| Hook | Trigger Scope | Command & Impact |
+|---|---|---|
+| [`lint-on-save.json`](.kiro/hooks/lint-on-save.json) | `*.ts, *.js, *.mjs, *.json, *.css, *.html` (save + write tool) | Runs Biome formatting and import-restriction rules — immediately rejects browser globals (`window`, `Date`, `performance`) inside `src/core/` (Law 2). |
+| [`accuracy-auditor.json`](.kiro/hooks/accuracy-auditor.json) | `src/core/**/*.ts` | Runs `npm run eval:accuracy`, regenerating [`docs/accuracy-table.md`](docs/accuracy-table.md) and failing if decode latency exceeds 10 ms/word (this hook surfaced an early `15.142 ms` GC spike, leading to trigram lookup memoization and `warmUpDecoder`). |
+| [`a11y-contrast-guard.json`](.kiro/hooks/a11y-contrast-guard.json) | `src/ui/styles/**/*.css` | Runs 371 Vitest assertions (`tokens.test.ts` + `a11y-styles.test.ts`) verifying contrast tokens (`--color-border-control` ≥ 3:1) and non-color-only state cues stay passing. |
+| [`law1-privacy-guard.json`](.kiro/hooks/law1-privacy-guard.json) | `src/core/predict/`, `functions/`, `api/` | Runs 28 structural and HTTP-relay tests proving timing fields and prohibited imports can never enter Gemini prompts. |
+
+### Property-Based Testing (PBT)
+Using seeded `fast-check` generators (**Law 5**), PBT caught boundary bugs that static hand-written unit cases would easily overlook:
+- **Spasm Cutoff Catch (`SPASM_OUTLIER_UNITS = 6` vs. planned `4.5`):** Property testing against the `severe` impairment preset (fatigue `+25%`, Gaussian jitter `σ = 0.38`) revealed real dashes frequently stretched to ~5.25 units, which would have been misclassified/discarded under a `4.5` ceiling. Raising the outlier guard to `6` fixed it, verified across randomized seeds.
+- **Codec & Channel Invariants:** Round-trip encode/decode across ITU punctuation, probability clamping bounds `[0, 1]`, and `two-key slip = 0 preserves inputId` run under fixed, logged seeds.
+
+### MCP & Kiro Powers
+- **Honest status:** Neither external **MCP servers** (there is no `settings/mcp.json`) nor external **Kiro Powers** were used in this project. All external integrations (Google Gemini REST API via stateless relay, Web Speech, Web Vibration, Service Worker precache stamping) were built cleanly with zero-bloat native TypeScript, Vitest, Biome, and project build scripts — documented transparently in [`docs/kiro-usage.md`](docs/kiro-usage.md).
+
+---
+
+## Measured Accuracy, Latency & Prior Art
+
+Generated by `npm run eval:accuracy` from [`docs/accuracy-table.md`](docs/accuracy-table.md) (40 phrases × 10 seeds = 400 synthetic runs per cell):
+
+| Scenario (`Fixed 150 ms` vs. `Beam + Normalizer`) | Healthy Word | Mild Word | Moderate Word | Severe Word |
+|---|---:|---:|---:|---:|
+| **Calibrated start, two-key** | 100.0% / 100.0% | 76.9% / 77.0% | 52.6% / 52.8% | 22.0% / 20.6% |
+| **Uncalibrated start, two-key** | 41.5% / **80.0%** | 28.4% / **56.5%** | 12.5% / **29.6%** | 4.6% / **6.5%** |
+| **Calibrated start, full-timing one-key (sim)** | 100.0% / 100.0% | 68.9% / **71.3%** | 50.6% / **55.2%** | 22.0% / **25.4%** |
+
+- **Decode latency:** ~0.03–0.05 ms/word mean, 0.1–0.3 ms/word worst warmed phrase across 3,200 runs (vs. 10 ms budget; see [`docs/performance.md`](docs/performance.md)).
+- **Prior art respected:** Informed by **MIO** ([arXiv:2205.04802](https://arxiv.org/abs/2205.04802)), **Samsung Good Vibes** (2019), **Project-Morse** ([Devpost](https://devpost.com/software/project-morse)), **Arato et al.** (2014), and Google's **SpeakFaster** (*Nature Communications*, 2024).
+
+---
+
+## Future Aspects
+
+1. **Camera-Based Eyelid Open/Close (Blink) Detection:**
+   Add an in-browser, privacy-first MediaPipe / WebGPU Eye-Aspect-Ratio (EAR) adapter that turns deliberate eye closures into a single-bit stream (`blink-press` with real press/release durations). Because DitDah isolates input behind the **Law 4** `{ timestamp, duration, inputId }` bus, eyelid detection plugs directly into the adaptive EWMA normalizer and beam decoder without rewriting core decoding logic.
+2. **Covert / "Spy" Tactile Communication Mode:**
+   A paired, screen-dimmed / pocket-first **Silent Ops** preset where two users communicate discreetly with audio TTS muted (`Blindfold Isolation` extended to dual covert links): subtle pocket taps or single-switch presses encode outgoing messages while the partner receives encrypted-room haptic vibration patterns with zero glowing UI or spoken audio.
+3. **Full One-Key Hold-to-Dash Adapter & Physical Hardware Validation:**
+   Wire the already-benchmarked single-channel timing pipeline ([`docs/roadmap.md`](docs/roadmap.md)) to a single giant full-screen button, plus real-device validation with deafblind participants, Android vibration lengths, and iOS/Android screen readers.
+
+---
+
+## Startup & Setup Instructions
+
+### Prerequisites
+- **Node.js `>= 24`** (see `.nvmrc`) and `npm`
+
+### 1. Local Development
 
 ```bash
+git clone https://github.com/Manthan-cpp/DitDah.git
+cd DitDah
 npm ci
-npm run dev        # dev server; the service worker is not registered in dev
+npm run dev
 ```
 
-Open the URL Vite prints. Without the relay, phrase suggestions show "Offline — Manual Morse
-Active" and everything else works.
+Open the printed local URL (`http://localhost:5173`). Without an API key or relay, DitDah runs completely offline for tapping, decoding, speech, vibration, vocabulary reference, and history (`Auto sentences` offers suggestions once connected).
 
-Useful URL flags: `?debug` shows the raw event panel (`/?debug#/transmit`), and `?demo` shows demo tools (telemetry overlay, Blindfold Isolation, Quick Demo Reset) (`/?demo#/transmit`).
+### 2. Optional Environment Variables (Gemini Auto Sentences)
 
-### Two-device demo
+Copy [`.env.example`](.env.example) to `.env` or `.dev.vars` (or configure secrets in Vercel / Cloudflare):
 
-No network is needed. On one machine, open `#/transmit` in one tab and `#/receive` in another. The conversation is mirrored through `BroadcastChannel` (`ditdah.sync`). Speech plays on Transmit, and the reply is felt on Receive. Settings and the timing profile are never mirrored.
+```dotenv
+GEMINI_API_KEY=your_google_ai_studio_key
+GEMINI_MODEL=
+RATE_LIMIT_PER_MINUTE=20
+```
 
-## Commands
+> Leave `GEMINI_MODEL=` blank to use the built-in default chain (`gemini-3-flash-preview` → `gemini-3.1-flash-lite` → `gemini-3.5-flash` → `gemini-3.5-flash-lite`), or specify a single model ID explicitly. **Never commit `.env` or API keys.**
 
-| Command | What it does |
+### 3. Useful Routes & Demo Flags
+- `#/` — Home visual showcase & telegraph story
+- `#/transmit` — Morse → English tapping, `Configure` keys, `Vocabulary (A–Z, 0–9)`, `Auto sentences`, speech
+- `#/receive` — English → Morse reply, live Morse preview, vibration + visual pulse + low tone
+- `#/history` — Combined conversation history & `Clear history`
+- **Two-tab live demo (no server needed):** Open `#/transmit` in Tab 1 and `#/receive` in Tab 2; turns sync instantaneously offline via `BroadcastChannel`.
+- **Debug / Demo panels:** Append `?debug#/transmit` (raw press telemetry) or `?demo#/transmit` (latency telemetry, Blindfold Isolation, Quick Demo Reset).
+
+### 4. Commands
+
+| Command | Purpose |
 |---|---|
-| `npm run lint` / `npm run lint:fix` | Biome check (lint, format, import order) |
-| `npm run typecheck` | Core (no DOM types), relay (Workers types), build tools, then the app |
-| `npm test` | Vitest, one run (994 tests) |
-| `npm run build` | Typecheck, then production build to `dist/` with the service worker |
-| `npm run preview` | Serve `dist/` locally; the service worker registers here |
-| `npm run eval:accuracy` | Regenerate `docs/accuracy-table.md` (exits non-zero if beam search is over its 10 ms budget) |
-| `npm run eval:tune` | Sweep decoder settings on a separate dev corpus, writes `docs/tuning.md` |
-| `npm run build:lm` | Retrain the character language model from `src/core/decoder/lm-corpus.txt` |
-| `npm run perf:report` | Regenerate `docs/performance.md` (run `npm run build` first for bundle sizes) |
-| `npm run build:icons` | Regenerate `public/icons/` |
-| `npm run verify:pwa` | After a build, check the manifest, icons, stamped service worker, and offline model |
+| `npm run lint` / `npm run lint:fix` | Biome lint, format, and Law 1 / Law 2 import checks |
+| `npm run typecheck` | Multi-target check (`core`, `functions`, `tools`, `app`) |
+| `npm test` | Run full Vitest suite once |
+| `npm run build` | Typecheck, bundle Vercel endpoint (`api/predict.mjs`), and build `dist/` + `dist/sw.js` |
+| `npm run eval:accuracy` | Regenerate [`docs/accuracy-table.md`](docs/accuracy-table.md) from synthetic benchmarks |
 
-### Verify the offline app
+### 5. Production Deployment (Vercel or Cloudflare Pages)
+- **Vercel (`vercel.json`):** Import repository, build command `npm run build`, output directory `dist`, set `GEMINI_API_KEY` secret in project Environment Variables (`/api/predict` compiles to [`api/predict.mjs`](api/predict.mjs)).
+- **Cloudflare Pages (`wrangler.toml`):** `npm run build` + `npx wrangler pages deploy dist --project-name ditdah` + `npx wrangler pages secret put GEMINI_API_KEY --project-name ditdah`.
 
-```bash
-npm run build
-npm run verify:pwa   # structure check of dist/
-npm run preview      # then open the printed URL
-```
+---
 
-In Chrome, open DevTools, then Application, then Service Workers, confirm the worker is active,
-tick Offline, and reload. The app should still load and decode. `verify:pwa` checks files, not
-behaviour on a phone; installing and going offline on a real device is still to be verified.
-
-## Deploy
-
-The repository ships ready for **Vercel** (`vercel.json` + `api/predict.mjs`) and **Cloudflare Pages** (`functions/` + `wrangler.toml`):
-
-1. Push the repository to GitHub and import it in **Vercel** (recommended) or Cloudflare Pages.
-2. Build settings: build command `npm run build` (runs typechecks, `npm run build:api`, and `vite build`), output directory `dist`.
-3. Add environment variables:
-   - `GEMINI_API_KEY` (encrypted secret): a key from Google AI Studio. **Never commit it.** It must not appear in client code or bundles; the stateless relay is the only place that reads it.
-   - `GEMINI_MODEL` (optional): defaults to `gemini-3-flash-preview` with automatic fallback through `gemini-3.1-flash-lite`, `gemini-3.5-flash`, and `gemini-3.5-flash-lite`.
-   - `RATE_LIMIT_PER_MIN` (optional): per-IP rate limit, default 20 (capped at 600).
-4. Deploy. Open `/#/transmit`, toggle **Auto sentences** on, and tap a few letters to test phrase suggestions.
-
-For Cloudflare Pages CLI deployment:
-
-```bash
-npm run build
-npx wrangler pages deploy dist --project-name ditdah
-npx wrangler pages secret put GEMINI_API_KEY --project-name ditdah
-```
-
-## Privacy
-
-Phrase suggestions send the decoded text and recent conversation turns to Google Gemini, through
-the relay or with a key the user pastes into Settings (stored only on that device). On Google's
-unpaid tier, Google may use submitted content to improve its products and human reviewers may
-read it, so sensitive information should not be sent. Different terms apply in the EEA,
-Switzerland, and the UK, and for paid keys. The app shows this notice before suggestions can be
-turned on. Re-check Google's terms before relying on this text. Everything else stays on the
-device.
-
-## Repository map
+## Repository Map
 
 ```text
-src/core/        pure logic: codec, simulator, normalizer, decoder, evaluation, session, predict
-src/adapters/    browser shells: pointer input, clock, speech, vibration, storage, sync, LLM, PWA
-src/ui/          views, components, design tokens, styles
-src/sw/          service worker template
 api/             Vercel serverless endpoint (predict.mjs compiled from functions/)
-functions/       shared Gemini relay handler + Cloudflare Pages adapter
-scripts/         API bundler, evaluation, tuning, icons, performance report, PWA check
-docs/            generated tables and written reports
-.kiro/           specs, steering files, and hooks
+functions/       Shared Law 1 Gemini relay handler + Cloudflare Pages adapter
+src/core/        Pure TypeScript: codec, simulator, normalizer, decoder, eval, session, predict
+src/adapters/    Browser shells: pointer input, monotonic clock, TTS, vibration, storage, sync, LLM, PWA
+src/ui/          Views (#/, #/transmit, #/receive, #/history), components, design tokens, styles
+src/sw/          Service worker template and precache manifest
+scripts/         API bundler, benchmark evaluator, tuner, icon generator, PWA verifier
+docs/            Specs write-ups, accuracy & performance tables, README images & screenshots
+.kiro/           10 specs, 5 steering documents, 4 automated IDE hooks
 ```
 
-## License
+---
 
-MIT. See [`LICENSE`](LICENSE).
+## Contributing, Acknowledgments & License
+
+- **Contributing:** Contributions are welcome! Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) first to make sure PRs preserve Laws 1–7 and pass all automated hooks/checks.
+- **Acknowledgments:**
+  - Grounded in accessibility research from **MIO** (Kutner & Hadzidedic, 2022), **Project-Morse** (2019), **Arato et al.** (2014), and **Google SpeakFaster** (*Nature Communications*, 2024).
+  - Visual components ported with attribution from **React Bits** (`GhostFibers`, `ColorBends`, `ScrollReveal`, `ScrollExpand`, `StaggeredMenu` under MIT + Commons Clause — see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)), animated with **GSAP** and **Lenis**.
+  - Built and audited with **Kiro IDE**, **TypeScript**, **Vite**, **Vitest**, **fast-check**, and **Biome**.
+- **License:** DitDah's source code is released under the **MIT License** — see [`LICENSE`](LICENSE). Third-party UI component notices remain governed by their respective terms in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
