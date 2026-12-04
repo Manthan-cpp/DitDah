@@ -52,7 +52,7 @@ export function routeHash(id: RouteId): string {
 
 export function documentTitle(id: RouteId): string {
   return id === 'landing'
-    ? `${APP_NAME} — One Bit, Full Voice`
+    ? `${APP_NAME} — Speak in dots and dashes`
     : `${ROUTES[id].title} · ${APP_NAME}`;
 }
 

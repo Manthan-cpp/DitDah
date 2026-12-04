@@ -49,7 +49,7 @@ describe('app shell', () => {
   });
 
   it('renders landing on first load without moving focus or announcing', () => {
-    expect(document.title).toBe('DitDah — One Bit, Full Voice');
+    expect(document.title).toBe('DitDah — Speak in dots and dashes');
     expect(window.location.hash).toBe('#/');
     expect([...document.querySelectorAll('.site-nav__link')].map((a) => a.textContent)).toEqual([
       'Home',

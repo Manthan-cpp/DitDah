@@ -40,9 +40,9 @@ describe('Home hero', () => {
       'p.lede',
       'div.cta-row',
     ]);
-    expect(text('.hero__content h1')).toBe('One Bit, Full Voice');
+    expect(text('.hero__content h1')).toBe('Speak in dots and dashes.');
     expect(text('.hero__content .lede')).toBe(
-      'Tap Morse code with one finger, one switch, or one blink. DitDah speaks it aloud for the person you are talking to, and turns their reply into vibration you can feel.',
+      'Tap or hold Morse code with a finger, key, or switch and DitDah reads it aloud. When someone replies by voice or text, you get it back as sound, light, or vibration.',
     );
     const buttons = [...content.querySelectorAll('.cta-row a')].map((a) => [
       a.textContent?.trim(),

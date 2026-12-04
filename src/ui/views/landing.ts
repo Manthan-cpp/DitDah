@@ -119,10 +119,10 @@ export const landingView = (): string => `
     <div class="hero__backdrop" aria-hidden="true">${markers}</div>
     <div class="hero__stage" data-slot="hero-stage" aria-hidden="true"></div>
     <div class="hero__content">
-      <h1 class="hero__title" id="landing-title" tabindex="-1">One Bit, Full Voice</h1>
+      <h1 class="hero__title" id="landing-title" tabindex="-1">Speak in dots and dashes.</h1>
       <p class="lede">
-        Tap Morse code with one finger, one switch, or one blink. DitDah speaks it aloud for the
-        person you are talking to, and turns their reply into vibration you can feel.
+        Tap or hold Morse code with a finger, key, or switch and DitDah reads it aloud. When someone
+        replies by voice or text, you get it back as sound, light, or vibration.
       </p>
       <div class="cta-row">
         <a class="btn btn--primary btn--lg" href="#/transmit">Transmit<svg class="btn__chevron" aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="16" height="16"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
