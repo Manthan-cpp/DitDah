@@ -68,6 +68,7 @@
   transform: translateX(-50%);
 }
 
+.gap-bar__label--letter,
 .gap-bar__label--word {
   transform: translateX(-100%);
 }

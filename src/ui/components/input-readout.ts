@@ -63,7 +63,6 @@ export function mountInputReadout(
 
   const tracker = createGapTracker({ unitMs });
   const draft = createSymbolDraft();
-  const letterAt = tracker.letterCommitUnits / tracker.wordCommitUnits;
 
   container.innerHTML = `
     <div class="input-readout">
@@ -77,10 +76,8 @@ export function mountInputReadout(
       </p>
       <div class="gap-bar" aria-hidden="true">
         <div class="gap-bar__fill" data-part="fill"></div>
-        <span class="gap-bar__marker" style="--at: ${letterAt * 100}%"></span>
         <span class="gap-bar__marker" style="--at: 100%"></span>
-        <span class="gap-bar__label gap-bar__label--letter" style="--at: ${letterAt * 100}%">letter</span>
-        <span class="gap-bar__label gap-bar__label--word" style="--at: 100%">word</span>
+        <span class="gap-bar__label gap-bar__label--letter" style="--at: 100%">letter</span>
       </div>
       <p class="input-readout__status" data-part="status"></p>
       <p class="visually-hidden" aria-live="polite" data-part="live"></p>
@@ -115,7 +112,7 @@ export function mountInputReadout(
     const { current, groups } = draft.snapshot();
     currentEl.textContent = current.length ? glyphs(current.join('')) : 'none yet';
     groupsEl.textContent = groups.length ? groups.map(glyphs).join('   ') : 'none yet';
-    fillEl.style.transform = `scaleX(${snap.wordProgress})`;
+    fillEl.style.transform = `scaleX(${snap.letterProgress})`;
     statusEl.textContent =
       snap.phase === 'idle' && options.idleStatus ? options.idleStatus : STATUS[snap.phase];
     container.dataset.phase = snap.phase;

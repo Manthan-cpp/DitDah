@@ -96,10 +96,10 @@ describe('input readout', () => {
     expect(h.text('live')).toBe(before);
   });
 
-  it('drives the bar with scaleX(wordProgress) and stops frames when idle', () => {
+  it('drives the bar with scaleX(letterProgress) and stops frames when idle', () => {
     const fill = h.container.querySelector<HTMLElement>('[data-part="fill"]') as HTMLElement;
     h.tap(0, 100);
-    h.at(100 + 350);
+    h.at(100 + 150);
     expect(fill.style.transform).toBe('scaleX(0.5)');
     h.at(100 + 7 * U);
     expect(fill.style.transform).toBe('scaleX(1)');
@@ -108,11 +108,11 @@ describe('input readout', () => {
     expect(h.frames().size).toBe(1);
   });
 
-  it('labels the letter and word markers and hides the bar from screen readers', () => {
+  it('labels the letter marker and hides the bar from screen readers', () => {
     const bar = h.container.querySelector('.gap-bar');
     expect(bar?.getAttribute('aria-hidden')).toBe('true');
     expect(bar?.textContent).toContain('letter');
-    expect(bar?.textContent).toContain('word');
+    expect(bar?.textContent).not.toContain('word');
   });
 
   it('adds no symbol for single-channel events (classified later from duration)', () => {
