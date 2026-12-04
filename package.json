@@ -11,7 +11,8 @@
   "scripts": {
     "dev": "vite",
     "preview:design": "vite --open /src/ui/preview/index.html",
-    "build": "npm run typecheck && vite build",
+    "build": "npm run typecheck && npm run build:api && vite build",
+    "build:api": "node scripts/build-api.mjs",
     "preview": "vite preview",
     "typecheck": "npm run typecheck:core && npm run typecheck:functions && npm run typecheck:tools && npm run typecheck:app",
     "typecheck:core": "node scripts/typecheck-core.mjs",

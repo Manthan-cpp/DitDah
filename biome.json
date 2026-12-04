@@ -7,7 +7,13 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!**/*.md", "!**/lm-model.json", "!**/.kiro/**/*.meta.json"]
+    "includes": [
+      "**",
+      "!**/*.md",
+      "!**/lm-model.json",
+      "!**/.kiro/**/*.meta.json",
+      "!api/predict.mjs"
+    ]
   },
   "formatter": {
     "enabled": true,

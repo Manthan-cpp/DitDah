@@ -1,10 +1,11 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { handlePredict } from '../functions/lib/predict-handler';
-import { createRateLimiter } from '../functions/lib/rate-limit';
+import { handlePredict } from '../lib/predict-handler';
+import { createRateLimiter } from '../lib/rate-limit';
 
 /**
- * Vercel Serverless Function for POST /api/predict.
- * Reuses the shared Law 1 guard, rate limiter, and Gemini relay from functions/lib/.
+ * Vercel Serverless Function entrypoint for POST /api/predict.
+ * Bundled to api/predict.mjs via `npm run build:api` so Node 24 ESM on Vercel
+ * has zero relative-import resolution issues while sharing functions/lib/.
  */
 
 const limiter = createRateLimiter(Number(process.env.RATE_LIMIT_PER_MINUTE) || 60);

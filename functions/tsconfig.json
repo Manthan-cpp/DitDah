@@ -5,5 +5,5 @@
     "types": []
   },
   "include": ["./**/*.ts", "../src/core/predict/**/*.ts"],
-  "exclude": ["./**/*.test.ts", "../src/core/predict/**/*.test.ts"]
+  "exclude": ["./**/*.test.ts", "./vercel/**/*.ts", "../src/core/predict/**/*.test.ts"]
 }
