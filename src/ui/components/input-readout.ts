@@ -34,7 +34,7 @@ const STATUS: Readonly<Record<GapPhase, string>> = {
   idle: 'Ready. Tap DOT or DASH.',
   pressing: 'Pressing…',
   open: 'Letter open. Pause to end it.',
-  letter: 'Letter ended. Pause longer to end the word.',
+  letter: 'Letter ended. Tap next letter or pause to finish.',
 };
 
 const glyphs = (symbols: string): string =>

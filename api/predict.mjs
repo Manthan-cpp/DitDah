@@ -120,9 +120,9 @@ function normalize(text) {
 var DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 var MAX_SUGGESTIONS = 3;
 var SYSTEM_PROMPT = [
-  "You reconstruct clear, natural English sentences from Morse-code text input.",
-  "The decoded input may contain typos, dropped or mis-tapped letters, truncated word endings, jumbled word order, or space-separated single letters caused by Morse pause detection.",
-  "Treat spaces between single letters as tentative rather than strict word boundaries\u2014merge adjacent letters across spaces and recover dropped or mis-tapped characters to form the intended words and complete natural sentences.",
+  "You reconstruct clear, natural English sentences from Morse-code letter output.",
+  'Because the user focuses on tapping individual letters, the input often arrives either as continuous run-on letters with missing spaces (e.g., "INEEDWATERTODAY" or "CANUHELPME"), as space-separated single letters (e.g., "H E L L O"), or with typos, dropped letters, or jumbled word order.',
+  "Insert spaces at the right word boundaries in run-on letter sequences, merge space-separated letters into whole words, and correct minor Morse typos or scrambled characters to form natural English sentences.",
   "Stick strictly to the actual letters and words provided plus the recent conversation history\u2014never invent unrelated canned phrases or assume a medical or emergency topic unless the letters clearly point to it.",
   "Preserve every distinct request, phrase, or sentiment present in the input (for example, if two phrases appear, combine all of them into one natural response rather than dropping earlier words).",
   "Reply with one to three concise, natural English reconstructions, with the most faithful reconstruction first (at most 24 words each).",
@@ -162,7 +162,7 @@ function buildGeminiRequest(input) {
       responseJsonSchema: RESPONSE_SCHEMA,
       // Room for any hidden reasoning tokens as well as three short phrases.
       maxOutputTokens: 400,
-      temperature: 0.4
+      temperature: 0.25
     }
   };
 }

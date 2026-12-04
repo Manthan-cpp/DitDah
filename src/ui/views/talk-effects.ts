@@ -59,12 +59,15 @@ export function bindSpeechEffects(
     if (!beforeTriggered) {
       beforeTriggered = true;
       if (options.onBeforeSpeak?.()) {
+        clearTimer();
         waitWaitedMs += 200;
         timer = setTimeout(flushPending, 200);
         return;
       }
+      pending = [...session.getState().draft.words];
     }
     if (options.isResolving?.() && waitWaitedMs < 15500) {
+      clearTimer();
       waitWaitedMs += 200;
       timer = setTimeout(flushPending, 200);
       return;
@@ -112,8 +115,8 @@ export function bindSpeechEffects(
         pending.push(...action.words);
         scheduleFlush();
       } else if (action.type === 'draft/set' && state.prefs.speakIncrementally) {
-        // Auto-sentence updated the draft; speak immediately if we were waiting on resolution.
-        if (pending.length || timer !== null) {
+        // Live letter preview or Auto-sentence updated the draft.
+        if (action.words.length || pending.length || timer !== null) {
           pending = [...action.words];
           if (beforeTriggered) {
             clearTimer();

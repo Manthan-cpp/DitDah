@@ -185,20 +185,24 @@ export function mountTappingPart(
   // A reset starts a clean take: forget the message in progress and rebuild the decoder from the
   // (possibly reset) profile.
   let rawWords: DecodedWord[] = [];
+  let hasPeekPreview = false;
   kit.own(
     session.subscribe((_state, action) => {
       if (action.type === 'draft/clear') {
         rawWords = [];
+        hasPeekPreview = false;
         return;
       }
       if (action.type === 'turn/commit' && action.clearDraft) {
         rawWords = [];
+        hasPeekPreview = false;
         predictor.request(null);
         stream.reset();
         return;
       }
       if (action.type !== 'session/reset') return;
       rawWords = [];
+      hasPeekPreview = false;
       predictor.request(null);
       stream = makeStream();
       telemetry.reset();
@@ -210,10 +214,26 @@ export function mountTappingPart(
   let awaitingAutoSentence = false;
   const autoSentenceOn = (): boolean =>
     typeof slots.autoSentence === 'function' ? slots.autoSentence() : Boolean(slots.autoSentence);
+  const syncPeekPreview = (): void => {
+    const peekWords = stream
+      .peek()
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((text): DecodedWord => ({ text, confidence: 1, lowConfidence: false }));
+    if (!peekWords.length && !hasPeekPreview) return;
+    hasPeekPreview = peekWords.length > 0;
+    session.dispatch({ type: 'draft/set', words: [...rawWords, ...peekWords] });
+  };
   const addWords = (words: DecodedWord[]): void => {
     if (!words.length) return;
     rawWords.push(...words);
-    session.dispatch({ type: 'draft/words', words });
+    if (hasPeekPreview) {
+      hasPeekPreview = false;
+      session.dispatch({ type: 'draft/set', words: [...rawWords] });
+    } else {
+      session.dispatch({ type: 'draft/words', words });
+    }
     const last = words[words.length - 1];
     if (last) telemetry.update({ lastWord: last.text, lastConfidence: last.confidence });
     saveUnit();
@@ -328,6 +348,7 @@ export function mountTappingPart(
       : undefined,
     onSilenceCommit: (c) => {
       addWords(timed(() => stream.silence(c.kind)));
+      if (c.kind === 'letter' && slots.autoSentence) syncPeekPreview();
       if (!slots.autoSentence && session.getState().prefs.predictionEnabled) suggest();
     },
   });
@@ -392,8 +413,8 @@ export function mountTappingPart(
   return {
     isResolving: () => awaitingAutoSentence || predictor.state.kind === 'loading',
     requestAutoSentence: (): boolean => {
-      if (!autoSentenceOn()) return false;
       addWords(timed(() => stream.finish()));
+      if (!autoSentenceOn()) return false;
       const text = rawWords
         .map((w) => w.text)
         .join(' ')

@@ -75,7 +75,7 @@ describe('input readout', () => {
     expect(h.text('current')).toBe('none yet');
     expect(h.text('groups')).toBe('· −');
     expect(live()).toBe('Letter ended: dot dash.');
-    expect(h.text('status')).toBe('Letter ended. Pause longer to end the word.');
+    expect(h.text('status')).toBe('Letter ended. Tap next letter or pause to finish.');
     h.at(250 + 7 * U);
     expect(live()).toBe('Word ended.');
     expect(h.text('groups')).toBe('· −   /');
