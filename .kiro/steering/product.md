@@ -6,11 +6,11 @@ inclusion: always
 
 ## What it is
 
-DitDah is a two-way communication tool for deafblind and severely motor-impaired people
-(for example ALS or locked-in syndrome) who can reliably control only one input: a finger tap,
-a switch press, or a blink. The user taps Morse code. DitDah decodes it, speaks it aloud to the
-conversation partner, and sends the partner's reply back as vibration. It runs on an ordinary
-phone browser with no extra hardware.
+DitDah ("Speak in dots and dashes.") is a two-way communication tool for deafblind and severely
+motor-impaired people (for example ALS or locked-in syndrome) who can reliably control an input
+such as a finger tap, key press, or assistive switch. The user taps Morse code. DitDah decodes it,
+speaks it aloud to the conversation partner, and sends the partner's reply back as vibration. It
+runs on an ordinary phone browser with no extra hardware.
 
 It resurrects Morse code (first public telegraph message 1844; no longer a required international maritime
 distress mode since 1 February 1999) and adds the

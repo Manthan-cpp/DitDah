@@ -5,23 +5,34 @@ evidence for each claim. Where I cannot show that something happened, it says so
 when files changed, not how often a hook ran, so hook claims are limited to what the committed
 outputs and a live demonstration show.
 
-The project was built from `plan.md`, `system-design.md`, and `design.md` over three days
-(28 to 30 November 2026), one phase at a time, stopping for approval after each. Kiro held the
-rules, the written plans for the two largest pieces of foundational code, and two automations.
+The project was built from `plan.md`, `system-design.md`, and `design.md`, one phase at a time,
+evolving through feature specs for the core codec, input abstraction, landing visuals, Gemini phrase
+prediction, and multi-view conversation workspaces. `.kiro/` holds those 10 specifications,
+5 steering files governing architecture and accessibility, and 4 automated hooks.
 
 ## What is in `.kiro/`
 
 | Kind | Name | What it holds | Loaded |
 |---|---|---|---|
-| Spec | `morse-codec-foundation` | 15 requirements, 9 correctness properties, 38 tasks (all done): the ITU codec and the impairment simulator | requirements-first workflow |
-| Spec | `input-abstraction-layer` | 27 requirements, 12 correctness properties, 49 tasks (all done): the event bus, silence tracker, press-key adapter, and two-key Talk UI | requirements-first workflow |
-| Steering | `product.md` | What DitDah is, the honest-framing rules, verified prior art, ethics | always |
-| Steering | `tech.md` | Locked stack, commands, and the seven Laws | always |
-| Steering | `structure.md` | Directory boundaries, dependency direction, module map, design notes | always |
+| Spec | `morse-codec-foundation` | 15 requirements, 9 correctness properties, 38 tasks (done): the ITU codec and impairment simulator | requirements-first workflow |
+| Spec | `input-abstraction-layer` | 27 requirements, 12 correctness properties, 49 tasks (done): the event bus, silence tracker, press-key adapter, and core UI controls | requirements-first workflow |
+| Spec | `unified-site-chrome` | 6 requirements, design, and completed tasks: transparent floating header and staggered menu across all routes | fast-task workflow |
+| Spec | `ghost-fibers-hero` | 5 requirements, design, and completed tasks: lazy-loaded WebGL2 hero backdrop (`ghost-fibers.ts`) with reduced-motion fallback | fast-task workflow |
+| Spec | `color-bends-background` | 4 requirements, design, and completed tasks: fixed WebGL shader layer (`color-bends.ts`) fading behind Home below the hero | fast-task workflow |
+| Spec | `morse-history-reveal` | 4 requirements, design, and completed tasks: scroll-revealed Samuel Morse telegraph history sections (`scroll-reveal.ts`) | requirements-first workflow |
+| Spec | `scroll-image-sequence` | 5 requirements, design, and completed tasks: 300-frame ScrollExpand sequence scrubbed across 6.5 screen heights | fast-task workflow |
+| Spec | `sequence-captions` | 4 requirements, design, and completed tasks: frame-timed captions synchronized to ScrollExpand (`sequence-captions.ts`) | fast-task workflow |
+| Spec | `gemini-auto-sentences` | 4 EARS requirements, architecture design, and completed tasks: Law 1 payload contract, opt-in `Auto sentences`, multi-model Gemini fallback (`api/predict.mjs`), and `Configure` bindings | requirements-first workflow |
+| Spec | `conversation-views` | 5 EARS requirements, architecture design, and completed tasks: `#/`, `#/transmit`, `#/receive`, `#/history` workspaces, shared session sync, `A–Z`/`0–9` vocabulary grid, and haptics | requirements-first workflow |
+| Steering | `product.md` | What DitDah is, honest-framing rules, verified prior art, ethics | always |
+| Steering | `tech.md` | Locked stack, commands, Vercel/Cloudflare relay setup, and the seven Laws | always |
+| Steering | `structure.md` | Directory boundaries, dependency direction, module map, routing, design notes | always |
 | Steering | `dsp-conventions.md` | Timing model, event and channel rules, character set, purity, normalizer guardrails | when editing `src/core/**` or `src/adapters/llm/**` |
 | Steering | `accessibility-rules.md` | Touch targets, contrast, never colour alone, screen readers, keyboard, motion | when editing `src/ui/**`, `src/adapters/**`, `index.html`, or CSS |
 | Hook | `lint-on-save.json` | Biome check with safe fixes after a TypeScript, JavaScript, JSON, CSS, or HTML file is saved, and after the agent's write tool | file save, tool use |
 | Hook | `accuracy-auditor.json` | Runs `npm run eval:accuracy` after any `.ts` file under `src/core/` is saved | file save |
+| Hook | `a11y-contrast-guard.json` | Runs `npx vitest run src/ui/styles/tokens.test.ts src/ui/a11y-styles.test.ts` after saving CSS under `src/ui/styles/` | file save |
+| Hook | `law1-privacy-guard.json` | Runs `npx vitest run src/core/predict/law1-structure.test.ts functions/relay.test.ts` after saving under `src/core/predict/`, `functions/`, or `api/` | file save |
 
 There is no `settings/mcp.json`. No MCP servers were used.
 
@@ -42,9 +53,21 @@ tracker advanced by an adapter's clock), and an interrupted press is discarded r
 completed. The streaming decoder, calibration, and Talk screen were later built on that bus
 without changing it, which is the property the spec was written to give.
 
-The specs were reconciled with the finished code in this pass (see
-[Drift found and fixed](#drift-found-and-fixed)). The original `as built` notes in the codec spec
-landed in the commit that added the code (67880c0); the risk list was updated only in this pass.
+The specs were reconciled with the finished code in subsequent passes (see
+[Drift found and fixed](#drift-found-and-fixed)). In addition to the codec and input foundations:
+
+- **Home experience & visual specs (`unified-site-chrome`, `ghost-fibers-hero`,
+  `color-bends-background`, `morse-history-reveal`, `scroll-image-sequence`,
+  `sequence-captions`)** governed the progressive WebGL/GSAP experience on `#/` while keeping the
+  heavy shaders out of the precache list (`src/sw/precache.ts`) and honouring `prefers-reduced-motion`.
+- **`gemini-auto-sentences`** formalizes Law 1 isolation (`src/core/predict/contract.ts`), the
+  opt-in `Auto sentences` toggle (`src/ui/views/transmit.ts`), dual spaced/joined character prompts,
+  and the Vercel multi-model Gemini fallback chain (`api/predict.mjs` compiled from
+  `functions/lib/predict-handler.ts`).
+- **`conversation-views`** formalizes the shipped `#/`, `#/transmit`, `#/receive`, and `#/history`
+  routes built around `createConversationKit`, `Vocabulary (A–Z, 0–9)`, desktop key binding
+  (`Configure`), 3 s auto-speak, synchronized vibration/pulse/tone replay, and calibration-preserving
+  `Clear history`.
 
 ## Steering files that shaped real decisions
 
@@ -79,6 +102,15 @@ also rejects a browser global in the core.
 `src/core/`. The script (`scripts/eval-accuracy.ts`) regenerates `docs/accuracy-table.md` and exits
 non-zero if beam search takes 10 ms or more per word, so a latency regression is reported back to
 the agent instead of sitting in a stale file. It takes roughly 3 to 5 seconds.
+
+**`a11y-contrast-guard.json`** runs `npx vitest run src/ui/styles/tokens.test.ts src/ui/a11y-styles.test.ts`
+after saving any `.css` file under `src/ui/styles/`. This turns WCAG contrast ratios, touch-target
+sizes, focus outlines, and non-colour status indicators from static rules in `accessibility-rules.md`
+into an automated pass/fail check on every stylesheet change.
+
+**`law1-privacy-guard.json`** runs `npx vitest run src/core/predict/law1-structure.test.ts functions/relay.test.ts`
+after saving any `.ts` or `.mjs` file under `src/core/predict/`, `functions/`, or `api/`. It ensures
+neither the client predictor nor the serverless relay imports timing modules or forwards timing fields.
 
 What the hooks produced that can be seen in the repository:
 
@@ -170,8 +202,11 @@ This pass compared `.kiro/` with the finished code. Findings, all now corrected:
   copy now says typing speed has not been measured. The "retired in 1999" wording was narrowed to
   what the sources say: no longer a required international maritime distress mode from
   1 February 1999.
-- Steering and hook text that still said "planned", "will be", or "removed once real screens
-  exist" was brought up to date.
+- Steering, specs, and docs text that still referenced pre-consolidation routes (`#/talk`, `#/calibrate`,
+  `#/settings`, `#/about`), `"or a blink"`, or Cloudflare-only deployment (`wrangler` only,
+  `gemini-3.5-flash-lite` primary) was reconciled with the shipped 4-route app (`#/`, `#/transmit`,
+  `#/receive`, `#/history`), Vercel serverless build (`api/predict.mjs`), and `gemini-3-flash-preview`
+  primary model chain.
 ## Social Blitz draft
 
 Post as is, or trim. Replace `[DEMO LINK]` and `[VIDEO LINK]` once they exist; neither exists yet.

@@ -10,7 +10,7 @@ inclusion: always
 |---|---|---|
 | Language | TypeScript 7 (strict) | `noUncheckedIndexedAccess`, `verbatimModuleSyntax` on |
 | Build / dev server | Vite 8 | Vanilla SPA. **No UI framework** (no React/Vue/Svelte) |
-| Routing | Hash-based view switching (`#/`, `#/calibrate`, `#/transmit`, `#/receive`, `#/talk`, `#/settings`, `#/about`) | Works on static hosting and under a service worker with no rewrites |
+| Routing | Hash-based view switching (`#/`, `#/transmit`, `#/receive`, `#/history`) | Works on static hosting and under a service worker with no rewrites |
 | Tests | Vitest 5, always `vitest --run` (never watch mode) | `npm test` |
 | DOM tests | happy-dom (dev only), opted into per file | Shell focus/title/announcement tests |
 | Node scripts | tsx (dev only) | Runs `scripts/*.ts` against the TypeScript core (eval, tuning, LM build) |
@@ -18,7 +18,7 @@ inclusion: always
 | Lint + format | Biome 2 | `npm run lint` / `npm run lint:fix`. Markdown is excluded from Biome |
 | Package manager | npm | Commit `package-lock.json` |
 | Runtime | Node 24 LTS (`.nvmrc`) | Evaluation harness runs core code directly in Node |
-| Hosting | Cloudflare Pages (+ one Pages Function for the Gemini relay) | See `structure.md` and `functions/README.md` |
+| Hosting | Vercel (`dist/` + `api/predict.mjs` built by `npm run build:api`) or Cloudflare Pages (`functions/`) | See `structure.md`, `vercel.json`, and `functions/README.md` |
 | Speech | Web Speech API (`speechSynthesis`) | No paid cloud TTS |
 | Haptics | Web Vibration API, sent as patterns of at most 89 entries | Progressive enhancement; unsupported on iOS Safari; optional Web Audio tone as a preview |
 | LLM | Google Gemini (free tier), phrase suggestions only | Through the relay or the user's own key, never a bundled key |
@@ -44,7 +44,7 @@ Target production bundle < 150 KB gzipped excluding LM weights and icons; the me
 - `npm run lint:fix` — apply safe fixes and formatting
 - `npm run typecheck` — core (no DOM types), then `functions/tsconfig.json` (Workers types), then `tsconfig.tools.json` (build scripts and service worker code), then the app
 - `npm test` — Vitest single run
-- `npm run build` — typecheck, then Vite production build to `dist/` (a Vite plugin also writes
+- `npm run build` — runs `npm run typecheck`, `npm run build:api` (emits `api/predict.mjs`), then Vite production build to `dist/` (a Vite plugin also writes
   `dist/sw.js` with a content-hash cache version)
 - `npm run eval:accuracy` — regenerate `docs/accuracy-table.md` (also run by the accuracy-auditor hook)
 - `npm run eval:tune` — sweep decoder/normalizer settings on the dev corpus, writes `docs/tuning.md` (~30 s)
@@ -99,7 +99,7 @@ the confirmation appropriate to its layer. LLM suggestions require an explicit a
 ## Secrets (system-design.md §2.2)
 
 - A Gemini API key MUST NEVER be committed or appear in client source or bundles.
-- Public demo: a stateless Cloudflare Pages Function relay holds the key in an environment
+- Public demo: a stateless serverless relay (`api/predict.mjs` on Vercel, backed by `functions/lib/predict-handler.ts`) holds the key in an environment
   variable, persists nothing, and rate-limits per IP.
 - Local/judge use: optional bring-your-own-key field stored only on the device.
 - `.env*` and `.dev.vars` are gitignored; only `.env.example` (no real values) may be committed.

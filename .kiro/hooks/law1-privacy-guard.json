@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "law1-privacy-guard",
+      "description": "Enforces Law 1 isolation (timing data never reaches the LLM) and verifies stateless relay behavior whenever prediction core or relay files are saved.",
+      "trigger": "PostFileSave",
+      "matcher": "(src[\\\\/]core[\\\\/]predict|functions|api)[\\\\/].*\\.(ts|mjs)$",
+      "action": {
+        "type": "command",
+        "command": "npx vitest run src/core/predict/law1-structure.test.ts functions/relay.test.ts"
+      },
+      "timeout": 60
+    }
+  ]
+}

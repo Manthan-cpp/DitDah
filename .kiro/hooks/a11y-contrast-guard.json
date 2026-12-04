@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "a11y-contrast-guard",
+      "description": "Runs WCAG contrast, color-blind distinction, and accessible stylesheet checks (tokens.test.ts and a11y-styles.test.ts) whenever a stylesheet under src/ui/styles/ is saved.",
+      "trigger": "PostFileSave",
+      "matcher": "src[\\\\/]ui[\\\\/]styles[\\\\/].*\\.css$",
+      "action": {
+        "type": "command",
+        "command": "npx vitest run src/ui/styles/tokens.test.ts src/ui/a11y-styles.test.ts"
+      },
+      "timeout": 60
+    }
+  ]
+}

@@ -11,9 +11,19 @@ locked-in syndrome) and have a single input they can control.
 
 **Kiroween Hackathon 2026, Resurrection track.** Morse code carried the first public telegraph
 message in 1844 and stopped being a required international maritime distress mode on
-1 February 1999. DitDah resurrects it with three layers that earlier Morse tools for deafblind
-people did not have: an adaptive timing normalizer, a beam-search decoder over a character
-language model, and SpeakFaster-style LLM phrase expansion that the user must accept.
+1 February 1999. DitDah ("Speak in dots and dashes.") resurrects it with three layers that earlier
+Morse tools for deafblind people did not have: an adaptive timing normalizer, a beam-search
+decoder over a character language model, and SpeakFaster-style LLM phrase expansion that the user
+must confirm or opt into.
+
+## How Kiro was used
+
+DitDah is organized around spec-driven development and automated guardrails in [`.kiro/`](.kiro/):
+
+- **[10 feature specs](.kiro/specs/)** — EARS requirements, design architecture, and verified tasks spanning [`morse-codec-foundation`](.kiro/specs/morse-codec-foundation/), [`input-abstraction-layer`](.kiro/specs/input-abstraction-layer/), [`gemini-auto-sentences`](.kiro/specs/gemini-auto-sentences/), [`conversation-views`](.kiro/specs/conversation-views/), and the six landing/chrome specs.
+- **[5 scoped steering files](.kiro/steering/)** — always-on architecture laws ([`tech.md`](.kiro/steering/tech.md), [`structure.md`](.kiro/steering/structure.md), [`product.md`](.kiro/steering/product.md)) plus path-scoped rules for DSP/LLM isolation ([`dsp-conventions.md`](.kiro/steering/dsp-conventions.md)) and WCAG AA/AAA accessibility ([`accessibility-rules.md`](.kiro/steering/accessibility-rules.md)).
+- **[4 active IDE hooks](.kiro/hooks/)** — live checks on save that run Biome (`lint-on-save.json`), regenerate decoder benchmarks (`accuracy-auditor.json`), enforce WCAG contrast tokens (`a11y-contrast-guard.json`), and prove timing data never leaks to the LLM (`law1-privacy-guard.json`).
+- **Full write-up & verified catches:** see [`docs/kiro-usage.md`](docs/kiro-usage.md) for every spec, architectural catch, and drift reconciliation.
 
 ## Read this first: what is and is not claimed
 
@@ -34,20 +44,11 @@ language model, and SpeakFaster-style LLM phrase expansion that the user must ac
 
 ## What it does
 
-- **Calibrate** (`#/calibrate`): a short tap exercise learns the person's base unit. It can be
-  skipped; DitDah then starts at the standard 150 ms and adapts as they tap.
-- **Transmit** (`#/transmit`, Morse to English): large Dot and Dash keys, live decoding, phrase
-  suggestions, and speech.
-- **Receive** (`#/receive`, English to Morse): type a reply, see its exact Morse as you type, and
-  feel it as vibration with a synchronized pulse and optional tone. Both tabs share one
-  conversation.
-- **Talk** (`#/talk`): both directions on one screen. Large Dot and Dash keys (pointer, touch, or Space and Enter when focused).
-  Words are decoded as the person taps, shown with a dashed underline and a "?" icon when
-  confidence is low, and spoken incrementally with the browser's speech synthesis. The
-  partner's typed reply plays back as vibration, with a synchronized on-screen pulse and an
-  optional tone for devices that cannot vibrate.
-- **Phrase suggestions** (optional, off by default): after a few letters, one to three full
-  phrases are offered. Nothing is spoken or sent until the user taps one (Law 7).
+- **Home** (`#/`): interactive GhostFibers & ColorBends landing experience, Morse history scroll reveal, 300-frame scrubbed telegraph story, and entry points into Transmit and Receive.
+- **Transmit** (`#/transmit`, Morse to English): sticky Dot (`Dit`) and Dash (`Dah`) keys (pointer, touch, or Space/Enter), custom key/switch bindings (`Configure`), a full **Vocabulary (`A–Z`, `0–9`)** reference grid, pace presets (`Very slow` through `Very fast`), live decoding with low-confidence word flags, **Auto sentences** (opt-in Gemini prediction), and automatic/manual speech synthesis.
+- **Receive** (`#/receive`, English to Morse): type a reply, see its exact Morse as you type, and feel it as vibration with a synchronized pulse and optional tone.
+- **History** (`#/history`): unified conversation timeline synced across Transmit and Receive, with spoken/replayed turns and calibration-preserving `Clear history`.
+- **Phrase suggestions** (optional, off by default via `Auto sentences`): after a few letters, one to three context-aware phrases or sentence completions are offered (Law 1 + Law 7).
 - **Saved conversation**: settings, the learned rhythm, and the last 200 turns are kept in
   `localStorage` on the device.
 - **Two-tab demo with no network**: see [Two-device demo](#two-device-demo).
@@ -191,11 +192,7 @@ ui  ─────────────────▶  core
 | 6 | Local-first. | Only phrase prediction touches the network; the service worker never touches `/api/` |
 | 7 | Explicit confirmation. | Suggestions need an accept; low-confidence words are marked |
 
-**Hosting.** A static Vite build served by Cloudflare Pages, plus one Pages Function
-(`functions/api/predict.ts`). The function is a stateless relay that holds the Gemini key in an
-environment secret, stores nothing, does not log text, and keeps a best-effort per-IP rate limit
-in memory. **Offline.** A service worker caches the app shell and the language model; the app
-installs from a web manifest. See [`functions/README.md`](functions/README.md) for the relay.
+**Hosting.** A static Vite build (`dist/`) served on Vercel (with `api/predict.mjs` compiled by `npm run build:api` from `functions/lib/predict-handler.ts`) or Cloudflare Pages (`functions/api/predict.ts`). The relay holds the Gemini key in an environment secret, stores nothing, does not log text, and keeps a best-effort per-IP rate limit in memory. **Offline.** A service worker caches the app shell and the language model; the app installs from a web manifest. See [`functions/README.md`](functions/README.md) for the relay.
 
 **Other documents:** [`docs/accuracy-table.md`](docs/accuracy-table.md),
 [`docs/performance.md`](docs/performance.md), [`docs/tuning.md`](docs/tuning.md),
@@ -214,15 +211,11 @@ npm run dev        # dev server; the service worker is not registered in dev
 Open the URL Vite prints. Without the relay, phrase suggestions show "Offline — Manual Morse
 Active" and everything else works.
 
-Useful URL flags: `?debug` shows the raw event panel on Talk, and `?demo` shows demo tools
-(telemetry overlay, Blindfold Isolation, Quick Demo Reset).
+Useful URL flags: `?debug` shows the raw event panel (`/?debug#/transmit`), and `?demo` shows demo tools (telemetry overlay, Blindfold Isolation, Quick Demo Reset) (`/?demo#/transmit`).
 
 ### Two-device demo
 
-No network is needed. On one machine, open `/?role=sender#/talk` in one tab and
-`/?role=partner#/talk` in another. The conversation is mirrored through `BroadcastChannel`.
-Speech plays on the partner tab, and the reply is felt on the sender tab. Settings and the timing
-profile are never mirrored.
+No network is needed. On one machine, open `#/transmit` in one tab and `#/receive` in another. The conversation is mirrored through `BroadcastChannel` (`ditdah.sync`). Speech plays on Transmit, and the reply is felt on Receive. Settings and the timing profile are never mirrored.
 
 ## Commands
 
@@ -252,35 +245,25 @@ In Chrome, open DevTools, then Application, then Service Workers, confirm the wo
 tick Offline, and reload. The app should still load and decode. `verify:pwa` checks files, not
 behaviour on a phone; installing and going offline on a real device is still to be verified.
 
-## Deploy to Cloudflare Pages
+## Deploy
 
-The repository root is the project. `functions/` at the root is picked up automatically.
+The repository ships ready for **Vercel** (`vercel.json` + `api/predict.mjs`) and **Cloudflare Pages** (`functions/` + `wrangler.toml`):
 
-1. Push the repository to GitHub and create a Pages project from it in the Cloudflare dashboard
-   (Workers and Pages, Create, Pages, Connect to Git).
-2. Build settings: build command `npm run build`, output directory `dist`. Pages reads `.nvmrc`,
-   so the build uses Node 24.
-3. Under Settings, Variables and Secrets, add:
-   - `GEMINI_API_KEY` (encrypted secret): a key from Google AI Studio. **Never commit it.** It must
-     not appear in client code or bundles; the relay is the only place that reads it.
-   - `GEMINI_MODEL` (optional): defaults to `gemini-3.5-flash-lite`. Model names change often,
-     so check Google's current list before deploying.
-   - `RATE_LIMIT_PER_MINUTE` (optional): per IP, per isolate, default 20. This limit is best
-     effort. Add a Cloudflare rate-limiting rule on `/api/predict` for a hard cap.
-4. Deploy. Visit `/`, enable suggestions in Settings (after reading the privacy notice), and
-   tap a few letters to test the relay.
+1. Push the repository to GitHub and import it in **Vercel** (recommended) or Cloudflare Pages.
+2. Build settings: build command `npm run build` (runs typechecks, `npm run build:api`, and `vite build`), output directory `dist`.
+3. Add environment variables:
+   - `GEMINI_API_KEY` (encrypted secret): a key from Google AI Studio. **Never commit it.** It must not appear in client code or bundles; the stateless relay is the only place that reads it.
+   - `GEMINI_MODEL` (optional): defaults to `gemini-3-flash-preview` with automatic fallback through `gemini-3.1-flash-lite`, `gemini-3.5-flash`, and `gemini-3.5-flash-lite`.
+   - `RATE_LIMIT_PER_MIN` (optional): per-IP rate limit, default 20 (capped at 600).
+4. Deploy. Open `/#/transmit`, toggle **Auto sentences** on, and tap a few letters to test phrase suggestions.
 
-Command line alternative:
+For Cloudflare Pages CLI deployment:
 
 ```bash
 npm run build
 npx wrangler pages deploy dist --project-name ditdah
 npx wrangler pages secret put GEMINI_API_KEY --project-name ditdah
 ```
-
-Direct Upload from the dashboard does not support Functions, so use Git integration or Wrangler.
-To try the relay locally, copy `.env.example` to `.dev.vars`, fill in a key, run
-`npm run build`, then `npx wrangler pages dev dist`.
 
 ## Privacy
 
@@ -299,8 +282,9 @@ src/core/        pure logic: codec, simulator, normalizer, decoder, evaluation, 
 src/adapters/    browser shells: pointer input, clock, speech, vibration, storage, sync, LLM, PWA
 src/ui/          views, components, design tokens, styles
 src/sw/          service worker template
-functions/       the stateless Gemini relay
-scripts/         evaluation, tuning, icons, performance report, PWA check
+api/             Vercel serverless endpoint (predict.mjs compiled from functions/)
+functions/       shared Gemini relay handler + Cloudflare Pages adapter
+scripts/         API bundler, evaluation, tuning, icons, performance report, PWA check
 docs/            generated tables and written reports
 .kiro/           specs, steering files, and hooks
 ```
