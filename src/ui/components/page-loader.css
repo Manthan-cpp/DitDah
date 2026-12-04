@@ -24,8 +24,9 @@
 .site-loader__sub {
   margin: 0;
   color: var(--color-text-muted);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--font-size-sm);
-  letter-spacing: var(--letter-spacing-display);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.24em;
   text-transform: uppercase;
 }

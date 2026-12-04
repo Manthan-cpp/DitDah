@@ -4,9 +4,9 @@ import { mountShuffle } from './shuffle';
 import './page-loader.css';
 
 export interface PageLoaderOptions {
-  /** Minimum display time (ms) before fading away once loaded. Default: 1100. */
+  /** Minimum display time (ms) before fading away once loaded. Default: 4000. */
   minDurationMs?: number;
-  /** Maximum time (ms) to wait for window load before fading out anyway. Default: 2500. */
+  /** Maximum time (ms) to wait for window load before fading out anyway. Default: 4500. */
   maxWaitMs?: number;
   /** Fade-out duration (ms). Default: 420. */
   fadeMs?: number;
@@ -21,8 +21,8 @@ export function mountPageLoader(doc: Document, options: PageLoaderOptions = {}):
   if (!win || !doc.body) return () => {};
 
   const reduced = motionReduced(doc);
-  const minDurationMs = reduced ? 0 : (options.minDurationMs ?? 1100);
-  const maxWaitMs = reduced ? 0 : (options.maxWaitMs ?? 2500);
+  const minDurationMs = reduced ? 0 : (options.minDurationMs ?? 4000);
+  const maxWaitMs = reduced ? 0 : (options.maxWaitMs ?? 4500);
   const fadeMs = reduced ? 0 : (options.fadeMs ?? 420);
 
   const overlay = doc.createElement('div');
@@ -37,16 +37,17 @@ export function mountPageLoader(doc: Document, options: PageLoaderOptions = {}):
   const unmountShuffle = mountShuffle(inner, {
     text: 'DitDah',
     tag: 'p',
-    effect: 'slide',
-    shuffleDirection: 'up',
-    duration: 0.35,
+    effect: 'blur',
+    shuffleDirection: 'right',
+    duration: 0.45,
     animationMode: 'evenodd',
-    shuffleTimes: 1,
+    shuffleTimes: 2,
     ease: 'power3.out',
-    stagger: 0.03,
+    stagger: 0.04,
+    scrambleCharset: '·−',
     accentColor: 'var(--color-accent-primary-text)',
     loop: true,
-    loopDelay: 0.25,
+    loopDelay: 0.7,
     triggerOnHover: false,
     respectReducedMotion: true,
   });
