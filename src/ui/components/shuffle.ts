@@ -151,7 +151,7 @@ export function mountShuffle(container: HTMLElement, options: ShuffleOptions): (
 
   const ensureFilters = (unit: number): void => {
     if (svg || !blurred) return;
-    blurMax = Math.max(2, unit * (mode === 'blur' ? 0.26 : 0.24));
+    blurMax = Math.max(2, unit * (mode === 'blur' ? 0.1 : 0.16));
     svg = doc.createElementNS(SVG_NS, 'svg');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('width', '0');
@@ -228,8 +228,8 @@ export function mountShuffle(container: HTMLElement, options: ShuffleOptions): (
       const parent = ch.parentElement;
       if (!parent) continue;
       const rect = ch.getBoundingClientRect();
-      const w = Math.ceil(rect.width) || 24;
-      const h = Math.ceil(rect.height) || 40;
+      const w = Math.max(Math.ceil(rect.width), ch.scrollWidth) || 24;
+      const h = Math.max(Math.ceil(rect.height), ch.scrollHeight) || 40;
 
       const wrap = doc.createElement('span');
       Object.assign(wrap.style, {
@@ -354,7 +354,7 @@ export function mountShuffle(container: HTMLElement, options: ShuffleOptions): (
     showGlyph(cell, Math.max(0, Math.min(last, nearest)));
     const speed = trackSpeed(cell, t);
     gsap.set(cell.inner, {
-      [axis]: (forward ? 1 : -1) * phase * cell.size * 0.42,
+      [axis]: (forward ? 1 : -1) * phase * cell.size * 0.14,
       opacity: 0.5 + 0.5 * Math.cos(phase * Math.PI) ** 0.7,
     });
     setBlur(cell, speed * cell.size * 0.012);

@@ -7,7 +7,7 @@
   display: inline-flex;
   align-items: baseline;
   justify-content: center;
-  gap: 0.02em;
+  gap: 0.08em;
   max-width: 100%;
   margin: 0;
   white-space: nowrap;
@@ -16,7 +16,7 @@
   font-size: clamp(2.75rem, 10vw, 5.5rem);
   font-weight: var(--font-weight-bold);
   line-height: 1.15;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   color: var(--color-text-primary);
   visibility: hidden;
 }

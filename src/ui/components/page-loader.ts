@@ -33,13 +33,14 @@ export function mountPageLoader(doc: Document, options: PageLoaderOptions = {}):
   const inner = doc.createElement('div');
   inner.className = 'site-loader__inner';
   overlay.append(inner);
+  doc.body.append(overlay);
 
   const unmountShuffle = mountShuffle(inner, {
     text: 'DitDah',
     tag: 'p',
-    effect: 'blur',
-    shuffleDirection: 'right',
-    duration: 0.45,
+    effect: 'flip',
+    shuffleDirection: 'up',
+    duration: 0.42,
     animationMode: 'evenodd',
     shuffleTimes: 2,
     ease: 'power3.out',
@@ -56,8 +57,6 @@ export function mountPageLoader(doc: Document, options: PageLoaderOptions = {}):
   sub.className = 'site-loader__sub';
   sub.textContent = 'One Bit, Full Voice';
   inner.append(sub);
-
-  doc.body.append(overlay);
 
   let disposed = false;
   let loaded = doc.readyState === 'complete';
