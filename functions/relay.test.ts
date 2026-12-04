@@ -121,6 +121,26 @@ describe('relay', () => {
     expect(limitFromEnv({ RATE_LIMIT_PER_MINUTE: '99999' })).toBe(600);
     expect(limitFromEnv({ RATE_LIMIT_PER_MINUTE: 'x' })).toBe(20);
   });
+
+  it('falls back to secondary models when the primary returns 503', async () => {
+    const fetchFn = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response('busy', { status: 503 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            candidates: [
+              { content: { parts: [{ text: '{"suggestions":["I HAVE LEG PAIN."]}' }] } },
+            ],
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        ),
+      );
+    const res = await setup({ fetchFn }).call({ utterance: 'ILEGPAN', turns: [] });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ suggestions: ['I HAVE LEG PAIN.'] });
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe('rate limiter', () => {

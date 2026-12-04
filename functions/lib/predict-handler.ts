@@ -1,6 +1,10 @@
 import { assertPredictionInput, Law1Violation } from '../../src/core/predict/contract';
 import { parseGeminiResponse } from '../../src/core/predict/parse';
-import { buildGeminiRequest, DEFAULT_GEMINI_MODEL } from '../../src/core/predict/prompt';
+import {
+  buildGeminiRequest,
+  DEFAULT_GEMINI_MODEL,
+  FALLBACK_GEMINI_MODELS,
+} from '../../src/core/predict/prompt';
 import type { RateLimiter } from './rate-limit';
 
 /**
@@ -40,7 +44,7 @@ export async function handlePredict(
 ): Promise<Response> {
   if (request.method !== 'POST') return json(405, { error: 'method' }, { allow: 'POST' });
 
-  const key = env.GEMINI_API_KEY;
+  const key = env.GEMINI_API_KEY?.trim();
   if (!key) return json(503, { error: 'not-configured' });
 
   const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
@@ -64,24 +68,40 @@ export async function handlePredict(
     return json(400, { error: e instanceof Law1Violation ? 'invalid' : 'invalid' });
   }
 
-  const model = env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
+  const configured = env.GEMINI_MODEL?.trim();
+  const models = configured ? [configured] : [DEFAULT_GEMINI_MODEL, ...FALLBACK_GEMINI_MODELS];
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), UPSTREAM_TIMEOUT_MS);
+  let sawRateLimit = false;
   try {
-    const res = await deps.fetchFn(
-      `${GEMINI_ENDPOINT}/${encodeURIComponent(model)}:generateContent`,
-      {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-        body: upstreamBody,
-        signal: ctl.signal,
-      },
-    );
-    if (res.status === 429) return json(429, { error: 'rate-limited' }, { 'retry-after': '30' });
-    if (!res.ok) return json(502, { error: 'upstream' });
-    return json(200, { suggestions: parseGeminiResponse(await res.json()) });
-  } catch {
-    return json(502, { error: 'upstream' });
+    for (const model of models) {
+      if (ctl.signal.aborted) break;
+      try {
+        const res = await deps.fetchFn(
+          `${GEMINI_ENDPOINT}/${encodeURIComponent(model)}:generateContent`,
+          {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+            body: upstreamBody,
+            signal: ctl.signal,
+          },
+        );
+        if (res.status === 429) {
+          sawRateLimit = true;
+          continue;
+        }
+        if (!res.ok) continue;
+        const suggestions = parseGeminiResponse(await res.json());
+        if (suggestions.length || model === models[models.length - 1]) {
+          return json(200, { suggestions });
+        }
+      } catch {
+        // Try the next fallback model if budget remains.
+      }
+    }
+    return sawRateLimit
+      ? json(429, { error: 'rate-limited' }, { 'retry-after': '30' })
+      : json(502, { error: 'upstream' });
   } finally {
     clearTimeout(timer);
   }

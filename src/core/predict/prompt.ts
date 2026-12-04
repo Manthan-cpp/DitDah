@@ -6,17 +6,17 @@ import { assertPredictionInput, type PredictionInput } from './contract';
  */
 
 /** Model names change often; the relay reads GEMINI_MODEL, and this is only the fallback. */
-export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash';
+export const FALLBACK_GEMINI_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'] as const;
 export const MAX_SUGGESTIONS = 3;
 
 export const SYSTEM_PROMPT = [
-  'You reconstruct clear, natural English sentences from Morse-code letter output.',
-  'Because the user focuses on tapping individual letters, the input often arrives either as continuous run-on letters with missing spaces (e.g., "INEEDWATERTODAY" or "CANUHELPME"), as space-separated single letters (e.g., "H E L L O"), or with typos, dropped letters, or jumbled word order.',
-  'Insert spaces at the right word boundaries in run-on letter sequences, merge space-separated letters into whole words, and correct minor Morse typos or scrambled characters to form natural English sentences.',
-  'Stick strictly to the actual letters and words provided plus the recent conversation history—never invent unrelated canned phrases or assume a medical or emergency topic unless the letters clearly point to it.',
-  'Preserve every distinct request, phrase, or sentiment present in the input (for example, if two phrases appear, combine all of them into one natural response rather than dropping earlier words).',
-  'Reply with one to three concise, natural English reconstructions, with the most faithful reconstruction first (at most 24 words each).',
-  'Use only letters, digits, spaces, and basic punctuation. Do not explain; if the input is truly empty or unintelligible even with context, return fewer options.',
+  'You reconstruct clear, complete, grammatically natural English sentences from Morse-code letter output in an assistive voice communication app (used for everyday conversation, requests, feelings, and physical needs).',
+  'Because the user taps one letter at a time and may skip spaces or drop letters to save effort, the input often arrives as unspaced run-on letters, space-separated single letters, shortened spellings with missing vowels, typos, or omitted helper words (such as pronouns, articles, or linking verbs).',
+  'Insert spaces at natural word boundaries, keep every recognizable content word present in the letters (fixing adjacent misspelled/truncated words to match it in context rather than replacing recognizable words with unrelated ones), restore omitted letters, and ALWAYS supply the missing connecting verb/preposition/article so the first suggestion is a grammatically complete natural English sentence rather than a telegraphic fragment.',
+  'Never echo back unspaced gibberish or broken word fragments when a natural English meaning fits the letters.',
+  'Use the recent conversation history when present to resolve ambiguity, preserve every distinct phrase or request in the input, and never invent unrelated topics not grounded in the letters.',
+  'Reply with one to three concise, natural English sentences or phrases (at most 24 words each). Use only letters, digits, spaces, and basic punctuation. Do not explain.',
 ].join(' ');
 
 export interface GeminiRequest {
@@ -30,6 +30,7 @@ export interface GeminiRequest {
     readonly responseJsonSchema: unknown;
     readonly maxOutputTokens: number;
     readonly temperature: number;
+    readonly thinkingConfig: { readonly thinkingLevel: 'minimal' };
   };
 }
 
@@ -67,9 +68,10 @@ export function buildGeminiRequest(input: unknown): GeminiRequest {
     generationConfig: {
       responseMimeType: 'application/json',
       responseJsonSchema: RESPONSE_SCHEMA,
-      // Room for any hidden reasoning tokens as well as three short phrases.
-      maxOutputTokens: 400,
+      // Headroom for minimal reasoning + up to three complete sentences.
+      maxOutputTokens: 1000,
       temperature: 0.25,
+      thinkingConfig: { thinkingLevel: 'minimal' },
     },
   };
 }

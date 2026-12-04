@@ -55,7 +55,11 @@ export function parseGeminiResponse(json: unknown): string[] {
   let text = '';
   for (const part of parts) if (isRecord(part) && typeof part.text === 'string') text += part.text;
   try {
-    const parsed: unknown = JSON.parse(text);
+    const raw = text.trim();
+    const start = raw.indexOf('{');
+    const end = raw.lastIndexOf('}');
+    const jsonText = start >= 0 && end > start ? raw.slice(start, end + 1) : raw;
+    const parsed: unknown = JSON.parse(jsonText);
     return isRecord(parsed) ? sanitizeSuggestions(parsed.suggestions) : [];
   } catch {
     return [];

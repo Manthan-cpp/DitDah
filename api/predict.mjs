@@ -117,16 +117,16 @@ function normalize(text) {
 }
 
 // src/core/predict/prompt.ts
-var DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
+var DEFAULT_GEMINI_MODEL = "gemini-3.5-flash";
+var FALLBACK_GEMINI_MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"];
 var MAX_SUGGESTIONS = 3;
 var SYSTEM_PROMPT = [
-  "You reconstruct clear, natural English sentences from Morse-code letter output.",
-  'Because the user focuses on tapping individual letters, the input often arrives either as continuous run-on letters with missing spaces (e.g., "INEEDWATERTODAY" or "CANUHELPME"), as space-separated single letters (e.g., "H E L L O"), or with typos, dropped letters, or jumbled word order.',
-  "Insert spaces at the right word boundaries in run-on letter sequences, merge space-separated letters into whole words, and correct minor Morse typos or scrambled characters to form natural English sentences.",
-  "Stick strictly to the actual letters and words provided plus the recent conversation history\u2014never invent unrelated canned phrases or assume a medical or emergency topic unless the letters clearly point to it.",
-  "Preserve every distinct request, phrase, or sentiment present in the input (for example, if two phrases appear, combine all of them into one natural response rather than dropping earlier words).",
-  "Reply with one to three concise, natural English reconstructions, with the most faithful reconstruction first (at most 24 words each).",
-  "Use only letters, digits, spaces, and basic punctuation. Do not explain; if the input is truly empty or unintelligible even with context, return fewer options."
+  "You reconstruct clear, complete, grammatically natural English sentences from Morse-code letter output in an assistive voice communication app (used for everyday conversation, requests, feelings, and physical needs).",
+  "Because the user taps one letter at a time and may skip spaces or drop letters to save effort, the input often arrives as unspaced run-on letters, space-separated single letters, shortened spellings with missing vowels, typos, or omitted helper words (such as pronouns, articles, or linking verbs).",
+  "Insert spaces at natural word boundaries, keep every recognizable content word present in the letters (fixing adjacent misspelled/truncated words to match it in context rather than replacing recognizable words with unrelated ones), restore omitted letters, and ALWAYS supply the missing connecting verb/preposition/article so the first suggestion is a grammatically complete natural English sentence rather than a telegraphic fragment.",
+  "Never echo back unspaced gibberish or broken word fragments when a natural English meaning fits the letters.",
+  "Use the recent conversation history when present to resolve ambiguity, preserve every distinct phrase or request in the input, and never invent unrelated topics not grounded in the letters.",
+  "Reply with one to three concise, natural English sentences or phrases (at most 24 words each). Use only letters, digits, spaces, and basic punctuation. Do not explain."
 ].join(" ");
 var RESPONSE_SCHEMA = {
   type: "object",
@@ -160,9 +160,10 @@ function buildGeminiRequest(input) {
     generationConfig: {
       responseMimeType: "application/json",
       responseJsonSchema: RESPONSE_SCHEMA,
-      // Room for any hidden reasoning tokens as well as three short phrases.
-      maxOutputTokens: 400,
-      temperature: 0.25
+      // Headroom for minimal reasoning + up to three complete sentences.
+      maxOutputTokens: 1e3,
+      temperature: 0.25,
+      thinkingConfig: { thinkingLevel: "minimal" }
     }
   };
 }
@@ -208,7 +209,11 @@ function parseGeminiResponse(json2) {
   let text = "";
   for (const part of parts) if (isRecord(part) && typeof part.text === "string") text += part.text;
   try {
-    const parsed = JSON.parse(text);
+    const raw = text.trim();
+    const start = raw.indexOf("{");
+    const end = raw.lastIndexOf("}");
+    const jsonText = start >= 0 && end > start ? raw.slice(start, end + 1) : raw;
+    const parsed = JSON.parse(jsonText);
     return isRecord(parsed) ? sanitizeSuggestions(parsed.suggestions) : [];
   } catch {
     return [];
@@ -225,7 +230,7 @@ var json = (status, body, extra = {}) => new Response(JSON.stringify(body), {
 });
 async function handlePredict(request, env, deps) {
   if (request.method !== "POST") return json(405, { error: "method" }, { allow: "POST" });
-  const key = env.GEMINI_API_KEY;
+  const key = env.GEMINI_API_KEY?.trim();
   if (!key) return json(503, { error: "not-configured" });
   const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
   const gate = deps.limiter.check(ip, deps.now());
@@ -245,24 +250,37 @@ async function handlePredict(request, env, deps) {
   } catch (e) {
     return json(400, { error: e instanceof Law1Violation ? "invalid" : "invalid" });
   }
-  const model = env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
+  const configured = env.GEMINI_MODEL?.trim();
+  const models = configured ? [configured] : [DEFAULT_GEMINI_MODEL, ...FALLBACK_GEMINI_MODELS];
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), UPSTREAM_TIMEOUT_MS);
+  let sawRateLimit = false;
   try {
-    const res = await deps.fetchFn(
-      `${GEMINI_ENDPOINT}/${encodeURIComponent(model)}:generateContent`,
-      {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-goog-api-key": key },
-        body: upstreamBody,
-        signal: ctl.signal
+    for (const model of models) {
+      if (ctl.signal.aborted) break;
+      try {
+        const res = await deps.fetchFn(
+          `${GEMINI_ENDPOINT}/${encodeURIComponent(model)}:generateContent`,
+          {
+            method: "POST",
+            headers: { "content-type": "application/json", "x-goog-api-key": key },
+            body: upstreamBody,
+            signal: ctl.signal
+          }
+        );
+        if (res.status === 429) {
+          sawRateLimit = true;
+          continue;
+        }
+        if (!res.ok) continue;
+        const suggestions = parseGeminiResponse(await res.json());
+        if (suggestions.length || model === models[models.length - 1]) {
+          return json(200, { suggestions });
+        }
+      } catch {
       }
-    );
-    if (res.status === 429) return json(429, { error: "rate-limited" }, { "retry-after": "30" });
-    if (!res.ok) return json(502, { error: "upstream" });
-    return json(200, { suggestions: parseGeminiResponse(await res.json()) });
-  } catch {
-    return json(502, { error: "upstream" });
+    }
+    return sawRateLimit ? json(429, { error: "rate-limited" }, { "retry-after": "30" }) : json(502, { error: "upstream" });
   } finally {
     clearTimeout(timer);
   }
