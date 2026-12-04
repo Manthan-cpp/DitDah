@@ -51,7 +51,7 @@ export function bindSpeechEffects(
       waitWaitedMs = 0;
       return;
     }
-    if (options.isResolving?.() && waitWaitedMs < 5500) {
+    if (options.isResolving?.() && waitWaitedMs < 15500) {
       waitWaitedMs += 200;
       timer = setTimeout(flushPending, 200);
       return;

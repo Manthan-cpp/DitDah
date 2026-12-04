@@ -24,7 +24,7 @@ export interface RelayDeps {
 }
 
 const MAX_BODY_CHARS = 4000;
-const UPSTREAM_TIMEOUT_MS = 8000; // generous budget for Gemini JSON schema generation
+const UPSTREAM_TIMEOUT_MS = 15000; // generous budget for serverless cold-start + Gemini JSON schema generation
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 const json = (status: number, body: unknown, extra: Record<string, string> = {}): Response =>

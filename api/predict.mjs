@@ -216,7 +216,7 @@ function parseGeminiResponse(json2) {
 
 // functions/lib/predict-handler.ts
 var MAX_BODY_CHARS = 4e3;
-var UPSTREAM_TIMEOUT_MS = 8e3;
+var UPSTREAM_TIMEOUT_MS = 15e3;
 var GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
 var json = (status, body, extra = {}) => new Response(JSON.stringify(body), {
   status,

@@ -45,7 +45,7 @@ export function createBrowserServices(win: Window, session: SessionStore): AppSe
       createPredictor({
         transport: createTransport(byok),
         isOnline: () => session.getState().connectivity.online,
-        timeoutMs: 8500,
+        timeoutMs: 16000,
         setTimer: (cb, ms) => win.setTimeout(cb, ms),
         clearTimer: (id) => win.clearTimeout(id),
       }),
