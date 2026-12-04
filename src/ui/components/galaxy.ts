@@ -419,6 +419,11 @@ export function mountGalaxy(container: HTMLElement, options: GalaxyOptions = {})
     return rgb;
   };
   const colors = new Float32Array(MAX_COLORS * 3);
+  s.palette.forEach((value, index) => {
+    colors.set(parse(value, [1, 1, 1]), index * 3);
+  });
+  const mode = s.lightMode ? (s.transparent ? 3 : 2) : s.transparent ? 1 : 0;
+  const background = parse(s.backgroundColor, s.lightMode ? [1, 1, 1] : [0, 0, 0]);
 
   const pointer = { x: 0.5, y: 0.5, inside: false };
   const state = {
@@ -437,11 +442,6 @@ export function mountGalaxy(container: HTMLElement, options: GalaxyOptions = {})
   let visible = true;
 
   const render = (): void => {
-    s.palette.forEach((value, index) => {
-      colors.set(parse(value, [1, 1, 1]), index * 3);
-    });
-    const mode = s.lightMode ? (s.transparent ? 3 : 2) : s.transparent ? 1 : 0;
-    const background = parse(s.backgroundColor, s.lightMode ? [1, 1, 1] : [0, 0, 0]);
     const reveal = state.reveal;
     const hasPalette = s.palette.length > 0;
     const repel =
@@ -583,11 +583,14 @@ export function mountGalaxy(container: HTMLElement, options: GalaxyOptions = {})
     }
   });
   intersection.observe(wrapper);
-  win.addEventListener('pointermove', onPointerMove, { passive: true });
-  win.addEventListener('pointerdown', onPointerDown, { passive: true });
-  win.addEventListener('pointerup', onPointerUp, { passive: true });
-  win.addEventListener('pointercancel', onPointerUp, { passive: true });
-  doc.documentElement.addEventListener('pointerleave', onPointerLeave);
+  const trackPointer = s.mouseInteraction || s.clickWarp;
+  if (trackPointer) {
+    win.addEventListener('pointermove', onPointerMove, { passive: true });
+    win.addEventListener('pointerdown', onPointerDown, { passive: true });
+    win.addEventListener('pointerup', onPointerUp, { passive: true });
+    win.addEventListener('pointercancel', onPointerUp, { passive: true });
+    doc.documentElement.addEventListener('pointerleave', onPointerLeave);
+  }
   doc.addEventListener('visibilitychange', onVisibility);
   resize();
 
@@ -601,11 +604,13 @@ export function mountGalaxy(container: HTMLElement, options: GalaxyOptions = {})
     win.cancelAnimationFrame(raf);
     resizeObserver.disconnect();
     intersection.disconnect();
-    win.removeEventListener('pointermove', onPointerMove);
-    win.removeEventListener('pointerdown', onPointerDown);
-    win.removeEventListener('pointerup', onPointerUp);
-    win.removeEventListener('pointercancel', onPointerUp);
-    doc.documentElement.removeEventListener('pointerleave', onPointerLeave);
+    if (trackPointer) {
+      win.removeEventListener('pointermove', onPointerMove);
+      win.removeEventListener('pointerdown', onPointerDown);
+      win.removeEventListener('pointerup', onPointerUp);
+      win.removeEventListener('pointercancel', onPointerUp);
+      doc.documentElement.removeEventListener('pointerleave', onPointerLeave);
+    }
     doc.removeEventListener('visibilitychange', onVisibility);
     for (const found of programs.values()) if (found.program) gl.deleteProgram(found.program);
     gl.deleteBuffer(buffer);

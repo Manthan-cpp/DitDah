@@ -14,16 +14,25 @@ function galaxyStarColors(doc: Document): string[] {
     .filter((value) => value.length > 0);
 }
 
+function isPhoneViewport(doc: Document): boolean {
+  const win = doc.defaultView;
+  if (!win) return false;
+  const coarse = win.matchMedia?.('(pointer: coarse)').matches ?? false;
+  const narrow = win.innerWidth > 0 && win.innerWidth <= 900;
+  return coarse && narrow;
+}
+
 /**
  * Fixed, non-interactive Galaxy starfield background for Transmit, Receive, and History.
- * Loaded lazily only when WebGL2 is available and motion is allowed; tears down cleanly if
- * reduced motion is enabled or the tab is left.
+ * Skipped on phones (coarse pointer + narrow viewport) to keep tapping responsive; loaded lazily
+ * on desktop when WebGL2 is available and motion is allowed.
  */
 export function mountGalaxyBackdrop(
   host: HTMLElement,
   load: () => Promise<GalaxyModule> = () => import('./galaxy'),
 ): () => void {
   const doc = host.ownerDocument;
+  if (isPhoneViewport(doc)) return () => {};
   const layer = doc.createElement('div');
   layer.className = 'tab-galaxy';
   layer.setAttribute('aria-hidden', 'true');
@@ -56,8 +65,12 @@ export function mountGalaxyBackdrop(
           glowIntensity: 0.3,
           flareIntensity: 1,
           starSpeed: 0.5,
-          mouseRepulsion: true,
-          clickWarp: true,
+          layers: 3,
+          dpr: 1,
+          mouseInteraction: false,
+          mouseRepulsion: false,
+          clickWarp: false,
+          intro: false,
           transparent: true,
           opacity: 0.72,
           ...(starColors.length ? { starColors } : {}),
