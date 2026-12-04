@@ -325,4 +325,19 @@ describe('Transmit, Receive, and History tabs', () => {
       expect.objectContaining({ utterance: expect.stringContaining('HELP') }),
     );
   });
+
+  it('Auto sentences preserves earlier phrases in the same turn when more words are tapped after a mid-turn prediction', async () => {
+    const { f, inputBus } = await open('/#/transmit');
+    (document.querySelector('[data-action="toggle-auto-sentences"]') as HTMLButtonElement).click();
+
+    tapPhrase(inputBus, 'I NEED WATER', f.clock);
+    await settle();
+    f.setPredictor({ kind: 'ready', suggestions: ['I need water.'] });
+
+    tapPhrase(inputBus, 'THANK YOU', f.clock);
+    await settle();
+    expect(f.predictor.request).toHaveBeenLastCalledWith(
+      expect.objectContaining({ utterance: 'I NEED WATER THANK YOU' }),
+    );
+  });
 });

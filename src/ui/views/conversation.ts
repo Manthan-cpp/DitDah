@@ -184,14 +184,21 @@ export function mountTappingPart(
   });
   // A reset starts a clean take: forget the message in progress and rebuild the decoder from the
   // (possibly reset) profile.
+  let rawWords: DecodedWord[] = [];
   kit.own(
     session.subscribe((_state, action) => {
+      if (action.type === 'draft/clear') {
+        rawWords = [];
+        return;
+      }
       if (action.type === 'turn/commit' && action.clearDraft) {
+        rawWords = [];
         predictor.request(null);
         stream.reset();
         return;
       }
       if (action.type !== 'session/reset') return;
+      rawWords = [];
       predictor.request(null);
       stream = makeStream();
       telemetry.reset();
@@ -204,6 +211,7 @@ export function mountTappingPart(
     typeof slots.autoSentence === 'function' ? slots.autoSentence() : Boolean(slots.autoSentence);
   const addWords = (words: DecodedWord[]): void => {
     if (!words.length) return;
+    rawWords.push(...words);
     session.dispatch({ type: 'draft/words', words });
     const last = words[words.length - 1];
     if (last) telemetry.update({ lastWord: last.text, lastConfidence: last.confidence });
@@ -212,13 +220,17 @@ export function mountTappingPart(
   };
   const suggest = (): void => {
     if (!autoSentenceOn() && !session.getState().prefs.predictionEnabled) return;
+    const rawText = rawWords
+      .map((w) => w.text)
+      .join(' ')
+      .trim();
     const draftText = session
       .getState()
       .draft.words.map((w) => w.text)
       .join(' ')
       .trim();
     const peekText = stream.peek().trim();
-    const utterance = autoSentenceOn() ? draftText || peekText : peekText;
+    const utterance = autoSentenceOn() ? rawText || draftText || peekText : peekText;
     predictor.request(buildPredictionInput(utterance, session.getState().turns));
   };
   const finishMessage = (): void => {
